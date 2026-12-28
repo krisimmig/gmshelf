@@ -55,6 +55,22 @@ GMSHELF_HOST=gmshelf.example.com docker compose up -d --build
 | `COOKIE_SECURE` | `false` | Set `"true"` when serving over HTTPS |
 | `VOTER_HASH_SECRET` | *(auto-generated in SQLite)* | Optional HMAC secret for IP/voter hashing |
 | `GMSHELF_HOST` | `gmshelf.apps.lan` | Traefik host rule in `docker-compose.yml` |
+| `GMSHELF_PUBLIC_URL` | `http://$GMSHELF_HOST` (in Compose) | Base URL for links in admin alerts; no link is added if unset |
+| `TELEGRAM_BOT_TOKEN` | *(unset)* | Bot token for admin alerts (alerts are off unless this and `TELEGRAM_CHAT_ID` are set) |
+| `TELEGRAM_CHAT_ID` | *(unset)* | Telegram chat/user id that receives admin alerts |
+
+With Docker Compose, put these in a `.env` file next to `docker-compose.yml` (see [`.env.example`](.env.example)).
+
+### Admin alerts (optional)
+
+GMShelf can send a Telegram message when a new **claim request** or **edit/removal suggestion** lands in the moderation queue. Alerts are one-way, contain a link to `/?queue=1` (opens the Queue after signing in as admin), and are capped at 20 per hour. A Telegram outage never affects the request itself.
+
+1. Message [@BotFather](https://t.me/BotFather) → `/newbot` and copy the token.
+2. Open the new bot and press **Start** (a bot can't message you before that).
+3. Find your numeric user id (e.g. via [@userinfobot](https://t.me/userinfobot)).
+4. Set `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` in `.env`, then `docker compose up -d`.
+
+The server logs `[telegram] alert not sent: …` if a message fails (for example `HTTP 401` for a wrong token, or `HTTP 403` if you haven't pressed Start).
 
 ## License
 

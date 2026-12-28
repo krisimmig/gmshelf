@@ -16,6 +16,10 @@ services:
       PORT: 3001
       GMSHELF_DB_PATH: /app/data/gmshelf.db
       COOKIE_SECURE: "false"
+      # Optional admin alerts via Telegram; set these in .env (see .env.example)
+      GMSHELF_PUBLIC_URL: ${GMSHELF_PUBLIC_URL:-http://${GMSHELF_HOST:-gmshelf.apps.lan}}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID:-}
     volumes:
       - ./data:/app/data
       - ./server/public/uploads:/app/server/public/uploads

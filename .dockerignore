@@ -6,3 +6,5 @@ server/public/uploads/*
 .git
 .gitignore
 *.log
+.env
+.env.*

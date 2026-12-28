@@ -243,7 +243,7 @@
 
           <form v-else class="form-stack" @submit.prevent="submitClaim">
             <p style="margin: 0; font-size: 0.83rem; color: var(--ink-secondary)">
-              Enter the official contact listed on your website or store page (developer email, Reddit handle, Discord, or GitHub). We’ll send a 1-click claim link there.
+              Enter the official contact listed on your website or store page (developer email, Reddit handle, Discord, or GitHub). A moderator will check it and send a 1-click claim link there.
             </p>
             <div v-if="claimError" class="alert-error">{{ claimError }}</div>
             <div class="field">

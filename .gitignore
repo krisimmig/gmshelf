@@ -14,3 +14,4 @@ server/public/screenshots/*
 !server/public/screenshots/.gitkeep
 *.log
 .DS_Store
+!.env.example

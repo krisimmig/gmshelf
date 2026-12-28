@@ -6,6 +6,7 @@ import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { getDb } from '../db.js';
 import { requireAuth, getVoterHash, getIpHash } from '../auth.js';
+import { notifyClaimRequest, notifySuggestion } from '../notify.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const uploadDir = path.join(__dirname, '..', 'public', 'uploads');
@@ -816,10 +817,12 @@ router.post('/:id/claim', requireAuth, (req, res) => {
      VALUES (?, ?, 'official_contact', ?, ?, 'pending')`
   ).run(app.id, req.user.id, cleanContact, cleanNote);
 
+  notifyClaimRequest({ app, user: req.user, contact: cleanContact, note: cleanNote });
+
   res.status(201).json({
     verified: false,
     status: 'pending',
-    message: `Request received! We'll send a 1-click claim link to the official contact listed for ${app.name}.`,
+    message: `Request received! A moderator will check your contact against the official one listed for ${app.name} and send a 1-click claim link there.`,
   });
 });
 
@@ -845,6 +848,14 @@ router.post('/:id/suggestions', (req, res) => {
     `INSERT INTO edit_suggestions (app_id, user_id, kind, contact_email, message, status)
      VALUES (?, ?, ?, ?, ?, 'open')`
   ).run(app.id, req.user?.id || null, finalKind, cleanEmail, cleanMessage);
+
+  notifySuggestion({
+    app,
+    kind: finalKind,
+    user: req.user,
+    contactEmail: cleanEmail,
+    message: cleanMessage,
+  });
 
   res.status(201).json({
     ok: true,

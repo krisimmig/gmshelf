@@ -150,6 +150,8 @@ const submitModalOpen = ref(false);
 const editingApp = ref(null);
 const moderationModalOpen = ref(false);
 const claimInviteToken = ref('');
+// Set by the `/?queue=1` link in admin alerts; opens the queue once an admin is signed in.
+const queueRequested = ref(false);
 const authModalOpen = ref(false);
 const authModalMode = ref('login');
 const toastMessage = ref('');
@@ -224,6 +226,13 @@ function openAuth(mode = 'login') {
 
 async function handleAuthenticated() {
   await fetchApps();
+  openRequestedQueue();
+}
+
+function openRequestedQueue() {
+  if (!queueRequested.value || authState.user?.role !== 'admin') return;
+  queueRequested.value = false;
+  moderationModalOpen.value = true;
 }
 
 async function handleLogout() {
@@ -333,9 +342,20 @@ watch(
 onMounted(async () => {
   await refreshAuth();
   await Promise.all([fetchCategories(), fetchApps()]);
-  const claimParam = new URLSearchParams(window.location.search).get('claim');
+  const url = new URL(window.location.href);
+  const claimParam = url.searchParams.get('claim');
   if (claimParam) {
     claimInviteToken.value = claimParam;
+  }
+  if (url.searchParams.has('queue')) {
+    url.searchParams.delete('queue');
+    window.history.replaceState({}, '', url.pathname + url.search + url.hash);
+    queueRequested.value = true;
+    if (!authState.user) {
+      openAuth('login');
+    } else {
+      openRequestedQueue();
+    }
   }
 });
 </script>
