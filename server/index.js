@@ -50,13 +50,40 @@ app.use('/api/moderation', moderationRoutes);
 // Serve built Vue client in production (or whenever dist exists)
 const clientDist = path.join(__dirname, '..', 'client', 'dist');
 if (fs.existsSync(clientDist)) {
-  app.use(express.static(clientDist));
+  // index.html contains __GMSHELF_ORIGIN__ placeholders for share/SEO tags (og:image,
+  // canonical, JSON-LD) that need absolute URLs, so it is filled in per request.
+  const indexTemplate = fs.readFileSync(path.join(clientDist, 'index.html'), 'utf8');
+  app.use(express.static(clientDist, { index: false }));
   app.get('*', (req, res, next) => {
     if (req.path.startsWith('/api/') || req.path.startsWith('/media/')) {
       return next();
     }
-    res.sendFile(path.join(clientDist, 'index.html'));
+    res.type('html').send(indexTemplate.replaceAll('__GMSHELF_ORIGIN__', publicOrigin(req)));
   });
+}
+
+// Public base URL: GMSHELF_PUBLIC_URL if set, else derived from the request (Traefik sets
+// X-Forwarded-Proto; see 'trust proxy'). Values are validated so a spoofed Host header
+// can't inject markup into the page.
+function publicOrigin(req) {
+  const configured = String(process.env.GMSHELF_PUBLIC_URL || '').trim();
+  if (configured) {
+    try {
+      const u = new URL(configured);
+      if (u.protocol === 'http:' || u.protocol === 'https:') {
+        return escapeAttr(u.origin + u.pathname.replace(/\/+$/, ''));
+      }
+    } catch {
+      // fall through to the request host
+    }
+  }
+  const host = String(req.get('host') || '');
+  if (!/^[a-z0-9.-]+(:\d{1,5})?$/i.test(host)) return '';
+  return `${req.protocol === 'https' ? 'https' : 'http'}://${host}`;
+}
+
+function escapeAttr(value) {
+  return value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
 // Global error handler

@@ -1,0 +1,28 @@
+<!-- Source for client/public/og-image.png (1200x630 link-preview card).
+     Regenerate: inkscape client/share/og-image.svg -o client/public/og-image.png -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#ffffff"/>
+  <rect x="0.5" y="0.5" width="1199" height="629" fill="none" stroke="#d8d8d8"/>
+
+  <!-- Logo (same paths as favicon.svg), scaled 9x -->
+  <g transform="translate(96 110) scale(9)">
+    <rect x="3.1" y="6" width="3.7" height="10.5" rx="0.8" fill="#1a1a1a"/>
+    <rect x="7.8" y="3.5" width="3.7" height="13" rx="0.8" fill="#0969da"/>
+    <rect x="12.5" y="5" width="3.7" height="11.5" rx="0.8" fill="#1a1a1a"/>
+    <rect x="17.2" y="7.5" width="3.7" height="9" rx="0.8" fill="#1a1a1a"/>
+    <line x1="2" y1="18.5" x2="22" y2="18.5" stroke="#1a1a1a" stroke-width="2" stroke-linecap="round"/>
+    <path d="M5.5 18.5V21.5M18.5 18.5V21.5" stroke="#1a1a1a" stroke-width="1.9" stroke-linecap="round"/>
+  </g>
+
+  <g font-family="Liberation Sans, Arial, Helvetica, sans-serif">
+    <text x="344" y="222" font-size="104" font-weight="700" fill="#1a1a1a">GMShelf</text>
+    <text x="348" y="294" font-size="44" fill="#4a4a4a">Digital TTRPG resources</text>
+  </g>
+
+  <line x1="96" y1="380" x2="1104" y2="380" stroke="#d8d8d8" stroke-width="2"/>
+
+  <g font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="34" fill="#4a4a4a">
+    <text x="96" y="444">Find your next favorite TTRPG tool for DMing, map-making,</text>
+    <text x="96" y="492">character creation, world building, etc.</text>
+  </g>
+</svg>

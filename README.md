@@ -55,7 +55,7 @@ GMSHELF_HOST=gmshelf.example.com docker compose up -d --build
 | `COOKIE_SECURE` | `false` | Set `"true"` when serving over HTTPS |
 | `VOTER_HASH_SECRET` | *(auto-generated in SQLite)* | Optional HMAC secret for IP/voter hashing |
 | `GMSHELF_HOST` | `gmshelf.apps.lan` | Traefik host rule in `docker-compose.yml` |
-| `GMSHELF_PUBLIC_URL` | `http://$GMSHELF_HOST` (in Compose) | Base URL for links in admin alerts; no link is added if unset |
+| `GMSHELF_PUBLIC_URL` | `http://$GMSHELF_HOST` (in Compose) | Public base URL, used for the share/SEO tags (`og:image`, canonical URL, JSON-LD) and links in admin alerts. If unset, share tags use the request's host and alerts get no link |
 | `TELEGRAM_BOT_TOKEN` | *(unset)* | Bot token for admin alerts (alerts are off unless this and `TELEGRAM_CHAT_ID` are set) |
 | `TELEGRAM_CHAT_ID` | *(unset)* | Telegram chat/user id that receives admin alerts |
 
