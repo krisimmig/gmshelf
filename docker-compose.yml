@@ -1,0 +1,32 @@
+# GMShelf: Community directory for digital TTRPG resources
+# UI: http://${GMSHELF_HOST:-gmshelf.apps.lan} (via Traefik)
+name: gmshelf
+
+services:
+  gmshelf:
+    build: .
+    image: gmshelf:local
+    container_name: gmshelf
+    init: true
+    restart: unless-stopped
+    mem_limit: 512m
+    cpus: 1.0
+    environment:
+      NODE_ENV: production
+      PORT: 3001
+      GMSHELF_DB_PATH: /app/data/gmshelf.db
+      COOKIE_SECURE: "false"
+    volumes:
+      - ./data:/app/data
+      - ./server/public/uploads:/app/server/public/uploads
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=traefik"
+      - "traefik.http.routers.gmshelf.rule=Host(`${GMSHELF_HOST:-gmshelf.apps.lan}`)"
+      - "traefik.http.services.gmshelf.loadbalancer.server.port=3001"
+    networks:
+      - traefik
+
+networks:
+  traefik:
+    external: true

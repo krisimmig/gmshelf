@@ -1,0 +1,574 @@
+<template>
+  <div class="modal-backdrop" @click.self="$emit('close')">
+    <div class="modal-panel" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <div style="min-width: 0">
+          <div style="display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap">
+            <h2>{{ detail?.app?.name || 'Loading...' }}</h2>
+            <span v-if="detail?.app?.claim_status === 'verified'" class="verified-text">
+              ✓ Verified
+            </span>
+          </div>
+          <div v-if="detail?.app" style="font-size: 0.85rem; color: var(--ink-secondary); margin-top: 2px">
+            {{ detail.app.tagline }}
+          </div>
+        </div>
+        <button type="button" class="modal-close" aria-label="Close" @click="$emit('close')">×</button>
+      </div>
+
+      <div v-if="loading" class="modal-body" style="text-align: center; padding: 40px 20px">
+        Loading...
+      </div>
+
+      <div v-else-if="detail?.app" class="modal-body">
+        <div class="detail-grid">
+          <!-- Left column -->
+          <div>
+            <template v-if="activeShot">
+              <div class="gallery-main" @click="lightboxOpen = true" title="Click to enlarge">
+                <img :src="activeShot.url" :alt="activeShot.caption || detail.app.name" />
+              </div>
+
+              <div v-if="detail.app.screenshots.length > 1" class="gallery-thumbs">
+                <button
+                  v-for="(shot, idx) in detail.app.screenshots"
+                  :key="shot.id || idx"
+                  type="button"
+                  class="gallery-thumb"
+                  :class="{ active: idx === activeShotIdx }"
+                  @click="activeShotIdx = idx"
+                >
+                  <img :src="shot.url" :alt="shot.caption || `Screenshot ${idx + 1}`" />
+                </button>
+              </div>
+            </template>
+
+            <div class="section-heading" :style="!activeShot ? 'margin-top: 0' : ''">About</div>
+            <p style="margin: 0; color: var(--ink-secondary)">{{ detail.app.description }}</p>
+            <div
+              v-if="detail.app.description_source === 'website'"
+              class="muted"
+              style="font-size: 0.78rem; margin-top: 5px"
+            >
+              Description from the app's website metadata.
+            </div>
+
+            <div class="section-heading">Features</div>
+            <ul class="feature-list-full">
+              <li v-for="(feat, i) in detail.app.features" :key="i">{{ feat }}</li>
+            </ul>
+          </div>
+
+          <!-- Right column -->
+          <div style="display: flex; flex-direction: column; gap: 14px">
+            <div style="display: flex; gap: 8px">
+              <a
+                :href="detail.app.url"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn btn-primary"
+                style="flex: 1"
+              >
+                Visit site ↗
+              </a>
+
+              <button
+                type="button"
+                class="upvote-btn"
+                :class="{ upvoted: detail.app.user_upvoted }"
+                style="flex-direction: row; gap: 5px; padding: 6px 12px"
+                :title="detail.app.user_upvoted ? 'Remove upvote' : 'Upvote'"
+                @click="handleUpvote"
+              >
+                <span>▲</span>
+                <span>{{ detail.app.upvote_count }}</span>
+              </button>
+            </div>
+
+            <!-- Simple metadata -->
+            <div class="box meta-table">
+              <div class="meta-row">
+                <span class="meta-key">Categories</span>
+                <span>{{ detail.app.categories.map((c) => c.name).join(', ') }}</span>
+              </div>
+              <div class="meta-row">
+                <span class="meta-key">Systems</span>
+                <span>{{ detail.app.systems.join(', ') }}</span>
+              </div>
+              <div class="meta-row">
+                <span class="meta-key">Pricing</span>
+                <span>
+                  {{ detail.app.pricing_model }}
+                  <span v-if="detail.app.price_note" class="muted"> ({{ detail.app.price_note }})</span>
+                </span>
+              </div>
+              <div class="meta-row">
+                <span class="meta-key">Platforms</span>
+                <span>{{ detail.app.platforms.join(', ') }}</span>
+              </div>
+            </div>
+
+            <!-- Comment box (logged-in users) -->
+            <div class="box">
+              <div v-if="user">
+                <div style="font-weight: 600; font-size: 0.84rem; margin-bottom: 6px">
+                  {{ detail.app.user_comment ? 'Your comment' : 'Leave a comment' }}
+                </div>
+                <textarea
+                  v-model="myComment"
+                  class="textarea"
+                  style="min-height: 64px"
+                  maxlength="600"
+                  placeholder="Share notes from using this tool..."
+                ></textarea>
+                <div v-if="commentError" class="alert-error" style="margin-top: 6px">{{ commentError }}</div>
+                <div style="display: flex; justify-content: space-between; margin-top: 8px">
+                  <button
+                    type="button"
+                    class="btn btn-primary btn-sm"
+                    :disabled="savingComment || myComment.trim().length < 2"
+                    @click="saveComment"
+                  >
+                    {{ savingComment ? 'Saving...' : detail.app.user_comment ? 'Update' : 'Post comment' }}
+                  </button>
+                  <button
+                    v-if="detail.app.user_comment"
+                    type="button"
+                    class="btn btn-ghost btn-sm"
+                    :disabled="savingComment"
+                    @click="removeComment"
+                  >
+                    Delete
+                  </button>
+                </div>
+              </div>
+
+              <div v-else style="font-size: 0.84rem; color: var(--ink-secondary)">
+                <button type="button" class="text-link" @click="$emit('open-auth', 'login')">Sign in</button>
+                to leave a comment.
+              </div>
+            </div>
+
+            <!-- Comments list (only shown when present) -->
+            <div v-if="detail.comments.length > 0">
+              <div class="section-heading" style="margin-top: 0">Comments</div>
+              <div style="display: flex; flex-direction: column; gap: 8px">
+                <div v-for="comment in detail.comments" :key="comment.id" class="review-card">
+                  <div class="review-head">
+                    <strong>{{ comment.username }}</strong>
+                  </div>
+                  <p class="review-text">{{ comment.body }}</p>
+
+                  <div v-if="comment.creator_reply" class="creator-reply">
+                    <span class="verified-text">Creator:</span> {{ comment.creator_reply }}
+                  </div>
+
+                  <div v-if="canReplyToComments" style="margin-top: 6px">
+                    <button
+                      v-if="replyingId !== comment.id"
+                      type="button"
+                      class="text-link"
+                      @click="startReply(comment)"
+                    >
+                      {{ comment.creator_reply ? 'Edit reply' : 'Reply' }}
+                    </button>
+                    <div v-else class="form-stack" style="gap: 6px; margin-top: 6px">
+                      <textarea v-model="replyDraft" class="textarea" style="min-height: 48px" maxlength="600"></textarea>
+                      <div style="display: flex; gap: 6px">
+                        <button type="button" class="btn btn-primary btn-sm" :disabled="replyBusy" @click="saveReply(comment.id)">
+                          Save
+                        </button>
+                        <button type="button" class="btn btn-sm" @click="replyingId = null">Cancel</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Subtle bottom management bar -->
+        <div class="modal-footer-links">
+          <template v-if="canEdit">
+            <button type="button" class="text-link" @click="$emit('edit-app', detail.app)">Edit listing</button>
+            <button type="button" class="text-link" style="color: var(--danger)" @click="handleDelete">Delete</button>
+          </template>
+          <template v-if="detail.app.claim_status !== 'verified'">
+            <button
+              v-if="user?.role === 'admin'"
+              type="button"
+              class="text-link"
+              :disabled="inviteBusy"
+              @click="copyAdminInviteLink"
+            >
+              Copy claim link
+            </button>
+            <button
+              v-if="!detail.pending_claim"
+              type="button"
+              class="text-link"
+              @click="openClaimPanel"
+            >
+              Claim this listing
+            </button>
+            <span v-else class="muted">Claim requested</span>
+          </template>
+          <button type="button" class="text-link" @click="toggleSuggestPanel">Suggest edit / removal</button>
+        </div>
+
+        <!-- Admin generated link box -->
+        <div v-if="generatedInviteUrl" class="box" style="margin-top: 12px">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px">
+            <strong>1-click claim link (single-use, 14 days)</strong>
+            <button type="button" class="btn btn-ghost btn-sm" @click="generatedInviteUrl = ''">×</button>
+          </div>
+          <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap">
+            <code style="word-break: break-all">{{ generatedInviteUrl }}</code>
+            <button type="button" class="btn btn-sm" @click="copyText(generatedInviteUrl)">Copy</button>
+          </div>
+        </div>
+
+        <!-- Request claim panel -->
+        <div v-if="claimPanelOpen" class="box" style="margin-top: 12px">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px">
+            <strong>Claim {{ detail.app.name }}</strong>
+            <button type="button" class="btn btn-ghost btn-sm" @click="claimPanelOpen = false">×</button>
+          </div>
+
+          <div v-if="!user" class="alert-info">
+            <button type="button" class="text-link" @click="$emit('open-auth', 'register')">Create an account or sign in</button>
+            first to request creator access.
+          </div>
+
+          <form v-else class="form-stack" @submit.prevent="submitClaim">
+            <p style="margin: 0; font-size: 0.83rem; color: var(--ink-secondary)">
+              Enter the official contact listed on your website or store page (developer email, Reddit handle, Discord, or GitHub). We’ll send a 1-click claim link there.
+            </p>
+            <div v-if="claimError" class="alert-error">{{ claimError }}</div>
+            <div class="field">
+              <label>Official contact *</label>
+              <input v-model="claimContact" class="input" required placeholder="e.g. hello@mytool.com or u/myhandle" />
+            </div>
+            <div class="field">
+              <label>Note (optional)</label>
+              <textarea v-model="claimNote" class="textarea" style="min-height: 50px"></textarea>
+            </div>
+            <div style="display: flex; justify-content: flex-end; gap: 8px">
+              <button type="button" class="btn btn-sm" @click="claimPanelOpen = false">Cancel</button>
+              <button type="submit" class="btn btn-primary btn-sm" :disabled="claimBusy">
+                {{ claimBusy ? 'Sending...' : 'Request claim link' }}
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Suggest edit / removal panel -->
+        <div v-if="suggestPanelOpen" class="box" style="margin-top: 12px">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px">
+            <strong>Suggest edit or request removal</strong>
+            <button type="button" class="btn btn-ghost btn-sm" @click="suggestPanelOpen = false">×</button>
+          </div>
+          <form class="form-stack" @submit.prevent="sendSuggestion">
+            <div v-if="suggestError" class="alert-error">{{ suggestError }}</div>
+            <div class="form-grid-2">
+              <div class="field">
+                <label>Type</label>
+                <select v-model="suggestKind" class="select">
+                  <option value="update">Update info</option>
+                  <option value="broken_link">Broken link</option>
+                  <option value="removal">Request removal</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Email (optional)</label>
+                <input v-model="suggestEmail" type="email" class="input" />
+              </div>
+            </div>
+            <div class="field">
+              <label>Details *</label>
+              <textarea v-model="suggestMessage" class="textarea" style="min-height: 56px" required></textarea>
+            </div>
+            <div style="display: flex; justify-content: flex-end; gap: 8px">
+              <button type="button" class="btn btn-sm" @click="suggestPanelOpen = false">Cancel</button>
+              <button type="submit" class="btn btn-primary btn-sm" :disabled="suggestBusy">Send</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <div v-if="lightboxOpen && activeShot" class="lightbox" @click="lightboxOpen = false">
+      <img :src="activeShot.url" :alt="activeShot.caption || detail?.app?.name" @click.stop />
+    </div>
+  </div>
+</template>
+
+<script setup>
+import { ref, computed, watch } from 'vue';
+import { api } from '../api.js';
+
+const props = defineProps({
+  slug: { type: String, required: true },
+  user: { type: Object, default: null },
+  reloadKey: { type: Number, default: 0 },
+});
+
+const emit = defineEmits(['close', 'updated', 'deleted', 'edit-app', 'open-auth', 'toast']);
+
+const detail = ref(null);
+const loading = ref(true);
+const activeShotIdx = ref(0);
+const lightboxOpen = ref(false);
+
+const myComment = ref('');
+const savingComment = ref(false);
+const commentError = ref('');
+
+const claimPanelOpen = ref(false);
+const claimContact = ref('');
+const claimNote = ref('');
+const claimBusy = ref(false);
+const claimError = ref('');
+const inviteBusy = ref(false);
+const generatedInviteUrl = ref('');
+
+const suggestPanelOpen = ref(false);
+const suggestKind = ref('update');
+const suggestEmail = ref('');
+const suggestMessage = ref('');
+const suggestBusy = ref(false);
+const suggestError = ref('');
+
+const replyingId = ref(null);
+const replyDraft = ref('');
+const replyBusy = ref(false);
+
+async function loadDetail() {
+  loading.value = true;
+  try {
+    const data = await api.getAppDetail(props.slug);
+    detail.value = data;
+    activeShotIdx.value = 0;
+    myComment.value = data.app.user_comment?.body || '';
+    if (props.user?.email && !suggestEmail.value) suggestEmail.value = props.user.email;
+  } catch (err) {
+    emit('toast', err.message || 'Could not load details.');
+    emit('close');
+  } finally {
+    loading.value = false;
+  }
+}
+
+watch(() => [props.slug, props.user?.id, props.reloadKey], loadDetail, { immediate: true });
+
+const activeShot = computed(() => {
+  const shots = detail.value?.app?.screenshots || [];
+  return shots[activeShotIdx.value] || shots[0] || null;
+});
+
+const canEdit = computed(() => {
+  if (!props.user || !detail.value?.app) return false;
+  const app = detail.value.app;
+  return (
+    props.user.role === 'admin' ||
+    app.owner_user_id === props.user.id ||
+    (!app.owner_user_id && app.submitted_by === props.user.id)
+  );
+});
+
+const canReplyToComments = computed(() => {
+  if (!props.user || !detail.value?.app) return false;
+  return props.user.role === 'admin' || detail.value.app.owner_user_id === props.user.id;
+});
+
+function openClaimPanel() {
+  suggestPanelOpen.value = false;
+  claimPanelOpen.value = !claimPanelOpen.value;
+  claimError.value = '';
+  if (claimPanelOpen.value && props.user?.email && !claimContact.value) {
+    claimContact.value = props.user.email;
+  }
+}
+
+function toggleSuggestPanel() {
+  claimPanelOpen.value = false;
+  suggestPanelOpen.value = !suggestPanelOpen.value;
+  suggestError.value = '';
+}
+
+async function copyText(str) {
+  try {
+    await navigator.clipboard.writeText(str);
+    emit('toast', 'Copied claim link.');
+  } catch {
+    emit('toast', 'Copy the link shown below.');
+  }
+}
+
+async function copyAdminInviteLink() {
+  inviteBusy.value = true;
+  try {
+    const res = await api.createClaimInvite(detail.value.app.id);
+    const fullUrl = `${window.location.origin}${res.path}`;
+    generatedInviteUrl.value = fullUrl;
+    await copyText(fullUrl);
+  } catch (err) {
+    emit('toast', err.message);
+  } finally {
+    inviteBusy.value = false;
+  }
+}
+
+async function submitClaim() {
+  claimBusy.value = true;
+  claimError.value = '';
+  try {
+    const res = await api.claimApp(detail.value.app.id, {
+      contact: claimContact.value,
+      note: claimNote.value,
+    });
+    emit('toast', res.message);
+    claimPanelOpen.value = false;
+    claimContact.value = '';
+    claimNote.value = '';
+    await loadDetail();
+    emit('updated', { id: detail.value.app.id });
+  } catch (err) {
+    claimError.value = err.message;
+  } finally {
+    claimBusy.value = false;
+  }
+}
+
+async function sendSuggestion() {
+  suggestBusy.value = true;
+  suggestError.value = '';
+  try {
+    const res = await api.submitSuggestion(detail.value.app.id, {
+      kind: suggestKind.value,
+      contact_email: suggestEmail.value,
+      message: suggestMessage.value,
+    });
+    emit('toast', res.message);
+    suggestPanelOpen.value = false;
+    suggestMessage.value = '';
+  } catch (err) {
+    suggestError.value = err.message;
+  } finally {
+    suggestBusy.value = false;
+  }
+}
+
+function startReply(comment) {
+  replyingId.value = comment.id;
+  replyDraft.value = comment.creator_reply || '';
+}
+
+async function saveReply(commentId) {
+  replyBusy.value = true;
+  try {
+    await api.replyToComment(detail.value.app.id, commentId, replyDraft.value);
+    replyingId.value = null;
+    await loadDetail();
+    emit('toast', 'Reply saved.');
+  } catch (err) {
+    emit('toast', err.message);
+  } finally {
+    replyBusy.value = false;
+  }
+}
+
+async function handleUpvote() {
+  try {
+    const summary = await api.toggleUpvote(detail.value.app.id);
+    Object.assign(detail.value.app, summary);
+    emit('updated', { id: detail.value.app.id, ...summary });
+    emit('toast', summary.user_upvoted ? `Upvoted ${detail.value.app.name}` : 'Upvote removed');
+  } catch (err) {
+    emit('toast', err.message);
+  }
+}
+
+async function saveComment() {
+  const text = myComment.value.trim();
+  if (text.length < 2) return;
+  savingComment.value = true;
+  commentError.value = '';
+  try {
+    const summary = await api.saveComment(detail.value.app.id, text);
+    emit('updated', { id: detail.value.app.id, ...summary });
+    await loadDetail();
+    emit('toast', 'Comment saved.');
+  } catch (err) {
+    commentError.value = err.message;
+  } finally {
+    savingComment.value = false;
+  }
+}
+
+async function removeComment() {
+  savingComment.value = true;
+  try {
+    const summary = await api.deleteComment(detail.value.app.id);
+    emit('updated', { id: detail.value.app.id, ...summary });
+    await loadDetail();
+    emit('toast', 'Comment deleted.');
+  } catch (err) {
+    emit('toast', err.message);
+  } finally {
+    savingComment.value = false;
+  }
+}
+
+async function handleDelete() {
+  if (!window.confirm(`Remove "${detail.value.app.name}" from GMShelf?`)) return;
+  try {
+    await api.deleteApp(detail.value.app.id);
+    emit('deleted', detail.value.app.id);
+    emit('toast', `Removed ${detail.value.app.name}`);
+    emit('close');
+  } catch (err) {
+    emit('toast', err.message);
+  }
+}
+</script>
+
+<style scoped>
+.meta-table {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.83rem;
+}
+
+.meta-row {
+  display: grid;
+  grid-template-columns: 78px 1fr;
+  gap: 8px;
+}
+
+.meta-key {
+  color: var(--ink-muted);
+  font-weight: 600;
+}
+
+.creator-reply {
+  margin-top: 7px;
+  padding: 6px 8px;
+  background: var(--positive-bg);
+  border-left: 2px solid var(--positive);
+  font-size: 0.82rem;
+  color: var(--ink-secondary);
+}
+
+.modal-footer-links {
+  margin-top: 18px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  font-size: 0.82rem;
+}
+</style>

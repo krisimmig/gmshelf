@@ -1,0 +1,16 @@
+node_modules/
+client/dist/
+/data/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite*
+.env
+.env.*
+server/data/scraped-metadata.json
+server/public/uploads/*
+!server/public/uploads/.gitkeep
+server/public/screenshots/*
+!server/public/screenshots/.gitkeep
+*.log
+.DS_Store

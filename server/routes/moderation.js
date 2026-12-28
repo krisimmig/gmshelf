@@ -1,0 +1,114 @@
+import { Router } from 'express';
+import crypto from 'node:crypto';
+import { getDb } from '../db.js';
+import { requireAuth } from '../auth.js';
+
+const router = Router();
+
+function requireAdmin(req, res, next) {
+  if (!req.user || req.user.role !== 'admin') {
+    return res.status(403).json({ error: 'Moderator access required.' });
+  }
+  next();
+}
+
+router.use(requireAuth, requireAdmin);
+
+// GET /api/moderation — list pending claims and open edit/removal suggestions
+router.get('/', (_req, res) => {
+  const db = getDb();
+
+  const claims = db.prepare(`
+    SELECT
+      cr.id, cr.app_id, cr.user_id, cr.method, cr.proof_url, cr.note, cr.status, cr.created_at,
+      a.name AS app_name, a.slug AS app_slug, a.url AS app_url,
+      u.username, u.email
+    FROM claim_requests cr
+    JOIN apps a ON a.id = cr.app_id
+    JOIN users u ON u.id = cr.user_id
+    ORDER BY CASE WHEN cr.status = 'pending' THEN 0 ELSE 1 END, cr.created_at DESC
+    LIMIT 50
+  `).all();
+
+  const suggestions = db.prepare(`
+    SELECT
+      es.id, es.app_id, es.kind, es.contact_email, es.message, es.status, es.created_at,
+      a.name AS app_name, a.slug AS app_slug, a.url AS app_url,
+      u.username AS submitter_name
+    FROM edit_suggestions es
+    JOIN apps a ON a.id = es.app_id
+    LEFT JOIN users u ON u.id = es.user_id
+    ORDER BY CASE WHEN es.status = 'open' THEN 0 ELSE 1 END, es.created_at DESC
+    LIMIT 50
+  `).all();
+
+  res.json({ claims, suggestions });
+});
+
+// POST /api/moderation/claims/:id/approve
+router.post('/claims/:id/approve', (req, res) => {
+  const db = getDb();
+  const claim = db.prepare('SELECT * FROM claim_requests WHERE id = ?').get(req.params.id);
+  if (!claim) return res.status(404).json({ error: 'Claim request not found.' });
+
+  db.transaction(() => {
+    db.prepare(
+      `UPDATE apps SET claim_status = 'verified', owner_user_id = ?, updated_at = datetime('now') WHERE id = ?`
+    ).run(claim.user_id, claim.app_id);
+
+    db.prepare(
+      `UPDATE claim_requests SET status = 'approved', reviewed_at = datetime('now') WHERE id = ?`
+    ).run(claim.id);
+
+    // Reject any other competing pending claims for the same app
+    db.prepare(
+      `UPDATE claim_requests SET status = 'rejected', reviewed_at = datetime('now')
+       WHERE app_id = ? AND id != ? AND status = 'pending'`
+    ).run(claim.app_id, claim.id);
+  })();
+
+  res.json({ ok: true });
+});
+
+// POST /api/moderation/claims/:id/reject
+router.post('/claims/:id/reject', (req, res) => {
+  const db = getDb();
+  const info = db
+    .prepare(`UPDATE claim_requests SET status = 'rejected', reviewed_at = datetime('now') WHERE id = ?`)
+    .run(req.params.id);
+  if (info.changes === 0) return res.status(404).json({ error: 'Claim request not found.' });
+  res.json({ ok: true });
+});
+
+// POST /api/moderation/apps/:appId/invite — generate a single-use 14-day 1-click claim link
+router.post('/apps/:appId/invite', (req, res) => {
+  const db = getDb();
+  const app = db.prepare('SELECT id, name, slug FROM apps WHERE id = ?').get(req.params.appId);
+  if (!app) return res.status(404).json({ error: 'Application not found.' });
+
+  const token = crypto.randomBytes(20).toString('hex');
+  const expiresAt = new Date(Date.now() + 14 * 86400 * 1000).toISOString();
+
+  db.prepare(
+    `INSERT INTO claim_invites (token, app_id, created_by, expires_at) VALUES (?, ?, ?, ?)`
+  ).run(token, app.id, req.user.id, expiresAt);
+
+  res.status(201).json({
+    token,
+    path: `/?claim=${token}`,
+    expires_at: expiresAt,
+    app_name: app.name,
+  });
+});
+
+// POST /api/moderation/suggestions/:id/resolve
+router.post('/suggestions/:id/resolve', (req, res) => {
+  const db = getDb();
+  const info = db
+    .prepare(`UPDATE edit_suggestions SET status = 'resolved', reviewed_at = datetime('now') WHERE id = ?`)
+    .run(req.params.id);
+  if (info.changes === 0) return res.status(404).json({ error: 'Suggestion not found.' });
+  res.json({ ok: true });
+});
+
+export default router;

@@ -1,0 +1,326 @@
+{
+  "shieldmaiden": [
+    {
+      "url": "https://shieldmaiden.app/img/live-initiative-list.c30c7c7a.webp",
+      "caption": "Shieldmaiden — live combat tracker & shareable player initiative view"
+    },
+    {
+      "url": "https://shieldmaiden.app/img/encounter-builder-shieldmaiden.160f281e.webp",
+      "caption": "Shieldmaiden — official encounter builder overview"
+    }
+  ],
+  "kobold-plus-fight-club": [
+    {
+      "url": "https://www.dungeonsports.com/wp-content/uploads/2024/03/image-19.png",
+      "caption": "Kobold+ Fight Club — encounter builder & CR difficulty interface"
+    },
+    {
+      "url": "https://images.prismic.io/gmhub/5779236e-f814-4711-a360-96c8acd43bbd_Screen+Shot+2022-04-11+at+10.42.24+AM.png?auto=compress",
+      "caption": "Kobold+ Fight Club — monster filtering & party XP budget view"
+    }
+  ],
+  "critterdb": [
+    {
+      "url": "https://raw.githubusercontent.com/haswellr/CritterDB/master/server/public/img/about/bestiary-view.jpg",
+      "caption": "CritterDB — published bestiary & monster statblock view"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/haswellr/CritterDB/master/server/public/img/about/create-creature.jpg",
+      "caption": "CritterDB — guided 5e creature creator interface"
+    }
+  ],
+  "tetra-cube-statblock": [
+    {
+      "url": "https://user-images.githubusercontent.com/63560673/79078591-f6909880-7cce-11ea-9994-e5cffb145067.png",
+      "caption": "Tetra-Cube — two-column Monster Manual statblock preview"
+    },
+    {
+      "url": "https://user-images.githubusercontent.com/38794241/91620588-5b871b00-e95e-11ea-846e-6159de5ae3d0.jpg",
+      "caption": "Tetra-Cube — live monster statblock editor form"
+    }
+  ],
+  "foundry-vtt": [
+    {
+      "url": "https://r2.foundryvtt.com/website-uploads-public/screen/user_70/v14-release-screenshot-2026-04-14.png",
+      "caption": "Foundry VTT — multi-level battlemap with dynamic lighting & tokens"
+    },
+    {
+      "url": "https://r2.foundryvtt.com/website-uploads-public/screen/user_681/v14-stable-1-release-banner-2026-03-31.webp",
+      "caption": "Foundry VTT — official release showcase"
+    }
+  ],
+  "owlbear-rodeo": [
+    {
+      "url": "https://storage.ghost.io/c/a3/5f/a35f80a3-60fc-4957-9ba2-1ab03d072a28/content/images/2024/12/Screenshot-2024-12-03-at-12.07.08-pm.jpg",
+      "caption": "Owlbear Rodeo — tabletop canvas with grid, tokens & toolbar"
+    },
+    {
+      "url": "https://storage.ghost.io/c/a3/5f/a35f80a3-60fc-4957-9ba2-1ab03d072a28/content/images/2026/10/prod-compare-3.jpg",
+      "caption": "Owlbear Rodeo — dynamic fog & lighting scene preview"
+    }
+  ],
+  "abovevtt": [
+    {
+      "url": "https://lh3.googleusercontent.com/psb8D1jJKhGt2gbc8edXQ8hUECu8c7zBZ-4_aOMj6mlWyGe5wJhD0Ov6Qnbk5rWX85KicNbZ5ERoh5DXNk9mjjV9iQ=s1280",
+      "caption": "AboveVTT — D&D Beyond integrated virtual tabletop & map overlay"
+    },
+    {
+      "url": "https://lh3.googleusercontent.com/e989f899NhC-3qnjMnshjQr0K3P6FgtdYpGdZ6Ywka4orrYNbpHgr6BQRFhhj5dbdZy1xqkFkszr58D-HA6vtnYlIFQ=s1280",
+      "caption": "AboveVTT — combat tracker, tokens & dynamic vision preview"
+    }
+  ],
+  "talespire": [
+    {
+      "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/720620/ss_0d5a9dd2179a321b4e36346a9e8a304cb8d3908e.1920x1080.jpg",
+      "caption": "TaleSpire — 3D modular miniature dungeon tabletop"
+    },
+    {
+      "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/720620/ss_eb2db5f812de05381fd22e778459cfd34d0ef78d.1920x1080.jpg",
+      "caption": "TaleSpire — cinematic 3D terrain lighting & miniatures"
+    }
+  ],
+  "shmeppy": [
+    {
+      "url": "https://shmeppy.com/assets/HexMegadungeon-DNmSkpdK.jpg",
+      "caption": "Shmeppy — minimalist wet-erase megadungeon battlemat"
+    },
+    {
+      "url": "https://shmeppy.com/assets/NavishbhProceduralDungeon-BTJZQKM9.jpg",
+      "caption": "Shmeppy — painted dungeon rooms & corridor tiles"
+    }
+  ],
+  "dnd-beyond": [
+    {
+      "url": "https://cdn.media.amplience.net/i/wizardsprod/Homepage-PlayDND1?maxW=1200&qlt=default&fmt=jpg",
+      "caption": "D&D Beyond — interactive digital character sheet preview"
+    },
+    {
+      "url": "https://cdn.media.amplience.net/i/wizardsprod/How-to-play-blue-dragon",
+      "caption": "D&D Beyond — official platform showcase"
+    }
+  ],
+  "dicecloud": [
+    {
+      "url": "https://raw.githubusercontent.com/ThaumRystra/DiceCloud/master/app/public/images/screenshots/actions.webp",
+      "caption": "DiceCloud — interactive character actions & resource tracking"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/ThaumRystra/DiceCloud/master/app/public/images/screenshots/automated-dice-rolls.webp",
+      "caption": "DiceCloud — formula-driven automated dice rolling"
+    }
+  ],
+  "mpmb-character-sheet": [
+    {
+      "url": "https://www.flapkan.com/wp-content/uploads/2020/05/Slider_plaatje.png",
+      "caption": "MPMB — auto-calculating printable 5e character sheet layouts"
+    },
+    {
+      "url": "https://www.flapkan.com/wp-content/uploads/2020/05/MPMB-CF-preview_small_01.jpg",
+      "caption": "MPMB — interactive PDF character record sheet"
+    }
+  ],
+  "5e-companion-app": [
+    {
+      "url": "https://play-lh.googleusercontent.com/fPmd5l4OBwTIa3I-rrMCw0u-QqTfcspmtZHTypa4fjVwHd3LtzYldK6GOAqt4esuf7A3yprBq2CpEHS3riRt=w1052-h592",
+      "caption": "5e Companion App — mobile character sheet & companion interface"
+    },
+    {
+      "url": "https://play-lh.googleusercontent.com/DIG6fDubsX0_L1CYVeqstMOmxu1z7r-wl7dwJa7oSQqOblUOzXsGF2wOUd7_6dfeZkHMMYTHKzOna2X_vV8b=w1052-h592",
+      "caption": "5e Companion App — searchable bestiary & encounter runner"
+    }
+  ],
+  "fast-character": [
+    {
+      "url": "https://images.prismic.io/gmhub/d64ab75e-b963-462c-bb0a-73a0186b38dc_fast+character.JPG?auto=compress",
+      "caption": "Fast Character — instant 5e character generator interface"
+    }
+  ],
+  "world-anvil": [
+    {
+      "url": "https://images.prismic.io/gmhub/e8a5ffa4-0d9e-446e-9380-5c4295660fa7_wa1.JPG?auto=compress",
+      "caption": "World Anvil — world codex, articles & interactive maps"
+    },
+    {
+      "url": "https://images.prismic.io/gmhub/a567e91f-e8dc-475f-8f7e-8401d2859f23_wa2.JPG?auto=compress",
+      "caption": "World Anvil — themed lore article & regional map sidebar"
+    }
+  ],
+  "kanka": [
+    {
+      "url": "https://kanka.io/_ipx/f_png&s_1536x960/images/screenshots/devices-preview-hd.png",
+      "caption": "Kanka — multi-device campaign dashboard & entity manager"
+    },
+    {
+      "url": "https://images.prismic.io/gmhub/49f98850-47db-4ef6-8283-4e20a076c0c8_kanka1.JPG?auto=compress",
+      "caption": "Kanka — campaign dashboard across desktop & mobile"
+    }
+  ],
+  "obsidian-portal": [
+    {
+      "url": "https://www.obsidianportal.com/assets/views/main/front-page/devices-1e177b13bf907783d6b8778f482ecdcd3bd5b79f40fe28125c49deea9d4e084f.png",
+      "caption": "Obsidian Portal — campaign wiki & adventure log across devices"
+    },
+    {
+      "url": "https://images.prismic.io/gmhub/feaa5247-853a-42ed-9970-8ac5666c961b_obsp1.JPG?auto=compress",
+      "caption": "Obsidian Portal — community campaign directory"
+    }
+  ],
+  "scabard": [
+    {
+      "url": "https://cdn-b.saashub.com/images/app/screenshots/169/66wihbtezx8u/landing-original.jpg?1693962312",
+      "caption": "Scabard — interconnected campaign relationship graph preview"
+    }
+  ],
+  "fantasia-archive": [
+    {
+      "url": "https://fantasiaarchive.com/images/ss1.png",
+      "caption": "Fantasia Archive — offline character & lore tree editor"
+    },
+    {
+      "url": "https://fantasiaarchive.com/images/ss2.png",
+      "caption": "Fantasia Archive — structured worldbuilding templates"
+    }
+  ],
+  "inkarnate": [
+    {
+      "url": "https://images.prismic.io/gmhub/6901c527-d397-45d5-b6c6-9f37cf6c4ab0_ink1.JPG?auto=compress",
+      "caption": "Inkarnate — painterly regional fantasy map showcase"
+    },
+    {
+      "url": "https://images.prismic.io/gmhub/95aec60e-b442-46a6-ae70-b78ba6fc852e_ink2.JPG?auto=compress",
+      "caption": "Inkarnate — parchment continent cartography style"
+    }
+  ],
+  "dungeondraft": [
+    {
+      "url": "https://images.prismic.io/gmhub/4fdf0609-410d-4d73-8409-2024920d9d11_dd2.JPG?auto=compress",
+      "caption": "Dungeondraft — battlemap editor with tavern props & lighting"
+    },
+    {
+      "url": "https://images.prismic.io/gmhub/9faecb77-9a24-4a3e-8987-eceab2bd6577_dd1.JPG?auto=compress",
+      "caption": "Dungeondraft — terrain brush & smart wall drafting workspace"
+    }
+  ],
+  "dungeon-alchemist": [
+    {
+      "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1588530/ss_79d90cfd663bec5bdcec94b10974fbe355d5bfe4.1920x1080.jpg",
+      "caption": "Dungeon Alchemist — 3D procedurally furnished battlemap"
+    },
+    {
+      "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1588530/7b6e920d3ac623ab88dffb4318fd64a4e7e0c35b/ss_7b6e920d3ac623ab88dffb4318fd64a4e7e0c35b.1920x1080.jpg",
+      "caption": "Dungeon Alchemist — room themes & dynamic lighting preview"
+    }
+  ],
+  "wonderdraft": [
+    {
+      "url": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgcHFb09u9AUf4TQgENF_8yehyphenhyphenJxgGnMCSQnXd0huh_SED3fg2o23rSURAALqFy8x8vshHapBKO-zwgRF_vClY9qMPKKoPWEQ6URc9jQP07s-NUSLGWGxejXd31zpqFYSozpQcLuutYNnfm/s1600/premium_pirates_preview.jpg",
+      "caption": "Wonderdraft — illustrated fantasy archipelago & coastal map"
+    },
+    {
+      "url": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEg3lFdsEsD6qNsTkFuXTNgzJT3818byc6737wl6Gn2bWcBWMuBbd4ZcW10bC_TKIxD17VI7tf9_5u9VL7dGEGAuAtonEJ4k4a3KybqlcuzqdrGQwQ-2QfMBQgR_t3aGmAWALdgdmpGwzeBP/s1600/premium_buildings_preview2.jpg",
+      "caption": "Wonderdraft — isometric fantasy buildings & regional cartography"
+    }
+  ],
+  "worldographer": [
+    {
+      "url": "https://worldographer.com/wp-content/uploads/2019/09/screenshot-1024x572.jpg",
+      "caption": "Worldographer — world hex-crawl editor & terrain palette"
+    },
+    {
+      "url": "https://worldographer.com/wp-content/uploads/2021/01/finshadow_bay-sized-1024x683.jpg",
+      "caption": "Worldographer — regional hex map with settlements & borders"
+    }
+  ],
+  "the-homebrewery": [
+    {
+      "url": "https://images.prismic.io/gmhub/29b5b033-4371-4155-b4fa-bbd91dd28454_homebrewery.JPG?auto=compress",
+      "caption": "The Homebrewery — authentic 5e sourcebook Markdown page layout"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/naturalcrit/homebrewery/master/themes/V3/5ePHB/dropdownPreview.png",
+      "caption": "The Homebrewery — V3 5e PHB theme page preview"
+    }
+  ],
+  "gm-binder": [
+    {
+      "url": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhHjCZ_f2iJN-HWTmJmV0QvFOq4DoKcXcKrHuIFOkEUU3Ilt_Sp2E8HQhGcNDVsHRvoKSLgWWL0m2CMVGIPwCRvsvgtPP4-HqY9B2aA8FV0EJF4nw6nMWOFk9-eTIaBBSeOAnzVqGifv6U/s1259/GMB_01.png",
+      "caption": "GM Binder — homebrew publishing hub & document gallery"
+    },
+    {
+      "url": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiu6IS8D5DoA-vnIJN33b7-4ZiWVexcxBCFr9uAZNOGwpIztzeF3mcISLMXjz-NzQoUq2vIWQpDYxM1BJM0eqPgkLfuklxgdbwOfRT00x2HyX9LngmEhpbo4A8VhHAnuHXXgnnQ6fP5uZ8/s1136/GMB_03.png",
+      "caption": "GM Binder — built-in 5e formatting snippets dialog"
+    }
+  ],
+  "donjon": [
+    {
+      "url": "https://amethystwulfgames.com/wp-content/uploads/2019/10/screenshot_2019-10-27-donjon-5e-random-dungeon-generator.png",
+      "caption": "Donjon — 5e Random Dungeon Generator with map preview"
+    },
+    {
+      "url": "https://digitalpress.fra1.cdn.digitaloceanspaces.com/g06yzna/2022/12/donjon-front.jpg",
+      "caption": "Donjon — RPG tools directory & generator homepage"
+    }
+  ],
+  "eigengraus-generator": [
+    {
+      "url": "https://images.prismic.io/gmhub/94142761-1013-4460-b7cd-b11c0a776eb8_68747470733a2f2f692e696d6775722e636f6d2f6f5651486754502e706e67.png?auto=compress",
+      "caption": "Eigengrau's Generator — procedural town & scenario interface"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/ryceg/Eigengrau-s-Essential-Establishment-Generator/master/gh-pages/static/hero/tavern-illustration.jpg",
+      "caption": "Eigengrau's Generator — illustrated fantasy tavern scene"
+    }
+  ],
+  "kassoon-dnd": [
+    {
+      "url": "https://amethystwulfgames.com/wp-content/uploads/2019/12/screenshot_2019-12-15-tools-d-d-articles-useful-bits-kassoon-com.png",
+      "caption": "Kassoon D&D 5e Tools — generator suite & navigation directory"
+    },
+    {
+      "url": "https://images.prismic.io/gmhub/8f3b0316-7096-490d-91d0-9de92676727e_4.JPG?auto=compress",
+      "caption": "Kassoon D&D 5e Tools — 5e Chase Tool Calculator"
+    }
+  ],
+  "fantasy-name-generators": [
+    {
+      "url": "https://images.prismic.io/gmhub/1cfc4e63-ba24-4c62-89e7-ccc1dea217cf_newbanner.png?auto=compress",
+      "caption": "Fantasy Name Generators — official site header banner"
+    },
+    {
+      "url": "https://digitalpress.fra1.cdn.digitaloceanspaces.com/g06yzna/2022/10/fn-norse-ravens.jpg",
+      "caption": "Fantasy Name Generators — generated fantasy name list UI"
+    }
+  ],
+  "hero-forge": [
+    {
+      "url": "https://geekdad.com/wp-content/uploads/2024/10/Heroforge-Kitbashing-Figure.jpg",
+      "caption": "Hero Forge — 3D custom painted fantasy miniature preview"
+    },
+    {
+      "url": "https://geekdad.com/wp-content/uploads/2024/10/Skeleton-Feature-Heroforge.jpg",
+      "caption": "Hero Forge — 3D posing & kitbashing rigging editor"
+    }
+  ],
+  "token-stamp-2": [
+    {
+      "url": "https://i.imgur.com/H7PKMfm.png",
+      "caption": "Token Stamp 2 — browser VTT token border & cropping workspace"
+    }
+  ],
+  "beyond20": [
+    {
+      "url": "https://raw.githubusercontent.com/kakaroto/Beyond20/master/docs/images/screenshots/fvtt-firefox.png",
+      "caption": "Beyond20 — D&D Beyond character rolls bridged live into VTT chat"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/kakaroto/Beyond20/master/docs/images/screenshots/monster-page.png",
+      "caption": "Beyond20 — monster statblock integration with VTT rolling"
+    }
+  ],
+  "5etools": [
+    {
+      "url": "https://i.ytimg.com/vi/TOT1bKFkH4E/maxresdefault.jpg",
+      "caption": "5e.tools — fast searchable 5e class & rules reference interface"
+    }
+  ]
+}

@@ -1,0 +1,375 @@
+<template>
+  <div class="modal-backdrop" @click.self="$emit('close')">
+    <div class="modal-panel medium" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <h2>{{ isEditing ? `Edit ${editApp.name}` : 'Submit a TTRPG tool' }}</h2>
+        <button type="button" class="modal-close" aria-label="Close" @click="$emit('close')">×</button>
+      </div>
+
+      <div class="modal-body">
+        <div v-if="!user" class="alert-info">
+          Sign in or create an account to submit a tool.
+          <div style="margin-top: 10px; display: flex; gap: 8px">
+            <button type="button" class="btn btn-primary btn-sm" @click="$emit('open-auth', 'register')">Create account</button>
+            <button type="button" class="btn btn-sm" @click="$emit('open-auth', 'login')">Sign in</button>
+          </div>
+        </div>
+
+        <form v-else class="form-stack" @submit.prevent="handleSubmit">
+          <div v-if="error" class="alert-error">{{ error }}</div>
+
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="app-name">Name *</label>
+              <input id="app-name" v-model="form.name" class="input" maxlength="80" required />
+            </div>
+
+            <div class="field">
+              <label for="app-url">Official URL *</label>
+              <input id="app-url" v-model="form.url" type="url" class="input" required placeholder="https://..." />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="app-tagline">One-line summary * ({{ form.tagline.length }}/140)</label>
+            <input id="app-tagline" v-model="form.tagline" class="input" maxlength="140" required />
+          </div>
+
+          <div class="field">
+            <label for="app-desc">Description *</label>
+            <textarea id="app-desc" v-model="form.description" class="textarea" required></textarea>
+          </div>
+
+          <div class="field">
+            <label>Categories * (select one or more)</label>
+            <div class="chip-selector">
+              <button
+                v-for="cat in categories"
+                :key="cat.slug"
+                type="button"
+                class="chip-option"
+                :class="{ selected: form.category_slugs.includes(cat.slug) }"
+                @click="toggleItem(form.category_slugs, cat.slug)"
+              >
+                {{ cat.name }}
+              </button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Supported systems *</label>
+            <div class="chip-selector">
+              <button
+                v-for="sys in ALL_SYSTEMS"
+                :key="sys"
+                type="button"
+                class="chip-option"
+                :class="{ selected: form.systems.includes(sys) }"
+                @click="toggleItem(form.systems, sys)"
+              >
+                {{ sys }}
+              </button>
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="app-pricing">Pricing *</label>
+              <select id="app-pricing" v-model="form.pricing_model" class="select">
+                <option value="Free">Free</option>
+                <option value="Open Source">Open Source</option>
+                <option value="Freemium">Freemium</option>
+                <option value="One-Time Purchase">One-Time Purchase</option>
+                <option value="Subscription">Subscription</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="app-maker">Maker *</label>
+              <select id="app-maker" v-model="form.maker_type" class="select">
+                <option value="Indie">Solo Indie</option>
+                <option value="Small Team">Small Team</option>
+                <option value="Open Source">Open Source</option>
+                <option value="Studio">Studio</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="app-price-note">Pricing details (optional)</label>
+            <input id="app-price-note" v-model="form.price_note" class="input" maxlength="80" placeholder="e.g. Free core; $5/mo Pro" />
+          </div>
+
+          <div class="field">
+            <label>Platforms</label>
+            <div class="chip-selector">
+              <button
+                v-for="plat in ALL_PLATFORMS"
+                :key="plat"
+                type="button"
+                class="chip-option"
+                :class="{ selected: form.platforms.includes(plat) }"
+                @click="toggleItem(form.platforms, plat)"
+              >
+                {{ plat }}
+              </button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Tags (optional)</label>
+            <div class="chip-selector">
+              <button
+                v-for="tag in SUGGESTED_TAGS"
+                :key="tag"
+                type="button"
+                class="chip-option"
+                :class="{ selected: form.tags.includes(tag) }"
+                @click="toggleItem(form.tags, tag)"
+              >
+                {{ tag }}
+              </button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Main features * (2 to 8 items)</label>
+            <div class="form-stack" style="gap: 6px">
+              <div v-for="(_feat, idx) in form.features" :key="idx" style="display: flex; gap: 6px">
+                <input v-model="form.features[idx]" class="input" :placeholder="`Feature #${idx + 1}`" />
+                <button
+                  v-if="form.features.length > 2"
+                  type="button"
+                  class="btn btn-sm"
+                  @click="form.features.splice(idx, 1)"
+                >
+                  ×
+                </button>
+              </div>
+            </div>
+            <button
+              v-if="form.features.length < 8"
+              type="button"
+              class="btn btn-sm"
+              style="margin-top: 6px"
+              @click="form.features.push('')"
+            >
+              + Add feature
+            </button>
+          </div>
+
+          <div class="field">
+            <label>Screenshots (up to 4)</label>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 8px">
+              <label class="btn btn-sm" style="margin: 0; cursor: pointer">
+                <span>{{ uploading ? 'Uploading...' : 'Upload file(s)' }}</span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  multiple
+                  style="display: none"
+                  :disabled="uploading"
+                  @change="handleFileUpload"
+                />
+              </label>
+
+              <div style="display: flex; gap: 6px; flex: 1; min-width: 220px">
+                <input
+                  v-model="screenshotUrlInput"
+                  type="url"
+                  class="input"
+                  placeholder="Or paste image URL (https://...)"
+                />
+                <button type="button" class="btn btn-sm" @click="addScreenshotUrl">Add</button>
+              </div>
+            </div>
+
+            <div v-if="form.screenshots.length" class="shot-preview-grid">
+              <div v-for="(shot, i) in form.screenshots" :key="i" class="shot-preview-item">
+                <img :src="shot.url" alt="Screenshot preview" />
+                <button type="button" class="shot-remove" @click="form.screenshots.splice(i, 1)">×</button>
+              </div>
+            </div>
+          </div>
+
+          <div style="display: flex; justify-content: flex-end; gap: 8px; padding-top: 8px; border-top: 1px solid var(--border)">
+            <button type="button" class="btn" @click="$emit('close')">Cancel</button>
+            <button type="submit" class="btn btn-primary" :disabled="submitting">
+              {{ submitting ? 'Saving...' : isEditing ? 'Save changes' : 'Publish' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup>
+import { reactive, ref, computed } from 'vue';
+import { api } from '../api.js';
+
+const props = defineProps({
+  categories: { type: Array, default: () => [] },
+  user: { type: Object, default: null },
+  editApp: { type: Object, default: null },
+});
+
+const emit = defineEmits(['close', 'submitted', 'saved', 'open-auth', 'toast']);
+
+const isEditing = computed(() => Boolean(props.editApp));
+const ALL_PLATFORMS = ['Web', 'Desktop', 'iOS', 'Android', 'macOS', 'Browser Extension', 'Discord'];
+const ALL_SYSTEMS = [
+  'System-Agnostic',
+  'Multi-System',
+  'D&D 5e',
+  'D&D 2024',
+  'Pathfinder 2e',
+  'Pathfinder 1e',
+  'Call of Cthulhu',
+  'Daggerheart',
+  'Shadowdark / OSR',
+  'Lancer',
+  'Starfinder',
+];
+const SUGGESTED_TAGS = [
+  'D&D 2024 Ready',
+  'D&D Beyond Sync',
+  'Works Offline',
+  'Open Source',
+  'Self-Hosted',
+  'No Account Needed',
+  'In-Person TV Table',
+  'Mobile First',
+  'Keyboard Driven',
+  'AI-Assisted',
+];
+
+const form = reactive({
+  name: props.editApp?.name || '',
+  url: props.editApp?.url || '',
+  tagline: props.editApp?.tagline || '',
+  description: props.editApp?.description || '',
+  pricing_model: props.editApp?.pricing_model || 'Freemium',
+  price_note: props.editApp?.price_note || '',
+  maker_type: props.editApp?.maker_type || 'Indie',
+  category_slugs: props.editApp?.categories ? props.editApp.categories.map((c) => c.slug) : [],
+  systems: props.editApp?.systems?.length ? [...props.editApp.systems] : ['System-Agnostic'],
+  platforms: props.editApp?.platforms?.length ? [...props.editApp.platforms] : ['Web'],
+  tags: props.editApp?.tags ? [...props.editApp.tags] : [],
+  features: props.editApp?.features?.length ? [...props.editApp.features] : ['', '', ''],
+  screenshots: props.editApp?.screenshots
+    ? props.editApp.screenshots.map((s) => ({ url: s.url, caption: s.caption || '' }))
+    : [],
+});
+
+const screenshotUrlInput = ref('');
+const uploading = ref(false);
+const submitting = ref(false);
+const error = ref('');
+
+function toggleItem(arr, val) {
+  const idx = arr.indexOf(val);
+  if (idx >= 0) arr.splice(idx, 1);
+  else arr.push(val);
+}
+
+async function handleFileUpload(e) {
+  const files = Array.from(e.target.files || []);
+  if (!files.length) return;
+  uploading.value = true;
+  error.value = '';
+  try {
+    const { files: uploaded } = await api.uploadScreenshots(files);
+    for (const f of uploaded) {
+      if (form.screenshots.length < 4) {
+        form.screenshots.push({ url: f.url, caption: `${form.name || 'App'} screenshot` });
+      }
+    }
+  } catch (err) {
+    error.value = err.message;
+  } finally {
+    uploading.value = false;
+    e.target.value = '';
+  }
+}
+
+function addScreenshotUrl() {
+  const url = screenshotUrlInput.value.trim();
+  if (!url) return;
+  if (!/^https?:\/\/.+/i.test(url)) {
+    error.value = 'URL must start with http:// or https://';
+    return;
+  }
+  if (form.screenshots.length >= 4) {
+    error.value = 'Maximum 4 screenshots allowed.';
+    return;
+  }
+  error.value = '';
+  form.screenshots.push({ url, caption: `${form.name || 'App'} screenshot` });
+  screenshotUrlInput.value = '';
+}
+
+async function handleSubmit() {
+  error.value = '';
+  const cleanedFeatures = form.features.map((f) => f.trim()).filter(Boolean);
+  if (form.category_slugs.length === 0) {
+    error.value = 'Select at least one category.';
+    return;
+  }
+  if (cleanedFeatures.length < 2) {
+    error.value = 'List at least two main features.';
+    return;
+  }
+
+  submitting.value = true;
+  try {
+    if (isEditing.value) {
+      const { app } = await api.updateApp(props.editApp.id, { ...form, features: cleanedFeatures });
+      emit('saved', app);
+      emit('toast', `Updated ${app.name}.`);
+    } else {
+      const { app } = await api.submitApp({ ...form, features: cleanedFeatures });
+      emit('submitted', app);
+      emit('toast', `Published ${app.name}.`);
+    }
+    emit('close');
+  } catch (err) {
+    error.value = err.message;
+  } finally {
+    submitting.value = false;
+  }
+}
+</script>
+
+<style scoped>
+.shot-preview-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 8px;
+}
+
+.shot-preview-item {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  border: 1px solid var(--border);
+  background: var(--media-bg);
+}
+
+.shot-preview-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.shot-remove {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  border: 1px solid #444;
+  background: rgba(0, 0, 0, 0.75);
+  color: #fff;
+  padding: 0 6px;
+  font-size: 0.85rem;
+}
+</style>

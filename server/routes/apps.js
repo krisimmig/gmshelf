@@ -1,0 +1,858 @@
+import { Router } from 'express';
+import multer from 'multer';
+import path from 'node:path';
+import fs from 'node:fs';
+import crypto from 'node:crypto';
+import { fileURLToPath } from 'node:url';
+import { getDb } from '../db.js';
+import { requireAuth, getVoterHash, getIpHash } from '../auth.js';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const uploadDir = path.join(__dirname, '..', 'public', 'uploads');
+fs.mkdirSync(uploadDir, { recursive: true });
+
+const storage = multer.diskStorage({
+  destination: (_req, _file, cb) => cb(null, uploadDir),
+  filename: (_req, file, cb) => {
+    const ext = path.extname(file.originalname || '.png').toLowerCase();
+    const safeExt = ['.png', '.jpg', '.jpeg', '.webp', '.gif'].includes(ext) ? ext : '.png';
+    cb(null, `${Date.now()}-${crypto.randomBytes(6).toString('hex')}${safeExt}`);
+  },
+});
+
+const upload = multer({
+  storage,
+  limits: { fileSize: 5 * 1024 * 1024, files: 4 },
+  fileFilter: (_req, file, cb) => {
+    if (file.mimetype && file.mimetype.startsWith('image/')) {
+      cb(null, true);
+    } else {
+      cb(new Error('Only image files are allowed for screenshots.'));
+    }
+  },
+});
+
+const router = Router();
+
+function slugify(input) {
+  return String(input || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 60) || 'app';
+}
+
+function safeParseJson(str, fallback = []) {
+  try {
+    const parsed = JSON.parse(str);
+    return Array.isArray(parsed) ? parsed : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function hydrateApps(db, rows, currentUserId, currentVoterHash = null) {
+  if (!rows.length) return [];
+  const ids = rows.map((r) => r.id);
+  const placeholders = ids.map(() => '?').join(',');
+
+  const catRows = db.prepare(`
+    SELECT ac.app_id, c.id, c.slug, c.name, c.icon
+    FROM app_categories ac
+    JOIN categories c ON c.id = ac.category_id
+    WHERE ac.app_id IN (${placeholders})
+    ORDER BY c.sort_order ASC
+  `).all(...ids);
+
+  const shotRows = db.prepare(`
+    SELECT id, app_id, url, caption, sort_order
+    FROM app_screenshots
+    WHERE app_id IN (${placeholders})
+    ORDER BY sort_order ASC, id ASC
+  `).all(...ids);
+
+  const userUpvotes = new Set();
+  const userComments = new Map();
+
+  if (currentUserId) {
+    const upRows = currentVoterHash
+      ? db.prepare(`
+          SELECT app_id FROM upvotes
+          WHERE app_id IN (${placeholders})
+            AND (user_id = ? OR (user_id IS NULL AND voter_hash = ?))
+        `).all(...ids, currentUserId, currentVoterHash)
+      : db.prepare(`
+          SELECT app_id FROM upvotes
+          WHERE user_id = ? AND app_id IN (${placeholders})
+        `).all(currentUserId, ...ids);
+    for (const u of upRows) userUpvotes.add(u.app_id);
+
+    const commentRows = db.prepare(`
+      SELECT id, app_id, body FROM comments
+      WHERE user_id = ? AND app_id IN (${placeholders})
+    `).all(currentUserId, ...ids);
+    for (const cm of commentRows) userComments.set(cm.app_id, { id: cm.id, body: cm.body });
+  } else if (currentVoterHash) {
+    const upRows = db.prepare(`
+      SELECT app_id FROM upvotes
+      WHERE user_id IS NULL AND voter_hash = ? AND app_id IN (${placeholders})
+    `).all(currentVoterHash, ...ids);
+    for (const u of upRows) userUpvotes.add(u.app_id);
+  }
+
+  const catsByApp = new Map();
+  for (const c of catRows) {
+    if (!catsByApp.has(c.app_id)) catsByApp.set(c.app_id, []);
+    catsByApp.get(c.app_id).push({ id: c.id, slug: c.slug, name: c.name, icon: c.icon });
+  }
+
+  const shotsByApp = new Map();
+  for (const s of shotRows) {
+    if (!shotsByApp.has(s.app_id)) shotsByApp.set(s.app_id, []);
+    shotsByApp.get(s.app_id).push({ id: s.id, url: s.url, caption: s.caption });
+  }
+
+  return rows.map((row) => ({
+    id: row.id,
+    slug: row.slug,
+    name: row.name,
+    tagline: row.tagline,
+    description: row.description,
+    description_source: row.description_source || 'directory',
+    url: row.url,
+    pricing_model: row.pricing_model,
+    price_note: row.price_note,
+    platforms: safeParseJson(row.platforms),
+    systems: safeParseJson(row.systems, ['System-Agnostic']),
+    features: safeParseJson(row.features),
+    tags: safeParseJson(row.tags),
+    maker_type: row.maker_type,
+    claim_status: row.claim_status || 'community',
+    owner_user_id: row.owner_user_id || null,
+    owner_name: row.owner_name || null,
+    submitted_by: row.submitted_by,
+    submitter_name: row.submitter_name || null,
+    created_at: row.created_at,
+    updated_at: row.updated_at,
+    categories: catsByApp.get(row.id) || [],
+    screenshots: shotsByApp.get(row.id) || [],
+    upvote_count: row.upvote_count,
+    comment_count: row.comment_count || 0,
+    user_upvoted: userUpvotes.has(row.id),
+    user_comment: userComments.get(row.id) || null,
+  }));
+}
+
+// GET /api/apps — filterable, searchable, sortable directory listing
+router.get('/', (req, res) => {
+  const db = getDb();
+  const {
+    q = '',
+    categories = '',
+    categoryMode = 'any',
+    system = '',
+    includeAgnostic = 'true',
+    pricing = '',
+    platform = '',
+    maker = '',
+    sort = 'most_upvoted',
+  } = req.query;
+
+  const where = [];
+  const params = [];
+
+  const search = String(q).trim();
+  if (search) {
+    where.push(`(
+      a.name LIKE ? OR
+      a.tagline LIKE ? OR
+      a.description LIKE ? OR
+      a.features LIKE ? OR
+      a.tags LIKE ? OR
+      a.systems LIKE ?
+    )`);
+    const like = `%${search}%`;
+    params.push(like, like, like, like, like, like);
+  }
+
+  const catSlugs = String(categories)
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+  if (catSlugs.length > 0) {
+    const placeholders = catSlugs.map(() => '?').join(',');
+    if (categoryMode === 'all' && catSlugs.length > 1) {
+      where.push(`(
+        SELECT COUNT(DISTINCT c.slug)
+        FROM app_categories ac
+        JOIN categories c ON c.id = ac.category_id
+        WHERE ac.app_id = a.id AND c.slug IN (${placeholders})
+      ) = ?`);
+      params.push(...catSlugs, catSlugs.length);
+    } else {
+      where.push(`EXISTS (
+        SELECT 1
+        FROM app_categories ac
+        JOIN categories c ON c.id = ac.category_id
+        WHERE ac.app_id = a.id AND c.slug IN (${placeholders})
+      )`);
+      params.push(...catSlugs);
+    }
+  }
+
+  if (system && system !== 'all') {
+    const sys = String(system);
+    if (sys === 'System-Agnostic' || sys === 'Multi-System' || includeAgnostic === 'false') {
+      where.push('a.systems LIKE ?');
+      params.push(`%"${sys}"%`);
+    } else {
+      where.push('(a.systems LIKE ? OR a.systems LIKE ? OR a.systems LIKE ?)');
+      params.push(`%"${sys}"%`, '%"System-Agnostic"%', '%"Multi-System"%');
+    }
+  }
+
+  if (pricing && pricing !== 'all') {
+    where.push('a.pricing_model = ?');
+    params.push(String(pricing));
+  }
+
+  if (platform && platform !== 'all') {
+    where.push('a.platforms LIKE ?');
+    params.push(`%"${String(platform)}"%`);
+  }
+
+  if (maker && maker !== 'all') {
+    where.push('a.maker_type = ?');
+    params.push(String(maker));
+  }
+
+  const whereSql = where.length ? `WHERE ${where.join(' AND ')}` : '';
+
+  let orderSql;
+  switch (sort) {
+    case 'most_commented':
+      orderSql = 'comment_count DESC, upvote_count DESC, a.name COLLATE NOCASE ASC';
+      break;
+    case 'newest':
+      orderSql = 'a.created_at DESC, a.id DESC';
+      break;
+    case 'name_asc':
+      orderSql = 'a.name COLLATE NOCASE ASC';
+      break;
+    case 'most_upvoted':
+    case 'top_rated':
+    default:
+      orderSql = 'upvote_count DESC, comment_count DESC, a.name COLLATE NOCASE ASC';
+      break;
+  }
+
+  const sql = `
+    SELECT
+      a.*,
+      u.username AS submitter_name,
+      o.username AS owner_name,
+      COALESCE(cm.comment_count, 0) AS comment_count,
+      COALESCE(up.upvote_count, 0) AS upvote_count
+    FROM apps a
+    LEFT JOIN users u ON u.id = a.submitted_by
+    LEFT JOIN users o ON o.id = a.owner_user_id
+    LEFT JOIN (
+      SELECT app_id, COUNT(*) AS comment_count
+      FROM comments
+      GROUP BY app_id
+    ) cm ON cm.app_id = a.id
+    LEFT JOIN (
+      SELECT app_id, COUNT(*) AS upvote_count
+      FROM upvotes
+      GROUP BY app_id
+    ) up ON up.app_id = a.id
+    ${whereSql}
+    ORDER BY ${orderSql}
+  `;
+
+  const rows = db.prepare(sql).all(...params);
+  const apps = hydrateApps(db, rows, req.user?.id || null, getVoterHash(req));
+
+  const totals = db.prepare(`
+    SELECT
+      (SELECT COUNT(*) FROM apps) AS total_apps,
+      (SELECT COUNT(*) FROM comments) AS total_comments,
+      (SELECT COUNT(*) FROM upvotes) AS total_upvotes,
+      (SELECT COUNT(*) FROM users) AS total_users
+  `).get();
+
+  res.json({ apps, count: apps.length, totals });
+});
+
+// GET /api/apps/claim-invite/:token — inspect a single-use creator claim link
+router.get('/claim-invite/:token', (req, res) => {
+  const db = getDb();
+  const invite = db.prepare(`
+    SELECT ci.*, a.name AS app_name, a.slug AS app_slug, a.tagline AS app_tagline,
+           a.url AS app_url, a.claim_status, a.owner_user_id
+    FROM claim_invites ci
+    JOIN apps a ON a.id = ci.app_id
+    WHERE ci.token = ?
+  `).get(req.params.token);
+
+  if (!invite) {
+    return res.status(404).json({ error: 'This claim link is invalid or no longer exists.' });
+  }
+  if (invite.used_at) {
+    return res.status(410).json({ error: 'This claim link has already been used.' });
+  }
+  if (new Date(invite.expires_at).getTime() < Date.now()) {
+    return res.status(410).json({ error: 'This claim link has expired. Please request a fresh link.' });
+  }
+
+  res.json({
+    valid: true,
+    expires_at: invite.expires_at,
+    app: {
+      id: invite.app_id,
+      slug: invite.app_slug,
+      name: invite.app_name,
+      tagline: invite.app_tagline,
+      url: invite.app_url,
+      claim_status: invite.claim_status,
+    },
+  });
+});
+
+// POST /api/apps/claim-invite/:token/redeem — creator clicks link to claim listing immediately
+router.post('/claim-invite/:token/redeem', requireAuth, (req, res) => {
+  const db = getDb();
+  const invite = db.prepare(`
+    SELECT ci.*, a.name AS app_name, a.slug AS app_slug
+    FROM claim_invites ci
+    JOIN apps a ON a.id = ci.app_id
+    WHERE ci.token = ?
+  `).get(req.params.token);
+
+  if (!invite) {
+    return res.status(404).json({ error: 'This claim link is invalid.' });
+  }
+  if (invite.used_at) {
+    return res.status(410).json({ error: 'This claim link has already been used.' });
+  }
+  if (new Date(invite.expires_at).getTime() < Date.now()) {
+    return res.status(410).json({ error: 'This claim link has expired.' });
+  }
+
+  db.transaction(() => {
+    db.prepare(
+      `UPDATE apps SET claim_status = 'verified', owner_user_id = ?, updated_at = datetime('now') WHERE id = ?`
+    ).run(req.user.id, invite.app_id);
+
+    db.prepare(
+      `UPDATE claim_invites SET used_by = ?, used_at = datetime('now') WHERE id = ?`
+    ).run(req.user.id, invite.id);
+
+    // Close any pending claim requests for this app
+    db.prepare(
+      `UPDATE claim_requests
+       SET status = CASE WHEN user_id = ? THEN 'approved' ELSE 'rejected' END,
+           reviewed_at = datetime('now')
+       WHERE app_id = ? AND status = 'pending'`
+    ).run(req.user.id, invite.app_id);
+  })();
+
+  const updatedRow = db.prepare(`
+    SELECT a.*, u.username AS submitter_name, o.username AS owner_name,
+      COALESCE(cm.comment_count, 0) AS comment_count,
+      COALESCE(up.upvote_count, 0) AS upvote_count
+    FROM apps a
+    LEFT JOIN users u ON u.id = a.submitted_by
+    LEFT JOIN users o ON o.id = a.owner_user_id
+    LEFT JOIN (SELECT app_id, COUNT(*) AS comment_count FROM comments GROUP BY app_id) cm ON cm.app_id = a.id
+    LEFT JOIN (SELECT app_id, COUNT(*) AS upvote_count FROM upvotes GROUP BY app_id) up ON up.app_id = a.id
+    WHERE a.id = ?
+  `).get(invite.app_id);
+
+  const [hydrated] = hydrateApps(db, [updatedRow], req.user.id, getVoterHash(req));
+  res.json({
+    ok: true,
+    app: hydrated,
+    message: `You are now the Verified Creator of ${invite.app_name}!`,
+  });
+});
+
+// GET /api/apps/:slug — detailed app view with comments
+router.get('/:slug', (req, res) => {
+  const db = getDb();
+  const { slug } = req.params;
+
+  const row = db.prepare(`
+    SELECT
+      a.*,
+      u.username AS submitter_name,
+      o.username AS owner_name,
+      COALESCE(cm.comment_count, 0) AS comment_count,
+      COALESCE(up.upvote_count, 0) AS upvote_count
+    FROM apps a
+    LEFT JOIN users u ON u.id = a.submitted_by
+    LEFT JOIN users o ON o.id = a.owner_user_id
+    LEFT JOIN (
+      SELECT app_id, COUNT(*) AS comment_count
+      FROM comments
+      GROUP BY app_id
+    ) cm ON cm.app_id = a.id
+    LEFT JOIN (
+      SELECT app_id, COUNT(*) AS upvote_count
+      FROM upvotes
+      GROUP BY app_id
+    ) up ON up.app_id = a.id
+    WHERE a.slug = ? OR CAST(a.id AS TEXT) = ?
+  `).get(slug, slug);
+
+  if (!row) {
+    return res.status(404).json({ error: 'Application not found.' });
+  }
+
+  const [app] = hydrateApps(db, [row], req.user?.id || null, getVoterHash(req));
+
+  const comments = db.prepare(`
+    SELECT
+      c.id,
+      c.body,
+      c.creator_reply,
+      c.creator_reply_at,
+      c.created_at,
+      c.updated_at,
+      u.id AS user_id,
+      u.username
+    FROM comments c
+    JOIN users u ON u.id = c.user_id
+    WHERE c.app_id = ?
+    ORDER BY c.updated_at DESC
+  `).all(app.id);
+
+  let pending_claim = null;
+  if (req.user) {
+    pending_claim =
+      db.prepare(
+        `SELECT id, method, status, created_at FROM claim_requests WHERE app_id = ? AND user_id = ? AND status = 'pending' LIMIT 1`
+      ).get(app.id, req.user.id) || null;
+  }
+
+  res.json({ app, comments, pending_claim });
+});
+
+// POST /api/apps/upload — upload screenshot image for standardized submission
+router.post('/upload', requireAuth, upload.array('screenshots', 4), (req, res) => {
+  const files = (req.files || []).map((f) => ({
+    url: `/media/uploads/${f.filename}`,
+    originalName: f.originalname,
+  }));
+  res.status(201).json({ files });
+});
+
+// POST /api/apps — standardized app promotion/submission
+router.post('/', requireAuth, (req, res) => {
+  const {
+    name,
+    tagline,
+    description,
+    url,
+    pricing_model = 'Freemium',
+    price_note = '',
+    platforms = [],
+    systems = [],
+    features = [],
+    tags = [],
+    maker_type = 'Indie',
+    category_slugs = [],
+    screenshots = [],
+  } = req.body || {};
+
+  const cleanName = String(name || '').trim();
+  const cleanTagline = String(tagline || '').trim();
+  const cleanDesc = String(description || '').trim();
+  const cleanUrl = String(url || '').trim();
+
+  if (cleanName.length < 2 || cleanName.length > 80) {
+    return res.status(400).json({ error: 'App name must be 2–80 characters.' });
+  }
+  if (cleanTagline.length < 8 || cleanTagline.length > 140) {
+    return res.status(400).json({ error: 'Tagline must be 8–140 characters.' });
+  }
+  if (cleanDesc.length < 20) {
+    return res.status(400).json({ error: 'Please write a description of at least 20 characters.' });
+  }
+  if (!/^https?:\/\/.+/i.test(cleanUrl)) {
+    return res.status(400).json({ error: 'Please provide a valid URL starting with http:// or https://.' });
+  }
+
+  const cleanFeatures = (Array.isArray(features) ? features : [])
+    .map((f) => String(f || '').trim())
+    .filter(Boolean)
+    .slice(0, 10);
+
+  if (cleanFeatures.length < 2) {
+    return res.status(400).json({ error: 'Please list at least 2 main features.' });
+  }
+
+  const cleanCatSlugs = (Array.isArray(category_slugs) ? category_slugs : [])
+    .map((s) => String(s || '').trim())
+    .filter(Boolean);
+
+  if (cleanCatSlugs.length < 1) {
+    return res.status(400).json({ error: 'Please select at least 1 category.' });
+  }
+
+  const cleanPlatforms = (Array.isArray(platforms) ? platforms : [])
+    .map((p) => String(p || '').trim())
+    .filter(Boolean);
+
+  const cleanSystems = (Array.isArray(systems) ? systems : [])
+    .map((s) => String(s || '').trim())
+    .filter(Boolean)
+    .slice(0, 8);
+
+  const cleanTags = (Array.isArray(tags) ? tags : [])
+    .map((t) => String(t || '').trim())
+    .filter(Boolean)
+    .slice(0, 8);
+
+  const validPricing = ['Free', 'Open Source', 'Freemium', 'One-Time Purchase', 'Subscription'];
+  const finalPricing = validPricing.includes(pricing_model) ? pricing_model : 'Freemium';
+
+  const validMakers = ['Indie', 'Small Team', 'Open Source', 'Studio'];
+  const finalMaker = validMakers.includes(maker_type) ? maker_type : 'Indie';
+
+  const db = getDb();
+
+  let baseSlug = slugify(cleanName);
+  let slug = baseSlug;
+  let counter = 2;
+  while (db.prepare('SELECT 1 FROM apps WHERE slug = ?').get(slug)) {
+    slug = `${baseSlug}-${counter++}`;
+  }
+
+  const placeholders = cleanCatSlugs.map(() => '?').join(',');
+  const catRows = db.prepare(`SELECT id FROM categories WHERE slug IN (${placeholders})`).all(...cleanCatSlugs);
+  if (!catRows.length) {
+    return res.status(400).json({ error: 'No valid categories were selected.' });
+  }
+
+  const insertTx = db.transaction(() => {
+    const info = db.prepare(`
+      INSERT INTO apps (
+        slug, name, tagline, description, description_source, url,
+        pricing_model, price_note, platforms, systems, features, tags,
+        maker_type, submitted_by
+      ) VALUES (?, ?, ?, ?, 'creator', ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `).run(
+      slug,
+      cleanName,
+      cleanTagline,
+      cleanDesc,
+      cleanUrl,
+      finalPricing,
+      String(price_note || '').trim().slice(0, 80),
+      JSON.stringify(cleanPlatforms.length ? cleanPlatforms : ['Web']),
+      JSON.stringify(cleanSystems.length ? cleanSystems : ['System-Agnostic']),
+      JSON.stringify(cleanFeatures),
+      JSON.stringify(cleanTags),
+      finalMaker,
+      req.user.id
+    );
+
+    const appId = Number(info.lastInsertRowid);
+
+    const insertCat = db.prepare('INSERT OR IGNORE INTO app_categories (app_id, category_id) VALUES (?, ?)');
+    for (const c of catRows) {
+      insertCat.run(appId, c.id);
+    }
+
+    const validShots = (Array.isArray(screenshots) ? screenshots : [])
+      .map((s) => ({
+        url: typeof s === 'string' ? s.trim() : String(s?.url || '').trim(),
+        caption: typeof s === 'string' ? '' : String(s?.caption || '').trim().slice(0, 120),
+      }))
+      .filter((s) => s.url && (/^https?:\/\//i.test(s.url) || s.url.startsWith('/media/')))
+      .slice(0, 4);
+
+    const insertShot = db.prepare(
+      'INSERT INTO app_screenshots (app_id, url, caption, sort_order) VALUES (?, ?, ?, ?)'
+    );
+    validShots.forEach((s, idx) => insertShot.run(appId, s.url, s.caption, idx));
+
+    // Creator automatically endorses their own submission with 1 upvote
+    db.prepare(
+      'INSERT OR IGNORE INTO upvotes (app_id, user_id, voter_hash, ip_hash) VALUES (?, ?, ?, ?)'
+    ).run(appId, req.user.id, getVoterHash(req), getIpHash(req));
+
+    return appId;
+  });
+
+  const appId = insertTx();
+  const createdRow = db.prepare(`
+    SELECT a.*, u.username AS submitter_name,
+      0 AS comment_count, 1 AS upvote_count
+    FROM apps a
+    LEFT JOIN users u ON u.id = a.submitted_by
+    WHERE a.id = ?
+  `).get(appId);
+
+  const [hydrated] = hydrateApps(db, [createdRow], req.user.id, getVoterHash(req));
+  res.status(201).json({ app: hydrated });
+});
+
+// DELETE /api/apps/:id — allow verified owner, submitter, or admin to remove listing
+router.delete('/:id', requireAuth, (req, res) => {
+  const db = getDb();
+  const app = db.prepare('SELECT id, submitted_by, owner_user_id FROM apps WHERE id = ?').get(req.params.id);
+  if (!app) {
+    return res.status(404).json({ error: 'Application not found.' });
+  }
+  const allowed =
+    req.user.role === 'admin' ||
+    app.owner_user_id === req.user.id ||
+    (!app.owner_user_id && app.submitted_by === req.user.id);
+  if (!allowed) {
+    return res.status(403).json({ error: 'You do not have permission to delete this listing.' });
+  }
+  db.prepare('DELETE FROM apps WHERE id = ?').run(app.id);
+  res.json({ ok: true });
+});
+
+// PUT /api/apps/:id — Verified creator, unclaimed submitter, or admin edits listing details
+router.put('/:id', requireAuth, (req, res) => {
+  const db = getDb();
+  const existing = db
+    .prepare('SELECT id, slug, submitted_by, owner_user_id, description_source FROM apps WHERE id = ?')
+    .get(req.params.id);
+  if (!existing) {
+    return res.status(404).json({ error: 'Application not found.' });
+  }
+
+  const canEdit =
+    req.user.role === 'admin' ||
+    existing.owner_user_id === req.user.id ||
+    (!existing.owner_user_id && existing.submitted_by === req.user.id);
+
+  if (!canEdit) {
+    return res.status(403).json({
+      error: 'Only the verified creator or a moderator can edit this listing.',
+    });
+  }
+
+  const {
+    name,
+    tagline,
+    description,
+    url,
+    pricing_model = 'Freemium',
+    price_note = '',
+    platforms = [],
+    systems = [],
+    features = [],
+    tags = [],
+    maker_type = 'Indie',
+    category_slugs = [],
+    screenshots = [],
+  } = req.body || {};
+
+  const cleanName = String(name || '').trim();
+  const cleanTagline = String(tagline || '').trim();
+  const cleanDesc = String(description || '').trim();
+  const cleanUrl = String(url || '').trim();
+
+  if (cleanName.length < 2 || cleanName.length > 80) {
+    return res.status(400).json({ error: 'App name must be 2–80 characters.' });
+  }
+  if (cleanTagline.length < 8 || cleanTagline.length > 140) {
+    return res.status(400).json({ error: 'Tagline must be 8–140 characters.' });
+  }
+  if (cleanDesc.length < 20) {
+    return res.status(400).json({ error: 'Please write a description of at least 20 characters.' });
+  }
+  if (!/^https?:\/\/.+/i.test(cleanUrl)) {
+    return res.status(400).json({ error: 'Please provide a valid URL starting with http:// or https://.' });
+  }
+
+  const cleanFeatures = (Array.isArray(features) ? features : [])
+    .map((f) => String(f || '').trim())
+    .filter(Boolean)
+    .slice(0, 10);
+  if (cleanFeatures.length < 2) {
+    return res.status(400).json({ error: 'Please list at least 2 main features.' });
+  }
+
+  const cleanCatSlugs = (Array.isArray(category_slugs) ? category_slugs : [])
+    .map((s) => String(s || '').trim())
+    .filter(Boolean);
+  if (cleanCatSlugs.length < 1) {
+    return res.status(400).json({ error: 'Please select at least 1 category.' });
+  }
+
+  const placeholders = cleanCatSlugs.map(() => '?').join(',');
+  const catRows = db
+    .prepare(`SELECT id FROM categories WHERE slug IN (${placeholders})`)
+    .all(...cleanCatSlugs);
+  if (!catRows.length) {
+    return res.status(400).json({ error: 'No valid categories were selected.' });
+  }
+
+  const cleanPlatforms = (Array.isArray(platforms) ? platforms : [])
+    .map((p) => String(p || '').trim())
+    .filter(Boolean);
+  const cleanSystems = (Array.isArray(systems) ? systems : [])
+    .map((s) => String(s || '').trim())
+    .filter(Boolean)
+    .slice(0, 8);
+  const cleanTags = (Array.isArray(tags) ? tags : [])
+    .map((t) => String(t || '').trim())
+    .filter(Boolean)
+    .slice(0, 8);
+
+  const validPricing = ['Free', 'Open Source', 'Freemium', 'One-Time Purchase', 'Subscription'];
+  const finalPricing = validPricing.includes(pricing_model) ? pricing_model : 'Freemium';
+  const validMakers = ['Indie', 'Small Team', 'Open Source', 'Studio'];
+  const finalMaker = validMakers.includes(maker_type) ? maker_type : 'Indie';
+
+  const validSources = ['directory', 'website', 'creator'];
+  const nextDescriptionSource =
+    req.user.role === 'admin' && validSources.includes(req.body?.description_source)
+      ? req.body.description_source
+      : existing.owner_user_id === req.user.id
+        ? 'creator'
+        : existing.description_source || 'directory';
+
+  const updateTx = db.transaction(() => {
+    db.prepare(`
+      UPDATE apps
+      SET name = ?, tagline = ?, description = ?, description_source = ?, url = ?,
+          pricing_model = ?, price_note = ?, platforms = ?, systems = ?,
+          features = ?, tags = ?, maker_type = ?, updated_at = datetime('now')
+      WHERE id = ?
+    `).run(
+      cleanName,
+      cleanTagline,
+      cleanDesc,
+      nextDescriptionSource,
+      cleanUrl,
+      finalPricing,
+      String(price_note || '').trim().slice(0, 80),
+      JSON.stringify(cleanPlatforms.length ? cleanPlatforms : ['Web']),
+      JSON.stringify(cleanSystems.length ? cleanSystems : ['System-Agnostic']),
+      JSON.stringify(cleanFeatures),
+      JSON.stringify(cleanTags),
+      finalMaker,
+      existing.id
+    );
+
+    db.prepare('DELETE FROM app_categories WHERE app_id = ?').run(existing.id);
+    const insertCat = db.prepare('INSERT OR IGNORE INTO app_categories (app_id, category_id) VALUES (?, ?)');
+    for (const c of catRows) insertCat.run(existing.id, c.id);
+
+    const validShots = (Array.isArray(screenshots) ? screenshots : [])
+      .map((s) => ({
+        url: typeof s === 'string' ? s.trim() : String(s?.url || '').trim(),
+        caption: typeof s === 'string' ? '' : String(s?.caption || '').trim().slice(0, 120),
+      }))
+      .filter((s) => s.url && (/^https?:\/\//i.test(s.url) || s.url.startsWith('/media/')))
+      .slice(0, 4);
+
+    if (validShots.length > 0) {
+      db.prepare('DELETE FROM app_screenshots WHERE app_id = ?').run(existing.id);
+      const insertShot = db.prepare(
+        'INSERT INTO app_screenshots (app_id, url, caption, sort_order) VALUES (?, ?, ?, ?)'
+      );
+      validShots.forEach((s, idx) => insertShot.run(existing.id, s.url, s.caption, idx));
+    }
+  });
+
+  updateTx();
+
+  const updatedRow = db.prepare(`
+    SELECT a.*, u.username AS submitter_name, o.username AS owner_name,
+      COALESCE(cm.comment_count, 0) AS comment_count,
+      COALESCE(up.upvote_count, 0) AS upvote_count
+    FROM apps a
+    LEFT JOIN users u ON u.id = a.submitted_by
+    LEFT JOIN users o ON o.id = a.owner_user_id
+    LEFT JOIN (SELECT app_id, COUNT(*) AS comment_count FROM comments GROUP BY app_id) cm ON cm.app_id = a.id
+    LEFT JOIN (SELECT app_id, COUNT(*) AS upvote_count FROM upvotes GROUP BY app_id) up ON up.app_id = a.id
+    WHERE a.id = ?
+  `).get(existing.id);
+
+  const [hydrated] = hydrateApps(db, [updatedRow], req.user.id, getVoterHash(req));
+  res.json({ app: hydrated });
+});
+
+// POST /api/apps/:id/claim — lightweight request for a 1-click claim link via official contact
+router.post('/:id/claim', requireAuth, (req, res) => {
+  const db = getDb();
+  const app = db.prepare('SELECT id, name, url, claim_status, owner_user_id FROM apps WHERE id = ?').get(req.params.id);
+  if (!app) {
+    return res.status(404).json({ error: 'Application not found.' });
+  }
+  if (app.claim_status === 'verified' && app.owner_user_id) {
+    return res.status(409).json({ error: 'This listing has already been claimed by its verified creator.' });
+  }
+
+  const { contact = '', note = '' } = req.body || {};
+  const cleanContact = String(contact || '').trim().slice(0, 240);
+  const cleanNote = String(note || '').trim().slice(0, 600);
+
+  if (cleanContact.length < 3) {
+    return res.status(400).json({
+      error: 'Please enter the official contact channel (email, Reddit handle, Discord, etc.) listed on your site or store page.',
+    });
+  }
+
+  const alreadyPending = db
+    .prepare(`SELECT id FROM claim_requests WHERE app_id = ? AND user_id = ? AND status = 'pending'`)
+    .get(app.id, req.user.id);
+  if (alreadyPending) {
+    return res.status(409).json({ error: 'You already have a pending claim request for this listing.' });
+  }
+
+  db.prepare(
+    `INSERT INTO claim_requests (app_id, user_id, method, proof_url, note, status)
+     VALUES (?, ?, 'official_contact', ?, ?, 'pending')`
+  ).run(app.id, req.user.id, cleanContact, cleanNote);
+
+  res.status(201).json({
+    verified: false,
+    status: 'pending',
+    message: `Request received! We'll send a 1-click claim link to the official contact listed for ${app.name}.`,
+  });
+});
+
+// POST /api/apps/:id/suggestions — Suggest an edit or request creator removal
+router.post('/:id/suggestions', (req, res) => {
+  const db = getDb();
+  const app = db.prepare('SELECT id, name FROM apps WHERE id = ?').get(req.params.id);
+  if (!app) {
+    return res.status(404).json({ error: 'Application not found.' });
+  }
+
+  const { kind = 'update', contact_email = '', message = '' } = req.body || {};
+  const validKinds = ['update', 'broken_link', 'removal'];
+  const finalKind = validKinds.includes(kind) ? kind : 'update';
+  const cleanMessage = String(message || '').trim().slice(0, 800);
+  const cleanEmail = String(contact_email || req.user?.email || '').trim().slice(0, 120);
+
+  if (cleanMessage.length < 8) {
+    return res.status(400).json({ error: 'Please include a short description (at least 8 characters).' });
+  }
+
+  db.prepare(
+    `INSERT INTO edit_suggestions (app_id, user_id, kind, contact_email, message, status)
+     VALUES (?, ?, ?, ?, ?, 'open')`
+  ).run(app.id, req.user?.id || null, finalKind, cleanEmail, cleanMessage);
+
+  res.status(201).json({
+    ok: true,
+    message:
+      finalKind === 'removal'
+        ? 'Removal request received. We respect creator opt-outs and will process it promptly.'
+        : 'Thank you! Your suggested edit has been added to the review queue.',
+  });
+});
+
+export default router;
