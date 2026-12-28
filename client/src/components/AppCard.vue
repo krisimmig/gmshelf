@@ -48,7 +48,10 @@ const props = defineProps({
 
 defineEmits(['select', 'upvote']);
 
-const primaryImage = computed(() => props.app.screenshots?.[0]?.url || '');
+const primaryImage = computed(() => {
+  const shots = props.app.screenshots || [];
+  return (shots.find((s) => s.is_cover) || shots[0])?.url || '';
+});
 
 const hostName = computed(() => {
   try {

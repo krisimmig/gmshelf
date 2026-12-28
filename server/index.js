@@ -64,6 +64,9 @@ app.use((err, _req, res, _next) => {
   if (err?.code === 'LIMIT_FILE_SIZE') {
     return res.status(400).json({ error: 'Screenshot file must be smaller than 5 MB.' });
   }
+  if (err?.code === 'LIMIT_FILE_COUNT' || err?.code === 'LIMIT_UNEXPECTED_FILE') {
+    return res.status(400).json({ error: 'A listing can have at most 4 screenshots.' });
+  }
   console.error('[API Error]', err);
   res.status(err.status || 500).json({ error: err.message || 'Internal server error.' });
 });

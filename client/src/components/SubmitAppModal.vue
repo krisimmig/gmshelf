@@ -185,10 +185,19 @@
             </div>
 
             <div v-if="form.screenshots.length" class="shot-preview-grid">
-              <div v-for="(shot, i) in form.screenshots" :key="i" class="shot-preview-item">
-                <img :src="shot.url" alt="Screenshot preview" />
-                <button type="button" class="shot-remove" @click="form.screenshots.splice(i, 1)">×</button>
+              <div v-for="(shot, i) in form.screenshots" :key="shot.url + i" class="shot-preview">
+                <div class="shot-preview-item" :class="{ 'is-cover': i === 0 }">
+                  <img :src="shot.url" alt="Screenshot preview" />
+                  <button type="button" class="shot-remove" aria-label="Remove screenshot" @click="form.screenshots.splice(i, 1)">×</button>
+                </div>
+                <label v-if="form.screenshots.length > 1" class="shot-cover">
+                  <input type="radio" name="cover-shot" :checked="i === 0" @change="setCover(i)" />
+                  Cover image
+                </label>
               </div>
+            </div>
+            <div v-if="form.screenshots.length > 1" class="field-hint">
+              The cover image comes first and is shown on the overview card.
             </div>
           </div>
 
@@ -217,6 +226,7 @@ const props = defineProps({
 const emit = defineEmits(['close', 'submitted', 'saved', 'open-auth', 'toast']);
 
 const isEditing = computed(() => Boolean(props.editApp));
+const MAX_SHOTS = 4;
 const ALL_PLATFORMS = ['Web', 'Desktop', 'iOS', 'Android', 'macOS', 'Browser Extension', 'Discord'];
 const ALL_SYSTEMS = [
   'System-Agnostic',
@@ -258,9 +268,20 @@ const form = reactive({
   tags: props.editApp?.tags ? [...props.editApp.tags] : [],
   features: props.editApp?.features?.length ? [...props.editApp.features] : ['', '', ''],
   screenshots: props.editApp?.screenshots
-    ? props.editApp.screenshots.map((s) => ({ url: s.url, caption: s.caption || '' }))
+    ? coverFirst(props.editApp.screenshots).map((s) => ({ url: s.url, caption: s.caption || '' }))
     : [],
 });
+
+// The first screenshot in the form is the cover; choosing another one moves it to the front.
+function coverFirst(shots) {
+  const cover = shots.find((s) => s.is_cover);
+  return cover ? [cover, ...shots.filter((s) => s !== cover)] : [...shots];
+}
+
+function setCover(idx) {
+  const [shot] = form.screenshots.splice(idx, 1);
+  form.screenshots.unshift(shot);
+}
 
 const screenshotUrlInput = ref('');
 const uploading = ref(false);
@@ -274,16 +295,25 @@ function toggleItem(arr, val) {
 }
 
 async function handleFileUpload(e) {
-  const files = Array.from(e.target.files || []);
-  if (!files.length) return;
+  const picked = Array.from(e.target.files || []);
+  if (!picked.length) return;
+  const room = MAX_SHOTS - form.screenshots.length;
+  if (room <= 0) {
+    error.value = `A listing can have at most ${MAX_SHOTS} screenshots. Remove one first.`;
+    e.target.value = '';
+    return;
+  }
+  // Only upload what fits, so extra files are neither rejected by the server nor left unused on disk.
+  const files = picked.slice(0, room);
   uploading.value = true;
   error.value = '';
   try {
     const { files: uploaded } = await api.uploadScreenshots(files);
     for (const f of uploaded) {
-      if (form.screenshots.length < 4) {
-        form.screenshots.push({ url: f.url, caption: `${form.name || 'App'} screenshot` });
-      }
+      form.screenshots.push({ url: f.url, caption: `${form.name || 'App'} screenshot` });
+    }
+    if (picked.length > files.length) {
+      error.value = `A listing can have at most ${MAX_SHOTS} screenshots, so only the first ${files.length} of ${picked.length} files were added.`;
     }
   } catch (err) {
     error.value = err.message;
@@ -300,8 +330,8 @@ function addScreenshotUrl() {
     error.value = 'URL must start with http:// or https://';
     return;
   }
-  if (form.screenshots.length >= 4) {
-    error.value = 'Maximum 4 screenshots allowed.';
+  if (form.screenshots.length >= MAX_SHOTS) {
+    error.value = `A listing can have at most ${MAX_SHOTS} screenshots. Remove one first.`;
     return;
   }
   error.value = '';
@@ -321,14 +351,20 @@ async function handleSubmit() {
     return;
   }
 
+  const payload = {
+    ...form,
+    features: cleanedFeatures,
+    screenshots: form.screenshots.map((shot, i) => ({ ...shot, is_cover: i === 0 })),
+  };
+
   submitting.value = true;
   try {
     if (isEditing.value) {
-      const { app } = await api.updateApp(props.editApp.id, { ...form, features: cleanedFeatures });
+      const { app } = await api.updateApp(props.editApp.id, payload);
       emit('saved', app);
       emit('toast', `Updated ${app.name}.`);
     } else {
-      const { app } = await api.submitApp({ ...form, features: cleanedFeatures });
+      const { app } = await api.submitApp(payload);
       emit('submitted', app);
       emit('toast', `Published ${app.name}.`);
     }
@@ -348,9 +384,17 @@ async function handleSubmit() {
   gap: 8px;
 }
 
+.shot-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
 .shot-preview-item {
   position: relative;
   aspect-ratio: 16 / 9;
+  overflow: hidden;
   border: 1px solid var(--border);
   background: var(--media-bg);
 }
@@ -360,6 +404,21 @@ async function handleSubmit() {
   height: 100%;
   object-fit: cover;
   display: block;
+}
+
+.shot-preview-item.is-cover {
+  border-color: var(--accent);
+}
+
+.shot-cover {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0;
+  font-size: 0.78rem;
+  font-weight: 400;
+  color: var(--ink-secondary);
+  cursor: pointer;
 }
 
 .shot-remove {

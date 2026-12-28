@@ -29,9 +29,9 @@
                 <img :src="activeShot.url" :alt="activeShot.caption || detail.app.name" />
               </div>
 
-              <div v-if="detail.app.screenshots.length > 1" class="gallery-thumbs">
+              <div v-if="galleryShots.length > 1" class="gallery-thumbs">
                 <button
-                  v-for="(shot, idx) in detail.app.screenshots"
+                  v-for="(shot, idx) in galleryShots"
                   :key="shot.id || idx"
                   type="button"
                   class="gallery-thumb"
@@ -362,8 +362,15 @@ async function loadDetail() {
 
 watch(() => [props.slug, props.user?.id, props.reloadKey], loadDetail, { immediate: true });
 
-const activeShot = computed(() => {
+// Cover image always comes first; the rest keep their upload order.
+const galleryShots = computed(() => {
   const shots = detail.value?.app?.screenshots || [];
+  const cover = shots.find((s) => s.is_cover);
+  return cover ? [cover, ...shots.filter((s) => s !== cover)] : shots;
+});
+
+const activeShot = computed(() => {
+  const shots = galleryShots.value;
   return shots[activeShotIdx.value] || shots[0] || null;
 });
 

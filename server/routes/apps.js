@@ -28,7 +28,7 @@ const upload = multer({
     if (file.mimetype && file.mimetype.startsWith('image/')) {
       cb(null, true);
     } else {
-      cb(new Error('Only image files are allowed for screenshots.'));
+      cb(Object.assign(new Error('Only image files are allowed for screenshots.'), { status: 400 }));
     }
   },
 });
@@ -52,6 +52,25 @@ function safeParseJson(str, fallback = []) {
   }
 }
 
+// Normalizes submitted screenshots (max 4). At most one may be flagged as the cover;
+// if none is, the overview card falls back to the first screenshot.
+function cleanScreenshots(input) {
+  const shots = (Array.isArray(input) ? input : [])
+    .map((s) => ({
+      url: typeof s === 'string' ? s.trim() : String(s?.url || '').trim(),
+      caption: typeof s === 'string' ? '' : String(s?.caption || '').trim().slice(0, 120),
+      is_cover: typeof s === 'object' && s !== null && s.is_cover === true,
+    }))
+    .filter((s) => s.url && (/^https?:\/\//i.test(s.url) || s.url.startsWith('/media/')))
+    .slice(0, 4);
+  let coverSeen = false;
+  for (const s of shots) {
+    if (s.is_cover && coverSeen) s.is_cover = false;
+    if (s.is_cover) coverSeen = true;
+  }
+  return shots;
+}
+
 function hydrateApps(db, rows, currentUserId, currentVoterHash = null) {
   if (!rows.length) return [];
   const ids = rows.map((r) => r.id);
@@ -66,7 +85,7 @@ function hydrateApps(db, rows, currentUserId, currentVoterHash = null) {
   `).all(...ids);
 
   const shotRows = db.prepare(`
-    SELECT id, app_id, url, caption, sort_order
+    SELECT id, app_id, url, caption, sort_order, is_cover
     FROM app_screenshots
     WHERE app_id IN (${placeholders})
     ORDER BY sort_order ASC, id ASC
@@ -110,7 +129,7 @@ function hydrateApps(db, rows, currentUserId, currentVoterHash = null) {
   const shotsByApp = new Map();
   for (const s of shotRows) {
     if (!shotsByApp.has(s.app_id)) shotsByApp.set(s.app_id, []);
-    shotsByApp.get(s.app_id).push({ id: s.id, url: s.url, caption: s.caption });
+    shotsByApp.get(s.app_id).push({ id: s.id, url: s.url, caption: s.caption, is_cover: Boolean(s.is_cover) });
   }
 
   return rows.map((row) => ({
@@ -567,18 +586,12 @@ router.post('/', requireAuth, (req, res) => {
       insertCat.run(appId, c.id);
     }
 
-    const validShots = (Array.isArray(screenshots) ? screenshots : [])
-      .map((s) => ({
-        url: typeof s === 'string' ? s.trim() : String(s?.url || '').trim(),
-        caption: typeof s === 'string' ? '' : String(s?.caption || '').trim().slice(0, 120),
-      }))
-      .filter((s) => s.url && (/^https?:\/\//i.test(s.url) || s.url.startsWith('/media/')))
-      .slice(0, 4);
+    const validShots = cleanScreenshots(screenshots);
 
     const insertShot = db.prepare(
-      'INSERT INTO app_screenshots (app_id, url, caption, sort_order) VALUES (?, ?, ?, ?)'
+      'INSERT INTO app_screenshots (app_id, url, caption, sort_order, is_cover) VALUES (?, ?, ?, ?, ?)'
     );
-    validShots.forEach((s, idx) => insertShot.run(appId, s.url, s.caption, idx));
+    validShots.forEach((s, idx) => insertShot.run(appId, s.url, s.caption, idx, s.is_cover ? 1 : 0));
 
     // Creator automatically endorses their own submission with 1 upvote
     db.prepare(
@@ -749,20 +762,15 @@ router.put('/:id', requireAuth, (req, res) => {
     const insertCat = db.prepare('INSERT OR IGNORE INTO app_categories (app_id, category_id) VALUES (?, ?)');
     for (const c of catRows) insertCat.run(existing.id, c.id);
 
-    const validShots = (Array.isArray(screenshots) ? screenshots : [])
-      .map((s) => ({
-        url: typeof s === 'string' ? s.trim() : String(s?.url || '').trim(),
-        caption: typeof s === 'string' ? '' : String(s?.caption || '').trim().slice(0, 120),
-      }))
-      .filter((s) => s.url && (/^https?:\/\//i.test(s.url) || s.url.startsWith('/media/')))
-      .slice(0, 4);
-
-    if (validShots.length > 0) {
+    // Replace the gallery whenever the client sends a screenshots array, even an empty one,
+    // so removing every screenshot in the edit form actually clears them.
+    if (Array.isArray(req.body?.screenshots)) {
+      const validShots = cleanScreenshots(screenshots);
       db.prepare('DELETE FROM app_screenshots WHERE app_id = ?').run(existing.id);
       const insertShot = db.prepare(
-        'INSERT INTO app_screenshots (app_id, url, caption, sort_order) VALUES (?, ?, ?, ?)'
+        'INSERT INTO app_screenshots (app_id, url, caption, sort_order, is_cover) VALUES (?, ?, ?, ?, ?)'
       );
-      validShots.forEach((s, idx) => insertShot.run(existing.id, s.url, s.caption, idx));
+      validShots.forEach((s, idx) => insertShot.run(existing.id, s.url, s.caption, idx, s.is_cover ? 1 : 0));
     }
   });
 

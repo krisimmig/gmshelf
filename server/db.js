@@ -118,7 +118,8 @@ export function initSchema(db) {
       app_id INTEGER NOT NULL REFERENCES apps(id) ON DELETE CASCADE,
       url TEXT NOT NULL,
       caption TEXT NOT NULL DEFAULT '',
-      sort_order INTEGER NOT NULL DEFAULT 0
+      sort_order INTEGER NOT NULL DEFAULT 0,
+      is_cover INTEGER NOT NULL DEFAULT 0
     );
 
     CREATE INDEX IF NOT EXISTS idx_screenshots_app ON app_screenshots(app_id);
@@ -206,6 +207,11 @@ export function initSchema(db) {
   }
   if (!appCols.includes('description_source')) {
     db.exec(`ALTER TABLE apps ADD COLUMN description_source TEXT NOT NULL DEFAULT 'directory'`);
+  }
+
+  const shotCols = db.prepare('PRAGMA table_info(app_screenshots)').all().map((c) => c.name);
+  if (!shotCols.includes('is_cover')) {
+    db.exec(`ALTER TABLE app_screenshots ADD COLUMN is_cover INTEGER NOT NULL DEFAULT 0`);
   }
 
   // Migrate legacy upvotes table (where user_id was NOT NULL / composite PK) to support anonymous upvotes
