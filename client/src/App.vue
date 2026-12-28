@@ -57,7 +57,16 @@
     </main>
 
     <footer class="site-footer">
-      <div class="container">GMShelf</div>
+      <div class="container footer-inner">
+        <span>
+          GMShelf ·
+          <a href="https://github.com/krisimmig/gmshelf" target="_blank" rel="noopener">Source on GitHub ↗</a>
+        </span>
+        <a class="footer-sister" href="https://topoftheround.com" target="_blank" rel="noopener">
+          <img src="/topoftheround-logo.svg" alt="" width="16" height="16" />
+          From the creator of topoftheround.com
+        </a>
+      </div>
     </footer>
 
     <AppDetailModal

@@ -1014,6 +1014,18 @@ code {
   justify-content: space-between;
   gap: 12px;
   flex-wrap: wrap;
+  align-items: center;
+}
+
+.footer-sister {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink-muted);
+}
+
+.footer-sister img {
+  display: block;
 }
 
 .tab-row {
