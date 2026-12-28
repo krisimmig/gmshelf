@@ -295,6 +295,12 @@
             </div>
           </form>
         </div>
+
+        <!-- Owner-only "Listed on GMShelf" badge snippet, always shown to the verified owner -->
+        <div v-if="isVerifiedOwner" class="box" style="margin-top: 12px">
+          <strong style="display: block; margin-bottom: 8px">Badge for your site</strong>
+          <OwnerBadge :app="detail.app" @toast="$emit('toast', $event)" />
+        </div>
       </div>
     </div>
 
@@ -307,6 +313,7 @@
 <script setup>
 import { ref, computed, watch } from 'vue';
 import { api } from '../api.js';
+import OwnerBadge from './OwnerBadge.vue';
 
 const props = defineProps({
   slug: { type: String, required: true },
@@ -383,6 +390,13 @@ const canEdit = computed(() => {
     (!app.owner_user_id && app.submitted_by === props.user.id)
   );
 });
+
+const isVerifiedOwner = computed(
+  () =>
+    Boolean(props.user) &&
+    detail.value?.app?.claim_status === 'verified' &&
+    detail.value.app.owner_user_id === props.user.id
+);
 
 const canReplyToComments = computed(() => {
   if (!props.user || !detail.value?.app) return false;

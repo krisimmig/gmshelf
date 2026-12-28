@@ -201,6 +201,13 @@
             </div>
           </div>
 
+          <div v-if="isVerifiedOwner" class="field">
+            <label>Badge for your site</label>
+            <div class="box">
+              <OwnerBadge :app="editApp" @toast="$emit('toast', $event)" />
+            </div>
+          </div>
+
           <div style="display: flex; justify-content: flex-end; gap: 8px; padding-top: 8px; border-top: 1px solid var(--border)">
             <button type="button" class="btn" @click="$emit('close')">Cancel</button>
             <button type="submit" class="btn btn-primary" :disabled="submitting">
@@ -216,6 +223,7 @@
 <script setup>
 import { reactive, ref, computed } from 'vue';
 import { api } from '../api.js';
+import OwnerBadge from './OwnerBadge.vue';
 
 const props = defineProps({
   categories: { type: Array, default: () => [] },
@@ -226,6 +234,13 @@ const props = defineProps({
 const emit = defineEmits(['close', 'submitted', 'saved', 'open-auth', 'toast']);
 
 const isEditing = computed(() => Boolean(props.editApp));
+const isVerifiedOwner = computed(
+  () =>
+    isEditing.value &&
+    Boolean(props.user) &&
+    props.editApp.claim_status === 'verified' &&
+    props.editApp.owner_user_id === props.user.id
+);
 const MAX_SHOTS = 4;
 const ALL_PLATFORMS = ['Web', 'Desktop', 'iOS', 'Android', 'macOS', 'Browser Extension', 'Discord'];
 const ALL_SYSTEMS = [
