@@ -339,10 +339,23 @@ watch(
   }
 );
 
+// Keep ?tool=<slug> in the address bar in sync with the open listing, so every listing
+// has a shareable link (used by the owner badge too).
+watch(selectedSlug, (slug) => {
+  const url = new URL(window.location.href);
+  if (slug) url.searchParams.set('tool', slug);
+  else url.searchParams.delete('tool');
+  window.history.replaceState({}, '', url.pathname + url.search + url.hash);
+});
+
 onMounted(async () => {
   await refreshAuth();
   await Promise.all([fetchCategories(), fetchApps()]);
   const url = new URL(window.location.href);
+  const toolParam = url.searchParams.get('tool');
+  if (toolParam) {
+    selectedSlug.value = toolParam;
+  }
   const claimParam = url.searchParams.get('claim');
   if (claimParam) {
     claimInviteToken.value = claimParam;
