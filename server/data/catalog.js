@@ -151,6 +151,7 @@ export const APPS = [
     "description": "The original combat tracker for D&D 5E. Prep and run fast, adaptable combat encounters. A free alternative to the D&D Beyond (DDB) Encounter Builder.",
     "url": "https://improvedinitiative.app",
     "pricing_model": "Freemium",
+    "open_source": true,
     "price_note": "Free and open source; optional Patreon adds cloud sync and custom themes",
     "platforms": [
       "Web"
@@ -218,7 +219,8 @@ export const APPS = [
     "tagline": "Open-source web encounter builder and CR difficulty calculator for D&D 5e.",
     "description": "Kobold+ Fight Club is a community-maintained open-source successor to Kobold Fight Club. It filters monsters from SRD and third-party sources by CR, environment, and creature type, calculates encounter difficulty, and runs basic initiative.",
     "url": "https://koboldplus.club",
-    "pricing_model": "Open Source",
+    "pricing_model": "Free",
+    "open_source": true,
     "price_note": "Free and open source",
     "platforms": [
       "Web"
@@ -499,6 +501,7 @@ export const APPS = [
     "description": "Integrated VTT for D&DBeyond",
     "url": "https://chromewebstore.google.com/detail/abovevtt/ipcjcbhpofedihcloggaichibomadlei",
     "pricing_model": "Free",
+    "open_source": true,
     "price_note": "Free; community funded via Patreon",
     "platforms": [
       "Browser Extension",
@@ -807,7 +810,8 @@ export const APPS = [
     "tagline": "Open-source web virtual tabletop with dynamic lighting, fog of war, and self-hosting support.",
     "description": "A free and open source virtual tabletop to play role playing games online.",
     "url": "https://www.cauldron-vtt.net",
-    "pricing_model": "Open Source",
+    "pricing_model": "Free",
+    "open_source": true,
     "price_note": "Free and open source (GPL)",
     "platforms": [
       "Web"
@@ -874,7 +878,8 @@ export const APPS = [
     "tagline": "Open-source desktop virtual tabletop with vision blocking, lighting, and macro scripting.",
     "description": "100% free, community driven Role Playing Tools.",
     "url": "https://www.rptools.net/toolbox/maptool/",
-    "pricing_model": "Open Source",
+    "pricing_model": "Free",
+    "open_source": true,
     "price_note": "Free and open source",
     "platforms": [
       "Desktop"
@@ -946,7 +951,8 @@ export const APPS = [
     "tagline": "Open-source formula-based web character sheet for D&D 5e and custom rules.",
     "description": "DiceCloud is an open-source browser character sheet that calculates stats, abilities, and modifiers using user-defined formulas and libraries. It supports custom homebrew mechanics, conditional buffs, and integration with the Avrae Discord bot.",
     "url": "https://dicecloud.com",
-    "pricing_model": "Open Source",
+    "pricing_model": "Freemium",
+    "open_source": true,
     "price_note": "Free core app; optional Patreon increases character slot limits",
     "platforms": [
       "Web"
@@ -1313,6 +1319,7 @@ export const APPS = [
     "description": "Organize your RPG campaigns, characters, maps, and timelines in one worldbuilding tool. Trusted by 425,000+ game masters, writers, and worldbuilders.",
     "url": "https://kanka.io",
     "pricing_model": "Freemium",
+    "open_source": true,
     "price_note": "Free tier; paid Boost subscriptions add theming and extra storage",
     "platforms": [
       "Web"
@@ -1438,7 +1445,8 @@ export const APPS = [
     "tagline": "Open-source offline desktop worldbuilding manager with structured lore templates.",
     "description": "Fantasia Archive - The Free, Offline World Building and Documenting Tool",
     "url": "https://fantasiaarchive.com",
-    "pricing_model": "Open Source",
+    "pricing_model": "Free",
+    "open_source": true,
     "price_note": "Free and open source (MIT)",
     "platforms": [
       "Desktop"
@@ -1701,7 +1709,8 @@ export const APPS = [
     "tagline": "Open-source browser world map generator simulating continents, climates, states, cultures, and routes.",
     "description": "Free web app that helps fantasy writers, game masters, and cartographers create and edit fantasy maps",
     "url": "https://azgaar.github.io/Fantasy-Map-Generator/",
-    "pricing_model": "Open Source",
+    "pricing_model": "Free",
+    "open_source": true,
     "price_note": "Free and open source (MIT)",
     "platforms": [
       "Web"
@@ -1828,7 +1837,8 @@ export const APPS = [
     "tagline": "Open-source web Markdown editor for formatting D&D 5e sourcebook-style documents.",
     "description": "The Homebrewery is an open-source browser editor that renders Markdown into two-column D&D 5e book layouts. It includes preset snippets for statblocks, spell lists, and class tables, supports Google Drive sync, and prints to PDF.",
     "url": "https://homebrewery.naturalcrit.com",
-    "pricing_model": "Open Source",
+    "pricing_model": "Free",
+    "open_source": true,
     "price_note": "Free and open source",
     "platforms": [
       "Web"
@@ -1928,7 +1938,8 @@ export const APPS = [
     "tagline": "Open-source procedural web generator for fantasy towns, shops, factions, and linked NPCs.",
     "description": "A generator unlike any other, Eigengrau's Generator procedurally generates towns and NPCs, all in paragraphs suitable to read out to players.",
     "url": "https://eigengrausgenerator.com",
-    "pricing_model": "Open Source",
+    "pricing_model": "Free",
+    "open_source": true,
     "price_note": "Free and open source",
     "platforms": [
       "Web"
@@ -2285,7 +2296,8 @@ export const APPS = [
     "tagline": "Open-source browser extension that sends D&D Beyond rolls into Roll20, Foundry VTT, and Discord.",
     "description": "Integrating D&D Beyond seamlessly with Virtual Tabletops",
     "url": "https://beyond20.here-for-more.info",
-    "pricing_model": "Open Source",
+    "pricing_model": "Free",
+    "open_source": true,
     "price_note": "Free and open source",
     "platforms": [
       "Browser Extension"
@@ -2353,7 +2365,8 @@ export const APPS = [
     "tagline": "Open-source searchable D&D 5e SRD and third-party OGL rules database with a public REST API.",
     "description": "Free and open-source library of 5e rules, monsters, spells, etc. Powered by the Open5e API",
     "url": "https://open5e.com",
-    "pricing_model": "Open Source",
+    "pricing_model": "Free",
+    "open_source": true,
     "price_note": "Free and open source",
     "platforms": [
       "Web"
@@ -2417,7 +2430,8 @@ export const APPS = [
     "tagline": "Open-source web D&D 5e and 2024 reference with multi-filter tables, DM screen, and JSON homebrew loader.",
     "description": "5e.tools is an open-source browser reference suite for D&D 5e and 2024 rules. It provides filterable tables for spells, feats, items, and monsters, a customizable multi-panel DM screen, an encounter calculator, an initiative tracker, and local JSON homebrew loading.",
     "url": "https://5e.tools",
-    "pricing_model": "Open Source",
+    "pricing_model": "Free",
+    "open_source": true,
     "price_note": "Free and open source",
     "platforms": [
       "Web"
@@ -2449,7 +2463,8 @@ export const APPS = [
     "tagline": "Open-source web combat tracker for 2014 and 2024 5e with bundled effects, group saves, and a player view.",
     "description": "OpenFray is a free, open-source combat console for DnD 5e — the combat tracker and initiative tracker that holds the whole fight: creature resources, conditions, concentration, group saves, and honest dice. Compatible with 5.5e and 5e.",
     "url": "https://openfray.app",
-    "pricing_model": "Open Source",
+    "pricing_model": "Free",
+    "open_source": true,
     "price_note": "Free and open source (AGPL-3.0)",
     "platforms": [
       "Web",
@@ -2548,7 +2563,8 @@ export const APPS = [
     "tagline": "Open-source Monte Carlo combat simulator for testing D&D 5e encounter difficulty.",
     "description": "BattleSim is an open-source web tool by Trekiros that simulates repeated rounds of 5e combat between a configured party and monster roster. Users can adjust tactical assumptions and variance sliders to inspect expected fight length, HP loss, and defeat rates.",
     "url": "https://battlesim-zeta.vercel.app",
-    "pricing_model": "Open Source",
+    "pricing_model": "Free",
+    "open_source": true,
     "price_note": "Free and open source; no account required",
     "platforms": [
       "Web"
@@ -2579,7 +2595,8 @@ export const APPS = [
     "tagline": "Open-source 5e monster statblock editor with Avrae YAML automation editing and testing.",
     "description": "Bestiary Builder is an MPL-2.0 open-source web app for creating and sharing custom D&D 5e monster statblocks and bestiaries. It includes a YAML automation editor and in-browser tester for exporting creatures to the Avrae Discord bot.",
     "url": "https://bestiarybuilder.com",
-    "pricing_model": "Open Source",
+    "pricing_model": "Free",
+    "open_source": true,
     "price_note": "Free and open source (MPL-2.0); optional Patreon support",
     "platforms": [
       "Web",
@@ -2643,7 +2660,8 @@ export const APPS = [
     "tagline": "Open-source offline character builder for 2014 and 2024 D&D 5e built with Rust and Tauri.",
     "description": "Borealis is a free, open-source character builder for fifth-edition tabletop RPGs. 2014 and 2024 rules, printable sheets, content import. macOS, Windows, Linux, iPhone and Android. Everything stays on your device.",
     "url": "https://borealisbuilder.com",
-    "pricing_model": "Open Source",
+    "pricing_model": "Free",
+    "open_source": true,
     "price_note": "Free and open source on GitHub",
     "platforms": [
       "Desktop",
@@ -2678,7 +2696,8 @@ export const APPS = [
     "tagline": "Open-source web 5e character builder with .orcbrew homebrew pack imports and printable sheets.",
     "description": "Dungeons & Dragons 5th Edition (D&D 5e) character builder/generator and digital character sheet far beyond any other in the multiverse.",
     "url": "https://www.dungeonmastersvault.com",
-    "pricing_model": "Open Source",
+    "pricing_model": "Freemium",
+    "open_source": true,
     "price_note": "Free and open source; optional Patreon adds export styles and offline builds",
     "platforms": [
       "Web"
@@ -2711,7 +2730,8 @@ export const APPS = [
     "tagline": "Open-source web 5e character sheet and GM party dashboard.",
     "description": "Adventurer's Codex is a GPLv3 web and Android tool for managing D&D 5e character sheets without a full virtual tabletop. Players track skills, spells, equipment, and resources while GMs view a party dashboard with player HP, AC, passive stats, and encounters.",
     "url": "https://adventurerscodex.com",
-    "pricing_model": "Open Source",
+    "pricing_model": "Free",
+    "open_source": true,
     "price_note": "Free and open source (GPLv3)",
     "platforms": [
       "Web",
@@ -2810,7 +2830,8 @@ export const APPS = [
     "tagline": "Open-source self-hosted virtual tabletop with line-of-sight lighting, multi-floor layers, and fog.",
     "description": "PlanarAlly is an open-source virtual tabletop designed to be self-hosted locally or via Docker. It supports tactical map play in a browser with dynamic vision, multi-floor switching, infinite canvases, asset folders, and initiative tracking.",
     "url": "https://www.planarally.io",
-    "pricing_model": "Open Source",
+    "pricing_model": "Free",
+    "open_source": true,
     "price_note": "Free and open source",
     "platforms": [
       "Web",
@@ -3077,6 +3098,7 @@ export const APPS = [
     "description": "Level up your narrative - Track time in your homebrew or pre-made campaign world with the Internet's best fantasy world calendaring tool!",
     "url": "https://fantasy-calendar.com",
     "pricing_model": "Freemium",
+    "open_source": true,
     "price_note": "Open-source core with free tier; supporter subscription $2.49/month ($24.99/year)",
     "platforms": [
       "Web",
@@ -3205,7 +3227,8 @@ export const APPS = [
     "tagline": "Open-source browser terrain painter simulating elevation, rainfall, watersheds, and biomes.",
     "description": "Procedural map generator allowing painting of terrain",
     "url": "https://www.redblobgames.com/maps/mapgen4/",
-    "pricing_model": "Open Source",
+    "pricing_model": "Free",
+    "open_source": true,
     "price_note": "Free and open source (Apache-2.0)",
     "platforms": [
       "Web"
@@ -3553,7 +3576,8 @@ export const APPS = [
     "tagline": "Open-source Discord dice bot with 5e shorthand, stat generation, and secret GM rolls.",
     "description": "Dice Maiden is an open-source Rust Discord bot focused solely on dice rolling without character-sheet management. It supports advantage/disadvantage shorthand, 4d6-drop-lowest stat rolls, exploding dice, secret GM rolls, and labeled roll macros.",
     "url": "https://github.com/Humblemonk/dicemaiden-rs",
-    "pricing_model": "Open Source",
+    "pricing_model": "Free",
+    "open_source": true,
     "price_note": "Free and open source Discord bot (optional Patreon support)",
     "platforms": [
       "Discord"
@@ -3714,7 +3738,8 @@ export const APPS = [
     "tagline": "Open-source web Pathfinder 2e encounter builder and XP difficulty calculator.",
     "description": "Mimic Fight Club is an open-source client-side browser tool for building Pathfinder 2e encounters. It filters official bestiaries by level, trait, size, and alignment, applies Weak or Elite templates, and calculates Trivial through Extreme encounter severity.",
     "url": "https://mimic-fight-club.github.io",
-    "pricing_model": "Open Source",
+    "pricing_model": "Free",
+    "open_source": true,
     "price_note": "Free and open source",
     "platforms": [
       "Web"
@@ -3775,7 +3800,8 @@ export const APPS = [
     "tagline": "Official open-source web and offline PWA companion, mech builder, and combat runner for Lancer.",
     "description": "COMP/CON is the official open-source web companion for the Lancer RPG. It manages pilot sheets, mech hangar loadouts, .lcp supplement and homebrew packs, encounter preparation, and active mission combat tracking, and installs offline as a PWA.",
     "url": "https://compcon.app",
-    "pricing_model": "Open Source",
+    "pricing_model": "Free",
+    "open_source": true,
     "price_note": "Free and open source (supports free official .lcp data packs)",
     "platforms": [
       "Web",

@@ -37,20 +37,32 @@
           v-model:search="filters.search"
           :selected-categories="filters.categories"
           v-model:system="filters.system"
+          v-model:pricing="filters.pricing"
           v-model:stage="filters.stage"
+          v-model:ai="filters.ai"
           v-model:verified-only="filters.verifiedOnly"
+          v-model:open-source-only="filters.openSourceOnly"
           v-model:include-agnostic="filters.includeAgnostic"
-          v-model:sort="filters.sort"
           @toggle-category="toggleCategory"
           @clear-categories="filters.categories = []"
         />
 
         <main class="container">
           <div class="results-meta">
-            <span>{{ apps.length }} {{ apps.length === 1 ? 'tool' : 'tools' }}</span>
-            <button v-if="hasActiveFilters" type="button" class="text-link" @click="resetFilters">
-              Clear filters
-            </button>
+            <div class="results-meta-left">
+              <span>{{ apps.length }} {{ apps.length === 1 ? 'tool' : 'tools' }}</span>
+              <button v-if="hasActiveFilters" type="button" class="text-link" @click="resetFilters">
+                Clear filters
+              </button>
+            </div>
+            <label class="results-sort">
+              <span>Sort</span>
+              <select v-model="filters.sort" class="control-select" aria-label="Sort by">
+                <option value="most_upvoted">Most upvoted</option>
+                <option value="newest">Newest</option>
+                <option value="name_asc">A–Z</option>
+              </select>
+            </label>
           </div>
 
           <div v-if="loading" class="empty-state">
@@ -194,8 +206,11 @@ const filters = reactive({
   search: '',
   categories: [],
   system: 'all',
+  pricing: 'all',
   stage: 'all',
+  ai: 'all',
   verifiedOnly: false,
+  openSourceOnly: false,
   includeAgnostic: true,
   sort: 'most_upvoted',
 });
@@ -205,8 +220,11 @@ const hasActiveFilters = computed(
     Boolean(filters.search.trim()) ||
     filters.categories.length > 0 ||
     filters.system !== 'all' ||
+    filters.pricing !== 'all' ||
     filters.stage !== 'all' ||
-    filters.verifiedOnly
+    filters.ai !== 'all' ||
+    filters.verifiedOnly ||
+    filters.openSourceOnly
 );
 
 function showToast(msg) {
@@ -230,7 +248,10 @@ async function fetchApps() {
       q: filters.search.trim(),
       categories: filters.categories.join(','),
       system: filters.system,
+      pricing: filters.pricing,
       stage: filters.stage,
+      ai: filters.ai,
+      openSource: filters.openSourceOnly ? 'true' : '',
       verified: filters.verifiedOnly ? 'true' : '',
       includeAgnostic: filters.includeAgnostic ? 'true' : 'false',
       sort: filters.sort,
@@ -301,8 +322,11 @@ function resetFilters() {
   filters.search = '';
   filters.categories = [];
   filters.system = 'all';
+  filters.pricing = 'all';
   filters.stage = 'all';
+  filters.ai = 'all';
   filters.verifiedOnly = false;
+  filters.openSourceOnly = false;
   filters.includeAgnostic = true;
   filters.sort = 'most_upvoted';
 }
@@ -415,8 +439,11 @@ watch(
   () => [
     filters.categories.join(','),
     filters.system,
+    filters.pricing,
     filters.stage,
+    filters.ai,
     filters.verifiedOnly,
+    filters.openSourceOnly,
     filters.includeAgnostic,
     filters.sort,
   ],

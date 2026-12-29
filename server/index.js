@@ -4,7 +4,7 @@ import path from 'node:path';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { getDb } from './db.js';
-import { seedDatabase, applyCatalogStages, syncCategories } from './data/seed.js';
+import { seedDatabase, applyCatalogStages, migrateOpenSourcePricing, syncCategories } from './data/seed.js';
 import { attachUser } from './auth.js';
 import authRoutes from './routes/auth.js';
 import categoryRoutes from './routes/categories.js';
@@ -37,6 +37,8 @@ if (existingApps === 0) {
 }
 const backfilledStages = applyCatalogStages();
 if (backfilledStages) console.log(`Set the catalog project stage on ${backfilledStages} listings.`);
+const migratedOpenSource = migrateOpenSourcePricing();
+if (migratedOpenSource) console.log(`Migrated open-source pricing on ${migratedOpenSource} listings.`);
 const categoryMove = syncCategories();
 if (categoryMove) {
   console.log(`Moved ${categoryMove.moved} catalog listings to the new categories.`);

@@ -44,6 +44,38 @@ export function applyCatalogStages() {
   return changed;
 }
 
+// One-time migration moving "Open Source" out of pricing_model into the open_source boolean.
+// Marks open-source catalog tools and moves any remaining pricing_model = 'Open Source' rows to 'Free'.
+export function migrateOpenSourcePricing() {
+  const db = getDb();
+  const flag = 'migrate_open_source_pricing_v1';
+  if (db.prepare('SELECT 1 FROM app_meta WHERE key = ?').get(flag)) return 0;
+
+  const setCatalogOpenSource = db.prepare(`
+    UPDATE apps
+    SET open_source = 1,
+        pricing_model = CASE WHEN pricing_model = 'Open Source' THEN ? ELSE pricing_model END
+    WHERE slug = ?
+  `);
+  const migrateRemaining = db.prepare(`
+    UPDATE apps
+    SET open_source = 1, pricing_model = 'Free'
+    WHERE pricing_model = 'Open Source'
+  `);
+
+  let changed = 0;
+  db.transaction(() => {
+    for (const app of APPS) {
+      if (app.open_source) {
+        changed += setCatalogOpenSource.run(app.pricing_model, app.slug).changes;
+      }
+    }
+    changed += migrateRemaining.run().changes;
+    db.prepare(`INSERT INTO app_meta (key, value) VALUES (?, datetime('now'))`).run(flag);
+  })();
+  return changed;
+}
+
 // Categories that were split up after launch, with the closest replacement for each.
 const RETIRED_CATEGORIES = {
   'map-makers': 'battlemaps',
@@ -139,8 +171,8 @@ export function seedDatabase({ reset = false } = {}) {
       INSERT INTO apps (
         slug, name, tagline, description, description_source, url,
         pricing_model, price_note, platforms, systems, features, tags,
-        maker_type, project_stage, submitted_by
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL)
+        maker_type, project_stage, ai_used, open_source, submitted_by
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL)
       ON CONFLICT(slug) DO UPDATE SET
         name = excluded.name,
         tagline = excluded.tagline,
@@ -154,7 +186,9 @@ export function seedDatabase({ reset = false } = {}) {
         features = excluded.features,
         tags = excluded.tags,
         maker_type = excluded.maker_type,
-        project_stage = CASE WHEN excluded.project_stage != '' THEN excluded.project_stage ELSE apps.project_stage END
+        project_stage = CASE WHEN excluded.project_stage != '' THEN excluded.project_stage ELSE apps.project_stage END,
+        ai_used = CASE WHEN excluded.ai_used != '' THEN excluded.ai_used ELSE apps.ai_used END,
+        open_source = excluded.open_source
       WHERE apps.claim_status != 'verified'
     `);
     const findApp = db.prepare('SELECT id FROM apps WHERE slug = ?');
@@ -180,7 +214,9 @@ export function seedDatabase({ reset = false } = {}) {
         JSON.stringify(app.features),
         JSON.stringify(app.tags || []),
         app.maker_type || 'Indie',
-        app.project_stage || ''
+        app.project_stage || '',
+        app.ai_used || '',
+        app.open_source ? 1 : 0
       );
       const appId = findApp.get(app.slug).id;
 

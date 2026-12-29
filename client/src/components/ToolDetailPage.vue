@@ -130,6 +130,10 @@
                 <span v-if="detail.app.price_note" class="muted"> ({{ detail.app.price_note }})</span>
               </span>
             </div>
+            <div v-if="detail.app.open_source" class="meta-row">
+              <span class="meta-key">Source</span>
+              <span>Open source</span>
+            </div>
             <div class="meta-row">
               <span class="meta-key">Platforms</span>
               <span>{{ detail.app.platforms.join(', ') }}</span>
@@ -137,6 +141,11 @@
             <div class="meta-row">
               <span class="meta-key">Stage</span>
               <span v-if="stage">{{ stage.label }} <span class="muted">({{ stage.hint }})</span></span>
+              <span v-else class="muted">{{ UNDETERMINED_LABEL }}</span>
+            </div>
+            <div class="meta-row">
+              <span class="meta-key">Built with AI</span>
+              <span v-if="aiUsage">{{ aiUsage.detailLabel }}</span>
               <span v-else class="muted">{{ UNDETERMINED_LABEL }}</span>
             </div>
           </div>
@@ -352,6 +361,7 @@ import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
 import { api } from '../api.js';
 import OwnerBadge from './OwnerBadge.vue';
 import { stageInfo, UNDETERMINED_LABEL } from '../projectStages.js';
+import { aiUsageInfo } from '../toolOptions.js';
 
 const props = defineProps({
   slug: { type: String, required: true },
@@ -477,6 +487,7 @@ const canEdit = computed(() => {
 });
 
 const stage = computed(() => stageInfo(detail.value?.app?.project_stage));
+const aiUsage = computed(() => aiUsageInfo(detail.value?.app?.ai_used));
 
 const isVerifiedOwner = computed(
   () =>
@@ -652,7 +663,7 @@ async function handleDelete() {
 
 .meta-row {
   display: grid;
-  grid-template-columns: 78px 1fr;
+  grid-template-columns: 88px 1fr;
   gap: 8px;
 }
 

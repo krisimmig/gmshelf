@@ -78,11 +78,7 @@
             <div class="field">
               <label for="app-pricing">Pricing *</label>
               <select id="app-pricing" v-model="form.pricing_model" class="select">
-                <option value="Free">Free</option>
-                <option value="Open Source">Open Source</option>
-                <option value="Freemium">Freemium</option>
-                <option value="One-Time Purchase">One-Time Purchase</option>
-                <option value="Subscription">Subscription</option>
+                <option v-for="model in PRICING_MODELS" :key="model" :value="model">{{ model }}</option>
               </select>
             </div>
 
@@ -97,20 +93,40 @@
             </div>
           </div>
 
-          <div class="field">
-            <label for="app-stage">Project stage{{ isEditing ? '' : ' *' }}</label>
-            <select id="app-stage" v-model="form.project_stage" class="select" :required="!isEditing">
-              <option value="" :disabled="!isEditing">{{ isEditing ? UNDETERMINED_LABEL : 'Choose…' }}</option>
-              <option v-for="stage in PROJECT_STAGES" :key="stage.value" :value="stage.value">
-                {{ stage.label }} — {{ stage.hint }}
-              </option>
-            </select>
-            <div class="field-hint">How far along the tool is, so visitors know what to expect.</div>
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="app-stage">Project stage{{ isEditing ? '' : ' *' }}</label>
+              <select id="app-stage" v-model="form.project_stage" class="select" :required="!isEditing">
+                <option value="" :disabled="!isEditing">{{ isEditing ? UNDETERMINED_LABEL : 'Choose…' }}</option>
+                <option v-for="stage in PROJECT_STAGES" :key="stage.value" :value="stage.value">
+                  {{ stage.label }} — {{ stage.hint }}
+                </option>
+              </select>
+              <div class="field-hint">How far along the tool is, so visitors know what to expect.</div>
+            </div>
+
+            <div class="field">
+              <label for="app-ai-used">Created with AI{{ isEditing ? '' : ' *' }}</label>
+              <select id="app-ai-used" v-model="form.ai_used" class="select" :required="!isEditing">
+                <option value="" :disabled="!isEditing">{{ isEditing ? UNDETERMINED_LABEL : 'Choose…' }}</option>
+                <option v-for="opt in AI_USAGE_OPTIONS" :key="opt.value" :value="opt.value">
+                  {{ opt.label }}
+                </option>
+              </select>
+              <div class="field-hint">Whether AI was used to build or create this tool.</div>
+            </div>
           </div>
 
           <div class="field">
             <label for="app-price-note">Pricing details (optional)</label>
             <input id="app-price-note" v-model="form.price_note" class="input" maxlength="80" placeholder="e.g. Free core; $5/mo Pro" />
+          </div>
+
+          <div class="checkbox-row">
+            <label class="checkbox-label">
+              <input v-model="form.open_source" type="checkbox" />
+              <span>Open source</span>
+            </label>
           </div>
 
           <div class="field">
@@ -238,6 +254,7 @@ import { reactive, ref, computed } from 'vue';
 import { api } from '../api.js';
 import OwnerBadge from './OwnerBadge.vue';
 import { PROJECT_STAGES, UNDETERMINED_LABEL } from '../projectStages.js';
+import { PRICING_MODELS, AI_USAGE_OPTIONS } from '../toolOptions.js';
 
 const props = defineProps({
   categories: { type: Array, default: () => [] },
@@ -289,10 +306,12 @@ const form = reactive({
   url: props.editApp?.url || '',
   tagline: props.editApp?.tagline || '',
   description: props.editApp?.description || '',
-  pricing_model: props.editApp?.pricing_model || 'Freemium',
+  pricing_model: PRICING_MODELS.includes(props.editApp?.pricing_model) ? props.editApp.pricing_model : 'Freemium',
+  open_source: Boolean(props.editApp?.open_source),
   price_note: props.editApp?.price_note || '',
   maker_type: props.editApp?.maker_type || 'Indie',
   project_stage: props.editApp?.project_stage || '',
+  ai_used: props.editApp?.ai_used || '',
   category_slugs: props.editApp?.categories ? props.editApp.categories.map((c) => c.slug) : [],
   systems: props.editApp?.systems?.length ? [...props.editApp.systems] : ['System-Agnostic'],
   platforms: props.editApp?.platforms?.length ? [...props.editApp.platforms] : ['Web'],
@@ -387,6 +406,10 @@ async function handleSubmit() {
   }
   if (!isEditing.value && !form.project_stage) {
     error.value = 'Choose the project stage.';
+    return;
+  }
+  if (!isEditing.value && !form.ai_used) {
+    error.value = 'Indicate whether AI was used to create this tool.';
     return;
   }
 

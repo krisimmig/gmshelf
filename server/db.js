@@ -96,6 +96,8 @@ export function initSchema(db) {
       tags TEXT NOT NULL DEFAULT '[]',
       maker_type TEXT NOT NULL DEFAULT 'Indie',
       project_stage TEXT NOT NULL DEFAULT '',
+      ai_used TEXT NOT NULL DEFAULT '',
+      open_source INTEGER NOT NULL DEFAULT 0,
       claim_status TEXT NOT NULL DEFAULT 'community',
       owner_user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
       submitted_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
@@ -212,6 +214,14 @@ export function initSchema(db) {
   if (!appCols.includes('description_source')) {
     db.exec(`ALTER TABLE apps ADD COLUMN description_source TEXT NOT NULL DEFAULT 'directory'`);
   }
+  if (!appCols.includes('ai_used')) {
+    db.exec(`ALTER TABLE apps ADD COLUMN ai_used TEXT NOT NULL DEFAULT ''`);
+  }
+  db.exec('CREATE INDEX IF NOT EXISTS idx_apps_ai_used ON apps(ai_used)');
+  if (!appCols.includes('open_source')) {
+    db.exec('ALTER TABLE apps ADD COLUMN open_source INTEGER NOT NULL DEFAULT 0');
+  }
+  db.exec('CREATE INDEX IF NOT EXISTS idx_apps_open_source ON apps(open_source)');
 
   const shotCols = db.prepare('PRAGMA table_info(app_screenshots)').all().map((c) => c.name);
   if (!shotCols.includes('is_cover')) {

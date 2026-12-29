@@ -74,6 +74,9 @@ function cleanScreenshots(input) {
 // Creator-declared maturity; '' = not specified (older listings). Labels live in client/src/projectStages.js.
 const VALID_STAGES = ['new', 'early', 'established', 'mature'];
 
+// Creator-declared AI usage in creating the tool; '' = not specified (older listings).
+const VALID_AI_USED = ['yes', 'no'];
+
 // Keeps listings under what people would pick them for instead of every feature they have.
 const MAX_CATEGORIES = 3;
 
@@ -154,6 +157,8 @@ function hydrateApps(db, rows, currentUserId, currentVoterHash = null) {
     tags: safeParseJson(row.tags),
     maker_type: row.maker_type,
     project_stage: row.project_stage || '',
+    ai_used: row.ai_used || '',
+    open_source: Boolean(row.open_source),
     claim_status: row.claim_status || 'community',
     owner_user_id: row.owner_user_id || null,
     owner_name: row.owner_name || null,
@@ -183,6 +188,8 @@ router.get('/', (req, res) => {
     platform = '',
     maker = '',
     stage = '',
+    ai = '',
+    openSource = '',
     verified = '',
     sort = 'most_upvoted',
   } = req.query;
@@ -261,6 +268,15 @@ router.get('/', (req, res) => {
     params.push(stage);
   } else if (stage === 'undetermined') {
     where.push("a.project_stage = ''");
+  }
+
+  if (VALID_AI_USED.includes(ai)) {
+    where.push('a.ai_used = ?');
+    params.push(ai);
+  }
+
+  if (openSource === 'true') {
+    where.push('a.open_source = 1');
   }
 
   if (verified === 'true') {
@@ -503,6 +519,8 @@ router.post('/', requireAuth, (req, res) => {
     tags = [],
     maker_type = 'Indie',
     project_stage = '',
+    ai_used = '',
+    open_source = false,
     category_slugs = [],
     screenshots = [],
   } = req.body || {};
@@ -563,7 +581,7 @@ router.post('/', requireAuth, (req, res) => {
     .filter(Boolean)
     .slice(0, 8);
 
-  const validPricing = ['Free', 'Open Source', 'Freemium', 'One-Time Purchase', 'Subscription'];
+  const validPricing = ['Free', 'Freemium', 'One-Time Purchase', 'Subscription'];
   const finalPricing = validPricing.includes(pricing_model) ? pricing_model : 'Freemium';
 
   const validMakers = ['Indie', 'Small Team', 'Open Source', 'Studio'];
@@ -571,6 +589,9 @@ router.post('/', requireAuth, (req, res) => {
 
   if (!VALID_STAGES.includes(project_stage)) {
     return res.status(400).json({ error: 'Please choose the project stage.' });
+  }
+  if (!VALID_AI_USED.includes(ai_used)) {
+    return res.status(400).json({ error: 'Please indicate whether AI was used to create this tool.' });
   }
 
   const db = getDb();
@@ -593,8 +614,8 @@ router.post('/', requireAuth, (req, res) => {
       INSERT INTO apps (
         slug, name, tagline, description, description_source, url,
         pricing_model, price_note, platforms, systems, features, tags,
-        maker_type, project_stage, submitted_by
-      ) VALUES (?, ?, ?, ?, 'creator', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        maker_type, project_stage, ai_used, open_source, submitted_by
+      ) VALUES (?, ?, ?, ?, 'creator', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `).run(
       slug,
       cleanName,
@@ -609,6 +630,8 @@ router.post('/', requireAuth, (req, res) => {
       JSON.stringify(cleanTags),
       finalMaker,
       project_stage,
+      ai_used,
+      open_source ? 1 : 0,
       req.user.id
     );
 
@@ -669,7 +692,7 @@ router.delete('/:id', requireAuth, (req, res) => {
 router.put('/:id', requireAuth, (req, res) => {
   const db = getDb();
   const existing = db
-    .prepare('SELECT id, slug, submitted_by, owner_user_id, description_source, project_stage FROM apps WHERE id = ?')
+    .prepare('SELECT id, slug, submitted_by, owner_user_id, description_source, project_stage, ai_used, open_source FROM apps WHERE id = ?')
     .get(req.params.id);
   if (!existing) {
     return res.status(404).json({ error: 'Application not found.' });
@@ -699,6 +722,8 @@ router.put('/:id', requireAuth, (req, res) => {
     tags = [],
     maker_type = 'Indie',
     project_stage = '',
+    ai_used = '',
+    open_source = false,
     category_slugs = [],
     screenshots = [],
   } = req.body || {};
@@ -763,7 +788,7 @@ router.put('/:id', requireAuth, (req, res) => {
     .filter(Boolean)
     .slice(0, 8);
 
-  const validPricing = ['Free', 'Open Source', 'Freemium', 'One-Time Purchase', 'Subscription'];
+  const validPricing = ['Free', 'Freemium', 'One-Time Purchase', 'Subscription'];
   const finalPricing = validPricing.includes(pricing_model) ? pricing_model : 'Freemium';
   const validMakers = ['Indie', 'Small Team', 'Open Source', 'Studio'];
   const finalMaker = validMakers.includes(maker_type) ? maker_type : 'Indie';
@@ -782,12 +807,22 @@ router.put('/:id', requireAuth, (req, res) => {
       ? VALID_STAGES.includes(project_stage) ? project_stage : ''
       : existing.project_stage || '';
 
+  const nextAiUsed =
+    req.body && 'ai_used' in req.body
+      ? VALID_AI_USED.includes(ai_used) ? ai_used : ''
+      : existing.ai_used || '';
+
+  const nextOpenSource =
+    req.body && 'open_source' in req.body
+      ? open_source ? 1 : 0
+      : existing.open_source ? 1 : 0;
+
   const updateTx = db.transaction(() => {
     db.prepare(`
       UPDATE apps
       SET name = ?, tagline = ?, description = ?, description_source = ?, url = ?,
           pricing_model = ?, price_note = ?, platforms = ?, systems = ?,
-          features = ?, tags = ?, maker_type = ?, project_stage = ?, updated_at = datetime('now')
+          features = ?, tags = ?, maker_type = ?, project_stage = ?, ai_used = ?, open_source = ?, updated_at = datetime('now')
       WHERE id = ?
     `).run(
       cleanName,
@@ -803,6 +838,8 @@ router.put('/:id', requireAuth, (req, res) => {
       JSON.stringify(cleanTags),
       finalMaker,
       nextStage,
+      nextAiUsed,
+      nextOpenSource,
       existing.id
     );
 
