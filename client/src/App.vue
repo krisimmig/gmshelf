@@ -63,6 +63,8 @@
         <span>
           GMShelf ·
           <a href="https://github.com/krisimmig/gmshelf" target="_blank" rel="noopener">Source on GitHub ↗</a>
+          ·
+          <a href="mailto:kris@gmshelf.com">kris@gmshelf.com</a>
         </span>
         <a class="footer-sister" href="https://topoftheround.com" target="_blank" rel="noopener">
           <img src="/topoftheround-logo.svg" alt="" width="16" height="16" />
