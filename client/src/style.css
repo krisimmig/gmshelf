@@ -851,10 +851,26 @@ code {
   justify-content: space-between;
 }
 
+.gallery-bar {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.gallery-arrow {
+  padding: 0 10px;
+  font-size: 1.15rem;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
 .gallery-thumbs {
   display: flex;
   gap: 8px;
-  margin-top: 8px;
+  flex: 1;
+  min-width: 0;
+  flex-wrap: wrap;
 }
 
 .gallery-thumb {
@@ -1055,6 +1071,19 @@ code {
   color: #ddd;
   margin-top: 10px;
   font-size: 0.85rem;
+}
+
+.lightbox-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.lightbox-counter {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.82rem;
+  color: var(--toast-ink);
 }
 
 .toast {

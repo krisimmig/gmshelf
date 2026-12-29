@@ -35,16 +35,38 @@
               <img :src="activeShot.url" :alt="activeShot.caption || detail.app.name" />
             </div>
 
-            <div v-if="galleryShots.length > 1" class="gallery-thumbs">
+            <div v-if="galleryShots.length > 1" class="gallery-bar">
               <button
-                v-for="(shot, idx) in galleryShots"
-                :key="shot.id || idx"
                 type="button"
-                class="gallery-thumb"
-                :class="{ active: idx === activeShotIdx }"
-                @click="activeShotIdx = idx"
+                class="btn gallery-arrow"
+                aria-label="Previous screenshot"
+                title="Previous screenshot"
+                @click="prevShot"
               >
-                <img :src="shot.url" :alt="shot.caption || `Screenshot ${idx + 1}`" />
+                ‹
+              </button>
+
+              <div class="gallery-thumbs">
+                <button
+                  v-for="(shot, idx) in galleryShots"
+                  :key="shot.id || idx"
+                  type="button"
+                  class="gallery-thumb"
+                  :class="{ active: idx === activeShotIdx }"
+                  @click="activeShotIdx = idx"
+                >
+                  <img :src="shot.url" :alt="shot.caption || `Screenshot ${idx + 1}`" />
+                </button>
+              </div>
+
+              <button
+                type="button"
+                class="btn gallery-arrow"
+                aria-label="Next screenshot"
+                title="Next screenshot"
+                @click="nextShot"
+              >
+                ›
               </button>
             </div>
           </template>
@@ -316,12 +338,17 @@
 
     <div v-if="lightboxOpen && activeShot" class="lightbox" @click="lightboxOpen = false">
       <img :src="activeShot.url" :alt="activeShot.caption || detail?.app?.name" @click.stop />
+      <div v-if="galleryShots.length > 1" class="lightbox-controls" @click.stop>
+        <button type="button" class="btn btn-sm" aria-label="Previous screenshot" @click="prevShot">‹ Prev</button>
+        <span class="lightbox-counter">{{ activeShotIdx + 1 }} / {{ galleryShots.length }}</span>
+        <button type="button" class="btn btn-sm" aria-label="Next screenshot" @click="nextShot">Next ›</button>
+      </div>
     </div>
   </main>
 </template>
 
 <script setup>
-import { ref, computed, watch } from 'vue';
+import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
 import { api } from '../api.js';
 import OwnerBadge from './OwnerBadge.vue';
 import { stageInfo, UNDETERMINED_LABEL } from '../projectStages.js';
@@ -409,6 +436,35 @@ const activeShot = computed(() => {
   const shots = galleryShots.value;
   return shots[activeShotIdx.value] || shots[0] || null;
 });
+
+function prevShot() {
+  const len = galleryShots.value.length;
+  if (len <= 1) return;
+  activeShotIdx.value = (activeShotIdx.value - 1 + len) % len;
+}
+
+function nextShot() {
+  const len = galleryShots.value.length;
+  if (len <= 1) return;
+  activeShotIdx.value = (activeShotIdx.value + 1) % len;
+}
+
+function handleKeydown(e) {
+  const tag = e.target?.tagName;
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.target?.isContentEditable) {
+    return;
+  }
+  if (e.key === 'Escape' && lightboxOpen.value) {
+    lightboxOpen.value = false;
+  } else if (e.key === 'ArrowLeft' && galleryShots.value.length > 1) {
+    prevShot();
+  } else if (e.key === 'ArrowRight' && galleryShots.value.length > 1) {
+    nextShot();
+  }
+}
+
+onMounted(() => window.addEventListener('keydown', handleKeydown));
+onUnmounted(() => window.removeEventListener('keydown', handleKeydown));
 
 const canEdit = computed(() => {
   if (!props.user || !detail.value?.app) return false;
