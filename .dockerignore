@@ -8,3 +8,5 @@ server/public/uploads/*
 *.log
 .env
 .env.*
+outreach
+server/scripts/find-contacts.js
