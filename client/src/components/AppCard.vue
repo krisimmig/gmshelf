@@ -1,14 +1,16 @@
 <template>
   <article class="app-card">
-    <div class="card-media" @click="$emit('select', app)">
+    <a :href="toolHref" class="card-media" @click="onOpen">
       <img v-if="primaryImage" :src="primaryImage" :alt="`${app.name} screenshot`" loading="lazy" />
       <div v-else class="no-shot-box">{{ hostName }}</div>
-    </div>
+    </a>
 
     <div class="card-body">
       <div class="card-head">
         <div style="min-width: 0">
-          <h3 class="card-title" @click="$emit('select', app)">{{ app.name }}</h3>
+          <h3 class="card-title">
+            <a :href="toolHref" @click="onOpen">{{ app.name }}</a>
+          </h3>
         </div>
 
         <button
@@ -34,7 +36,7 @@
 
     <div class="card-footer">
       <a :href="app.url" target="_blank" rel="noopener noreferrer" @click.stop>Visit ↗</a>
-      <button type="button" class="text-link" @click="$emit('select', app)">Details</button>
+      <a :href="toolHref" class="text-link" @click="onOpen">Details</a>
     </div>
   </article>
 </template>
@@ -46,7 +48,15 @@ const props = defineProps({
   app: { type: Object, required: true },
 });
 
-defineEmits(['select', 'upvote']);
+const emit = defineEmits(['select', 'upvote']);
+
+const toolHref = computed(() => `/tool/${encodeURIComponent(props.app.slug)}`);
+
+function onOpen(e) {
+  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+  e.preventDefault();
+  emit('select', props.app);
+}
 
 const primaryImage = computed(() => {
   const shots = props.app.screenshots || [];

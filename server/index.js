@@ -4,13 +4,22 @@ import path from 'node:path';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { getDb } from './db.js';
-import { seedDatabase, applyCatalogStages } from './data/seed.js';
+import { seedDatabase } from './data/seed.js';
 import { attachUser } from './auth.js';
 import authRoutes from './routes/auth.js';
 import categoryRoutes from './routes/categories.js';
 import appRoutes from './routes/apps.js';
 import voteRoutes from './routes/votes.js';
 import moderationRoutes from './routes/moderation.js';
+import {
+  publicOrigin,
+  loadToolForSeo,
+  renderHomeHtml,
+  renderToolHtml,
+  renderNotFoundHtml,
+  renderSitemapXml,
+  renderRobotsTxt,
+} from './seo.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
@@ -26,8 +35,6 @@ if (existingApps === 0) {
   const summary = seedDatabase();
   console.log('Auto-seeded empty GMShelf SQLite database:', summary);
 }
-const backfilledStages = applyCatalogStages();
-if (backfilledStages) console.log(`Set the catalog project stage on ${backfilledStages} listings.`);
 
 app.use(express.json({ limit: '2mb' }));
 app.use(cookieParser());
@@ -49,6 +56,19 @@ app.use('/api/apps', appRoutes);
 app.use('/api/votes', voteRoutes);
 app.use('/api/moderation', moderationRoutes);
 
+// Crawl & discovery endpoints
+app.get('/robots.txt', (req, res) => {
+  res.type('text/plain').send(renderRobotsTxt(publicOrigin(req)));
+});
+
+app.get('/sitemap.xml', (req, res) => {
+  const rows = db
+    .prepare('SELECT slug, updated_at, created_at FROM apps ORDER BY slug ASC')
+    .all();
+  res.set('Cache-Control', 'public, max-age=3600');
+  res.type('application/xml').send(renderSitemapXml(publicOrigin(req), rows));
+});
+
 // Serve built Vue client in production (or whenever dist exists)
 const clientDist = path.join(__dirname, '..', 'client', 'dist');
 if (fs.existsSync(clientDist)) {
@@ -56,36 +76,32 @@ if (fs.existsSync(clientDist)) {
   // canonical, JSON-LD) that need absolute URLs, so it is filled in per request.
   const indexTemplate = fs.readFileSync(path.join(clientDist, 'index.html'), 'utf8');
   app.use(express.static(clientDist, { index: false }));
+
+  // Permanent redirect for legacy /?tool=<slug> links when no other action param is present
+  app.get('/', (req, res, next) => {
+    const legacyTool = typeof req.query.tool === 'string' ? req.query.tool.trim() : '';
+    if (legacyTool && !req.query.claim && !req.query.queue) {
+      return res.redirect(301, `/tool/${encodeURIComponent(legacyTool)}`);
+    }
+    return next();
+  });
+
+  // Dedicated tool pages with per-tool SEO, Open Graph, and JSON-LD metadata
+  app.get('/tool/:slug', (req, res) => {
+    const origin = publicOrigin(req);
+    const tool = loadToolForSeo(db, req.params.slug);
+    if (!tool) {
+      return res.status(404).type('html').send(renderNotFoundHtml(indexTemplate, origin));
+    }
+    return res.type('html').send(renderToolHtml(indexTemplate, origin, tool));
+  });
+
   app.get('*', (req, res, next) => {
     if (req.path.startsWith('/api/') || req.path.startsWith('/media/')) {
       return next();
     }
-    res.type('html').send(indexTemplate.replaceAll('__GMSHELF_ORIGIN__', publicOrigin(req)));
+    res.type('html').send(renderHomeHtml(indexTemplate, publicOrigin(req)));
   });
-}
-
-// Public base URL: GMSHELF_PUBLIC_URL if set, else derived from the request (Traefik sets
-// X-Forwarded-Proto; see 'trust proxy'). Values are validated so a spoofed Host header
-// can't inject markup into the page.
-function publicOrigin(req) {
-  const configured = String(process.env.GMSHELF_PUBLIC_URL || '').trim();
-  if (configured) {
-    try {
-      const u = new URL(configured);
-      if (u.protocol === 'http:' || u.protocol === 'https:') {
-        return escapeAttr(u.origin + u.pathname.replace(/\/+$/, ''));
-      }
-    } catch {
-      // fall through to the request host
-    }
-  }
-  const host = String(req.get('host') || '');
-  if (!/^[a-z0-9.-]+(:\d{1,5})?$/i.test(host)) return '';
-  return `${req.protocol === 'https' ? 'https' : 'http'}://${host}`;
-}
-
-function escapeAttr(value) {
-  return value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
 // Global error handler

@@ -1,7 +1,7 @@
 <template>
   <header class="navbar">
     <div class="container navbar-inner">
-      <div class="brand" @click="$emit('reset-home')">
+      <a href="/" class="brand" @click="onBrandClick">
         <svg class="brand-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <rect x="3.1" y="6" width="3.7" height="10.5" rx="0.8" fill="var(--ink-primary)" />
           <rect x="7.8" y="3.5" width="3.7" height="13" rx="0.8" fill="var(--accent)" />
@@ -11,7 +11,7 @@
           <path d="M5.5 18.5V21.5M18.5 18.5V21.5" stroke="var(--ink-primary)" stroke-width="1.9" stroke-linecap="round" />
         </svg>
         <span class="brand-title">GMShelf</span>
-      </div>
+      </a>
 
       <div class="nav-actions">
         <ThemePicker />
@@ -52,7 +52,13 @@ const props = defineProps({
   user: { type: Object, default: null },
 });
 
-defineEmits(['open-submit', 'open-auth', 'open-moderation', 'logout', 'reset-home']);
+const emit = defineEmits(['open-submit', 'open-auth', 'open-moderation', 'logout', 'reset-home']);
+
+function onBrandClick(e) {
+  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+  e.preventDefault();
+  emit('reset-home');
+}
 
 const pendingModCount = computed(() => {
   const m = props.user?.moderation;

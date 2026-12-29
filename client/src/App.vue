@@ -1,62 +1,79 @@
 <template>
-  <div>
+  <div class="app-shell">
     <Navbar
       :user="authState.user"
       @open-submit="openCreateModal"
       @open-auth="openAuth"
       @open-moderation="moderationModalOpen = true"
       @logout="handleLogout"
-      @reset-home="resetFilters"
+      @reset-home="handleResetHome"
     />
 
-    <section class="container page-intro">
-      <h1>Digital TTRPG resources</h1>
-      <p>
-        Find your next favorite TTRPG tool for DMing, map-making, character creation, world building, etc.
-      </p>
-    </section>
+    <div class="app-shell-body">
+      <ToolDetailPage
+        v-if="selectedSlug"
+        :slug="selectedSlug"
+        :user="authState.user"
+        :reload-key="detailReloadKey"
+        @back="navigateHome()"
+        @updated="handleAppScoreUpdated"
+        @deleted="handleAppDeleted"
+        @edit-app="openEditModal"
+        @open-auth="openAuth"
+        @toast="showToast"
+      />
 
-    <FilterBar
-      :categories="categories"
-      :systems="systems"
-      v-model:search="filters.search"
-      :selected-categories="filters.categories"
-      v-model:system="filters.system"
-      v-model:stage="filters.stage"
-      v-model:verified-only="filters.verifiedOnly"
-      v-model:include-agnostic="filters.includeAgnostic"
-      v-model:sort="filters.sort"
-      @toggle-category="toggleCategory"
-      @clear-categories="filters.categories = []"
-    />
+      <template v-else>
+        <section class="container page-intro">
+          <h1>Digital TTRPG resources</h1>
+          <p>
+            Find your next favorite TTRPG tool for DMing, map-making, character creation, world building, etc.
+          </p>
+        </section>
 
-    <main class="container">
-      <div class="results-meta">
-        <span>{{ apps.length }} {{ apps.length === 1 ? 'tool' : 'tools' }}</span>
-        <button v-if="hasActiveFilters" type="button" class="text-link" @click="resetFilters">
-          Clear filters
-        </button>
-      </div>
-
-      <div v-if="loading" class="empty-state">
-        <p style="margin: 0">Loading...</p>
-      </div>
-
-      <div v-else-if="apps.length === 0" class="empty-state">
-        <p style="margin: 0 0 12px">No matching tools found.</p>
-        <button class="btn" @click="resetFilters">Clear filters</button>
-      </div>
-
-      <div v-else class="apps-grid">
-        <AppCard
-          v-for="app in apps"
-          :key="app.id"
-          :app="app"
-          @select="openAppDetail"
-          @upvote="handleCardUpvote"
+        <FilterBar
+          :categories="categories"
+          :systems="systems"
+          v-model:search="filters.search"
+          :selected-categories="filters.categories"
+          v-model:system="filters.system"
+          v-model:stage="filters.stage"
+          v-model:verified-only="filters.verifiedOnly"
+          v-model:include-agnostic="filters.includeAgnostic"
+          v-model:sort="filters.sort"
+          @toggle-category="toggleCategory"
+          @clear-categories="filters.categories = []"
         />
-      </div>
-    </main>
+
+        <main class="container">
+          <div class="results-meta">
+            <span>{{ apps.length }} {{ apps.length === 1 ? 'tool' : 'tools' }}</span>
+            <button v-if="hasActiveFilters" type="button" class="text-link" @click="resetFilters">
+              Clear filters
+            </button>
+          </div>
+
+          <div v-if="loading" class="empty-state">
+            <p style="margin: 0">Loading...</p>
+          </div>
+
+          <div v-else-if="apps.length === 0" class="empty-state">
+            <p style="margin: 0 0 12px">No matching tools found.</p>
+            <button class="btn" @click="resetFilters">Clear filters</button>
+          </div>
+
+          <div v-else class="apps-grid">
+            <AppCard
+              v-for="app in apps"
+              :key="app.id"
+              :app="app"
+              @select="openAppDetail"
+              @upvote="handleCardUpvote"
+            />
+          </div>
+        </main>
+      </template>
+    </div>
 
     <footer class="site-footer">
       <div class="container footer-inner">
@@ -72,19 +89,6 @@
         </a>
       </div>
     </footer>
-
-    <AppDetailModal
-      v-if="selectedSlug"
-      :slug="selectedSlug"
-      :user="authState.user"
-      :reload-key="detailReloadKey"
-      @close="selectedSlug = null"
-      @updated="handleAppScoreUpdated"
-      @deleted="handleAppDeleted"
-      @edit-app="openEditModal"
-      @open-auth="openAuth"
-      @toast="showToast"
-    />
 
     <SubmitAppModal
       v-if="submitModalOpen"
@@ -131,24 +135,47 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed, watch, onMounted } from 'vue';
+import { ref, reactive, computed, watch, nextTick, onMounted, onUnmounted } from 'vue';
 import { api } from './api.js';
 import { authState, refreshAuth, logoutUser } from './stores/auth.js';
 import Navbar from './components/Navbar.vue';
 import FilterBar from './components/FilterBar.vue';
 import AppCard from './components/AppCard.vue';
-import AppDetailModal from './components/AppDetailModal.vue';
+import ToolDetailPage from './components/ToolDetailPage.vue';
 import SubmitAppModal from './components/SubmitAppModal.vue';
 import AuthModal from './components/AuthModal.vue';
 import ModerationModal from './components/ModerationModal.vue';
 import ClaimInviteModal from './components/ClaimInviteModal.vue';
 
+const DEFAULT_TITLE = 'GMShelf — Digital TTRPG resources';
+
+function parseToolSlugFromLocation() {
+  const url = new URL(window.location.href);
+  const pathMatch = url.pathname.match(/^\/tool\/([^/]+)\/?$/);
+  if (pathMatch) {
+    try {
+      return decodeURIComponent(pathMatch[1]);
+    } catch {
+      return pathMatch[1];
+    }
+  }
+  const legacyParam = url.searchParams.get('tool');
+  if (legacyParam) {
+    url.searchParams.delete('tool');
+    const cleanPath = `/tool/${encodeURIComponent(legacyParam)}${url.search}${url.hash}`;
+    window.history.replaceState({}, '', cleanPath);
+    return legacyParam;
+  }
+  return null;
+}
+
 const categories = ref([]);
 const systems = ref([]);
 const apps = ref([]);
+const appsLoaded = ref(false);
 const loading = ref(true);
 
-const selectedSlug = ref(null);
+const selectedSlug = ref(parseToolSlugFromLocation());
 const detailReloadKey = ref(0);
 const submitModalOpen = ref(false);
 const editingApp = ref(null);
@@ -161,6 +188,7 @@ const authModalMode = ref('login');
 const toastMessage = ref('');
 let toastTimer = null;
 let searchTimer = null;
+let savedListScrollY = 0;
 
 const filters = reactive({
   search: '',
@@ -196,7 +224,7 @@ async function fetchCategories() {
 }
 
 async function fetchApps() {
-  loading.value = apps.value.length === 0;
+  loading.value = !appsLoaded.value;
   try {
     const data = await api.getApps({
       q: filters.search.trim(),
@@ -208,10 +236,58 @@ async function fetchApps() {
       sort: filters.sort,
     });
     apps.value = data.apps;
+    appsLoaded.value = true;
   } catch (err) {
     showToast(err.message || 'Failed to load tools');
   } finally {
     loading.value = false;
+  }
+}
+
+function navigateToTool(slug, { replace = false } = {}) {
+  if (!selectedSlug.value) {
+    savedListScrollY = window.scrollY;
+  }
+  selectedSlug.value = slug;
+  const targetPath = `/tool/${encodeURIComponent(slug)}`;
+  if (window.location.pathname !== targetPath) {
+    if (replace) window.history.replaceState({}, '', targetPath);
+    else window.history.pushState({}, '', targetPath);
+  }
+  window.scrollTo(0, 0);
+}
+
+async function navigateHome({ reset = false, replace = false } = {}) {
+  const wasOnTool = Boolean(selectedSlug.value);
+  selectedSlug.value = null;
+  document.title = DEFAULT_TITLE;
+
+  if (window.location.pathname !== '/' || window.location.search) {
+    if (replace) window.history.replaceState({}, '', '/');
+    else window.history.pushState({}, '', '/');
+  }
+
+  if (reset) {
+    resetFilters();
+    savedListScrollY = 0;
+  }
+
+  if (!appsLoaded.value) {
+    await fetchApps();
+  }
+
+  if (wasOnTool) {
+    await nextTick();
+    window.scrollTo(0, reset ? 0 : savedListScrollY);
+  }
+}
+
+function handlePopState() {
+  const slug = parseToolSlugFromLocation();
+  selectedSlug.value = slug;
+  if (!slug) {
+    document.title = DEFAULT_TITLE;
+    if (!appsLoaded.value) fetchApps();
   }
 }
 
@@ -231,13 +307,17 @@ function resetFilters() {
   filters.sort = 'most_upvoted';
 }
 
+function handleResetHome() {
+  navigateHome({ reset: true });
+}
+
 function openAuth(mode = 'login') {
   authModalMode.value = mode;
   authModalOpen.value = true;
 }
 
 async function handleAuthenticated() {
-  await fetchApps();
+  if (appsLoaded.value || !selectedSlug.value) await fetchApps();
   openRequestedQueue();
 }
 
@@ -250,11 +330,11 @@ function openRequestedQueue() {
 async function handleLogout() {
   await logoutUser();
   showToast('Signed out.');
-  await fetchApps();
+  if (appsLoaded.value || !selectedSlug.value) await fetchApps();
 }
 
 function openAppDetail(app) {
-  selectedSlug.value = app.slug;
+  navigateToTool(app.slug);
 }
 
 async function handleCardUpvote(app) {
@@ -270,7 +350,7 @@ async function handleCardUpvote(app) {
 async function handleAppScoreUpdated(summary) {
   const target = apps.value.find((a) => a.id === summary.id);
   if (target) Object.assign(target, summary);
-  await fetchApps();
+  if (appsLoaded.value) await fetchApps();
   if (authState.user) await refreshAuth();
 }
 
@@ -290,24 +370,24 @@ function closeSubmitModal() {
 }
 
 async function handleAppSubmitted(app) {
-  await Promise.all([fetchCategories(), fetchApps(), refreshAuth()]);
-  selectedSlug.value = app.slug;
+  await Promise.all([fetchCategories(), appsLoaded.value ? fetchApps() : Promise.resolve(), refreshAuth()]);
+  navigateToTool(app.slug);
 }
 
 async function handleAppSaved(app) {
-  await Promise.all([fetchCategories(), fetchApps()]);
+  await Promise.all([fetchCategories(), appsLoaded.value ? fetchApps() : Promise.resolve()]);
   detailReloadKey.value++;
-  selectedSlug.value = app.slug;
+  navigateToTool(app.slug, { replace: true });
 }
 
 async function handleModerationChanged() {
-  await Promise.all([fetchApps(), refreshAuth()]);
+  await Promise.all([appsLoaded.value ? fetchApps() : Promise.resolve(), refreshAuth()]);
   detailReloadKey.value++;
 }
 
 function openAppFromModeration(slug) {
   moderationModalOpen.value = false;
-  selectedSlug.value = slug;
+  navigateToTool(slug);
 }
 
 function closeClaimInvite() {
@@ -321,14 +401,14 @@ function closeClaimInvite() {
 
 async function handleInviteClaimed(app) {
   closeClaimInvite();
-  await Promise.all([fetchCategories(), fetchApps(), refreshAuth()]);
-  selectedSlug.value = app.slug;
+  await Promise.all([fetchCategories(), appsLoaded.value ? fetchApps() : Promise.resolve(), refreshAuth()]);
+  navigateToTool(app.slug, { replace: true });
   editingApp.value = app;
   submitModalOpen.value = true;
 }
 
 async function handleAppDeleted() {
-  await Promise.all([fetchCategories(), fetchApps(), refreshAuth()]);
+  await Promise.all([fetchCategories(), appsLoaded.value ? fetchApps() : Promise.resolve(), refreshAuth()]);
 }
 
 watch(
@@ -341,35 +421,28 @@ watch(
     filters.sort,
   ],
   () => {
-    fetchApps();
+    if (appsLoaded.value || !selectedSlug.value) fetchApps();
   }
 );
 
 watch(
   () => filters.search,
   () => {
+    if (!appsLoaded.value && selectedSlug.value) return;
     if (searchTimer) clearTimeout(searchTimer);
     searchTimer = setTimeout(fetchApps, 180);
   }
 );
 
-// Keep ?tool=<slug> in the address bar in sync with the open listing, so every listing
-// has a shareable link (used by the owner badge too).
-watch(selectedSlug, (slug) => {
-  const url = new URL(window.location.href);
-  if (slug) url.searchParams.set('tool', slug);
-  else url.searchParams.delete('tool');
-  window.history.replaceState({}, '', url.pathname + url.search + url.hash);
-});
-
 onMounted(async () => {
+  window.addEventListener('popstate', handlePopState);
+
   await refreshAuth();
-  await Promise.all([fetchCategories(), fetchApps()]);
+  const tasks = [fetchCategories()];
+  if (!selectedSlug.value) tasks.push(fetchApps());
+  await Promise.all(tasks);
+
   const url = new URL(window.location.href);
-  const toolParam = url.searchParams.get('tool');
-  if (toolParam) {
-    selectedSlug.value = toolParam;
-  }
   const claimParam = url.searchParams.get('claim');
   if (claimParam) {
     claimInviteToken.value = claimParam;
@@ -384,5 +457,9 @@ onMounted(async () => {
       openRequestedQueue();
     }
   }
+});
+
+onUnmounted(() => {
+  window.removeEventListener('popstate', handlePopState);
 });
 </script>

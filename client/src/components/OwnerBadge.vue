@@ -38,7 +38,7 @@ const badgeStyle = ref('light');
 const codeEl = ref(null);
 
 const origin = window.location.origin;
-const listingUrl = computed(() => `${origin}/?tool=${encodeURIComponent(props.app.slug)}`);
+const listingUrl = computed(() => `${origin}/tool/${encodeURIComponent(props.app.slug)}`);
 const badgeUrl = computed(() => `${origin}/badge/listed-${badgeStyle.value}.svg`);
 const snippet = computed(
   () =>

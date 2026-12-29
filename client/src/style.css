@@ -152,11 +152,27 @@ code {
   flex-wrap: wrap;
 }
 
+.app-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-shell-body {
+  flex: 1;
+}
+
 .brand {
   display: flex;
   align-items: center;
   gap: 8px;
   cursor: pointer;
+  color: var(--ink-primary);
+  text-decoration: none;
+}
+
+.brand:hover {
+  text-decoration: none;
 }
 
 .brand-icon {
@@ -460,11 +476,17 @@ code {
 }
 
 .card-media {
+  display: block;
   aspect-ratio: 16 / 9;
   background: var(--media-bg);
   border-bottom: 1px solid var(--border);
   cursor: pointer;
   overflow: hidden;
+  text-decoration: none;
+}
+
+.card-media:hover {
+  text-decoration: none;
 }
 
 .card-media img {
@@ -516,10 +538,14 @@ code {
   font-size: 1.02rem;
   font-weight: 700;
   color: var(--ink-primary);
-  cursor: pointer;
 }
 
-.card-title:hover {
+.card-title a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.card-title a:hover {
   color: var(--accent);
   text-decoration: underline;
 }
@@ -750,6 +776,43 @@ code {
 
 .modal-body {
   padding: 16px 18px 22px;
+}
+
+.tool-page {
+  padding-top: 16px;
+  padding-bottom: 40px;
+}
+
+.tool-page-nav {
+  margin-bottom: 12px;
+  font-size: 0.85rem;
+}
+
+.tool-page-header {
+  margin-bottom: 18px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.tool-page-title-row {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.tool-page-header h1 {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+}
+
+.tool-page-tagline {
+  margin: 4px 0 0;
+  font-size: 0.94rem;
+  color: var(--ink-secondary);
 }
 
 .detail-grid {
