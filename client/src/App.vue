@@ -36,12 +36,13 @@
           :systems="systems"
           v-model:search="filters.search"
           :selected-categories="filters.categories"
-          v-model:system="filters.system"
-          v-model:pricing="filters.pricing"
-          v-model:stage="filters.stage"
-          v-model:ai="filters.ai"
+          v-model:selected-systems="filters.systems"
+          v-model:selected-platforms="filters.platforms"
+          v-model:selected-pricing="filters.pricing"
+          v-model:selected-stages="filters.stages"
           v-model:verified-only="filters.verifiedOnly"
           v-model:open-source-only="filters.openSourceOnly"
+          v-model:hide-ai="filters.hideAi"
           v-model:include-agnostic="filters.includeAgnostic"
           @toggle-category="toggleCategory"
           @clear-categories="filters.categories = []"
@@ -205,12 +206,13 @@ let savedListScrollY = 0;
 const filters = reactive({
   search: '',
   categories: [],
-  system: 'all',
-  pricing: 'all',
-  stage: 'all',
-  ai: 'all',
+  systems: [],
+  platforms: [],
+  pricing: [],
+  stages: [],
   verifiedOnly: false,
   openSourceOnly: false,
+  hideAi: false,
   includeAgnostic: true,
   sort: 'most_upvoted',
 });
@@ -219,12 +221,13 @@ const hasActiveFilters = computed(
   () =>
     Boolean(filters.search.trim()) ||
     filters.categories.length > 0 ||
-    filters.system !== 'all' ||
-    filters.pricing !== 'all' ||
-    filters.stage !== 'all' ||
-    filters.ai !== 'all' ||
+    filters.systems.length > 0 ||
+    filters.platforms.length > 0 ||
+    filters.pricing.length > 0 ||
+    filters.stages.length > 0 ||
     filters.verifiedOnly ||
-    filters.openSourceOnly
+    filters.openSourceOnly ||
+    filters.hideAi
 );
 
 function showToast(msg) {
@@ -247,10 +250,11 @@ async function fetchApps() {
     const data = await api.getApps({
       q: filters.search.trim(),
       categories: filters.categories.join(','),
-      system: filters.system,
-      pricing: filters.pricing,
-      stage: filters.stage,
-      ai: filters.ai,
+      system: filters.systems.join(','),
+      platform: filters.platforms.join(','),
+      pricing: filters.pricing.join(','),
+      stage: filters.stages.join(','),
+      hideAi: filters.hideAi ? 'true' : '',
       openSource: filters.openSourceOnly ? 'true' : '',
       verified: filters.verifiedOnly ? 'true' : '',
       includeAgnostic: filters.includeAgnostic ? 'true' : 'false',
@@ -321,12 +325,13 @@ function toggleCategory(slug) {
 function resetFilters() {
   filters.search = '';
   filters.categories = [];
-  filters.system = 'all';
-  filters.pricing = 'all';
-  filters.stage = 'all';
-  filters.ai = 'all';
+  filters.systems = [];
+  filters.platforms = [];
+  filters.pricing = [];
+  filters.stages = [];
   filters.verifiedOnly = false;
   filters.openSourceOnly = false;
+  filters.hideAi = false;
   filters.includeAgnostic = true;
   filters.sort = 'most_upvoted';
 }
@@ -438,12 +443,13 @@ async function handleAppDeleted() {
 watch(
   () => [
     filters.categories.join(','),
-    filters.system,
-    filters.pricing,
-    filters.stage,
-    filters.ai,
+    filters.systems.join(','),
+    filters.platforms.join(','),
+    filters.pricing.join(','),
+    filters.stages.join(','),
     filters.verifiedOnly,
     filters.openSourceOnly,
+    filters.hideAi,
     filters.includeAgnostic,
     filters.sort,
   ],

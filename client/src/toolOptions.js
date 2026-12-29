@@ -7,9 +7,19 @@ export const PRICING_MODELS = [
   'Subscription',
 ];
 
+export const PLATFORMS = [
+  'Web',
+  'Desktop',
+  'iOS',
+  'Android',
+  'macOS',
+  'Browser Extension',
+  'Discord',
+];
+
 export const AI_USAGE_OPTIONS = [
-  { value: 'yes', label: 'AI was used', filterLabel: 'Created with AI', detailLabel: 'Yes (AI was used)' },
-  { value: 'no', label: 'No AI used', filterLabel: 'No AI used', detailLabel: 'No' },
+  { value: 'yes', label: 'AI was used', detailLabel: 'Yes (AI was used)' },
+  { value: 'no', label: 'No AI used', detailLabel: 'No' },
 ];
 
 export function aiUsageInfo(value) {

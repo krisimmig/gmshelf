@@ -87,7 +87,7 @@
               <select id="app-maker" v-model="form.maker_type" class="select">
                 <option value="Indie">Solo Indie</option>
                 <option value="Small Team">Small Team</option>
-                <option value="Open Source">Open Source</option>
+                <option value="Community">Community</option>
                 <option value="Studio">Studio</option>
               </select>
             </div>
@@ -133,7 +133,7 @@
             <label>Platforms</label>
             <div class="chip-selector">
               <button
-                v-for="plat in ALL_PLATFORMS"
+                v-for="plat in PLATFORMS"
                 :key="plat"
                 type="button"
                 class="chip-option"
@@ -141,22 +141,6 @@
                 @click="toggleItem(form.platforms, plat)"
               >
                 {{ plat }}
-              </button>
-            </div>
-          </div>
-
-          <div class="field">
-            <label>Tags (optional)</label>
-            <div class="chip-selector">
-              <button
-                v-for="tag in SUGGESTED_TAGS"
-                :key="tag"
-                type="button"
-                class="chip-option"
-                :class="{ selected: form.tags.includes(tag) }"
-                @click="toggleItem(form.tags, tag)"
-              >
-                {{ tag }}
               </button>
             </div>
           </div>
@@ -254,7 +238,7 @@ import { reactive, ref, computed } from 'vue';
 import { api } from '../api.js';
 import OwnerBadge from './OwnerBadge.vue';
 import { PROJECT_STAGES, UNDETERMINED_LABEL } from '../projectStages.js';
-import { PRICING_MODELS, AI_USAGE_OPTIONS } from '../toolOptions.js';
+import { PRICING_MODELS, PLATFORMS, AI_USAGE_OPTIONS } from '../toolOptions.js';
 
 const props = defineProps({
   categories: { type: Array, default: () => [] },
@@ -274,7 +258,6 @@ const isVerifiedOwner = computed(
 );
 const MAX_SHOTS = 4;
 const MAX_CATEGORIES = 3;
-const ALL_PLATFORMS = ['Web', 'Desktop', 'iOS', 'Android', 'macOS', 'Browser Extension', 'Discord'];
 const ALL_SYSTEMS = [
   'System-Agnostic',
   'Multi-System',
@@ -288,18 +271,6 @@ const ALL_SYSTEMS = [
   'Lancer',
   'Starfinder',
 ];
-const SUGGESTED_TAGS = [
-  'D&D 2024 Ready',
-  'D&D Beyond Sync',
-  'Works Offline',
-  'Open Source',
-  'Self-Hosted',
-  'No Account Needed',
-  'In-Person TV Table',
-  'Mobile First',
-  'Keyboard Driven',
-  'AI-Assisted',
-];
 
 const form = reactive({
   name: props.editApp?.name || '',
@@ -309,13 +280,12 @@ const form = reactive({
   pricing_model: PRICING_MODELS.includes(props.editApp?.pricing_model) ? props.editApp.pricing_model : 'Freemium',
   open_source: Boolean(props.editApp?.open_source),
   price_note: props.editApp?.price_note || '',
-  maker_type: props.editApp?.maker_type || 'Indie',
+  maker_type: props.editApp?.maker_type === 'Open Source' ? 'Community' : props.editApp?.maker_type || 'Indie',
   project_stage: props.editApp?.project_stage || '',
   ai_used: props.editApp?.ai_used || '',
   category_slugs: props.editApp?.categories ? props.editApp.categories.map((c) => c.slug) : [],
   systems: props.editApp?.systems?.length ? [...props.editApp.systems] : ['System-Agnostic'],
   platforms: props.editApp?.platforms?.length ? [...props.editApp.platforms] : ['Web'],
-  tags: props.editApp?.tags ? [...props.editApp.tags] : [],
   features: props.editApp?.features?.length ? [...props.editApp.features] : ['', '', ''],
   screenshots: props.editApp?.screenshots
     ? coverFirst(props.editApp.screenshots).map((s) => ({ url: s.url, caption: s.caption || '' }))

@@ -126,11 +126,6 @@ export const APPS = [
     ],
     "maker_type": "Indie",
     "project_stage": "established",
-    "tags": [
-      "D&D 2024",
-      "D&D Beyond Sync",
-      "Player View"
-    ],
     "features": [
       "Imports player characters from D&D Beyond",
       "Builds encounters with CR difficulty calculation",
@@ -159,13 +154,8 @@ export const APPS = [
     "categories": [
       "combat-trackers"
     ],
-    "maker_type": "Open Source",
+    "maker_type": "Community",
     "project_stage": "established",
-    "tags": [
-      "Open Source",
-      "Keyboard Shortcuts",
-      "Player View"
-    ],
     "features": [
       "Displays SRD monster statblocks inside the turn order view",
       "Configurable keyboard shortcuts for combat actions",
@@ -195,11 +185,6 @@ export const APPS = [
     ],
     "maker_type": "Indie",
     "project_stage": "established",
-    "tags": [
-      "D&D 2024",
-      "Keyboard Shortcuts",
-      "Player View"
-    ],
     "features": [
       "Command palette (Ctrl+K) for looking up spells, monsters, and combat commands",
       "Optional attack resolution with advantage or disadvantage against AC",
@@ -228,12 +213,8 @@ export const APPS = [
     "categories": [
       "encounter-builders"
     ],
-    "maker_type": "Open Source",
+    "maker_type": "Community",
     "project_stage": "established",
-    "tags": [
-      "Open Source",
-      "No Account Required"
-    ],
     "features": [
       "Calculates XP thresholds and Easy/Medium/Hard/Deadly difficulty ratings",
       "Filters monsters by CR, size, type, alignment, and environment",
@@ -264,11 +245,6 @@ export const APPS = [
     ],
     "maker_type": "Small Team",
     "project_stage": "established",
-    "tags": [
-      "In-Person TV Table",
-      "Works Offline",
-      "Native App"
-    ],
     "features": [
       "Native interface for iOS, iPadOS, and macOS",
       "Line-of-sight lighting and fog of war with external TV display output",
@@ -300,11 +276,6 @@ export const APPS = [
     ],
     "maker_type": "Indie",
     "project_stage": "established",
-    "tags": [
-      "Works Offline",
-      "Mobile",
-      "XML Compendiums"
-    ],
     "features": [
       "Runs offline on phone or tablet without a subscription",
       "Tracks initiative, HP, and monster rolls during encounters",
@@ -333,11 +304,6 @@ export const APPS = [
     ],
     "maker_type": "Indie",
     "project_stage": "established",
-    "tags": [
-      "Homebrew",
-      "Avrae Export",
-      "Bestiaries"
-    ],
     "features": [
       "Form-based 5e monster statblock editor with automatic modifier calculation",
       "Groups creatures into shareable published bestiaries",
@@ -366,10 +332,6 @@ export const APPS = [
     ],
     "maker_type": "Indie",
     "project_stage": "established",
-    "tags": [
-      "No Account Required",
-      "Homebrew"
-    ],
     "features": [
       "Two-column preview formatted in the style of the 5e Monster Manual",
       "Loads SRD monster presets for editing",
@@ -398,12 +360,7 @@ export const APPS = [
       "vtt"
     ],
     "maker_type": "Small Team",
-    "project_stage": "mature",
-    "tags": [
-      "Self-Hosted",
-      "D&D 2024",
-      "Mod Ecosystem"
-    ],
+    "project_stage": "established",
     "features": [
       "One-time license with no required subscription; players connect via browser",
       "Line-of-sight lighting, weather effects, and multi-level scene support",
@@ -437,12 +394,7 @@ export const APPS = [
       "vtt"
     ],
     "maker_type": "Studio",
-    "project_stage": "mature",
-    "tags": [
-      "Official 5e License",
-      "D&D 2024",
-      "LFG Directory"
-    ],
+    "project_stage": "established",
     "features": [
       "Marketplace offering officially licensed Wizards of the Coast modules and maps",
       "Runs in the browser without self-hosting or local installation",
@@ -477,11 +429,6 @@ export const APPS = [
     ],
     "maker_type": "Small Team",
     "project_stage": "established",
-    "tags": [
-      "No Player Account",
-      "In-Person TV Table",
-      "Extensions"
-    ],
     "features": [
       "Map and token canvas with grid alignment, ruler measurement, and drawing tools",
       "Players join via a room link without registering an account",
@@ -510,13 +457,8 @@ export const APPS = [
     "categories": [
       "vtt"
     ],
-    "maker_type": "Open Source",
+    "maker_type": "Community",
     "project_stage": "established",
-    "tags": [
-      "D&D Beyond Sync",
-      "Open Source",
-      "Browser Extension"
-    ],
     "features": [
       "Runs inside a D&D Beyond campaign tab via Chrome or Firefox extension",
       "Syncs with D&D Beyond character sheets, dice log, and monster statblocks",
@@ -545,12 +487,7 @@ export const APPS = [
       "vtt"
     ],
     "maker_type": "Studio",
-    "project_stage": "mature",
-    "tags": [
-      "Official 5e License",
-      "Rules Automation",
-      "Works Offline"
-    ],
+    "project_stage": "established",
     "features": [
       "Automates 5e combat conditions, saving throws, resistances, and damage application",
       "Storefront of officially licensed Wizards of the Coast books and modules",
@@ -585,10 +522,6 @@ export const APPS = [
     ],
     "maker_type": "Small Team",
     "project_stage": "early",
-    "tags": [
-      "3D Tabletop",
-      "Hero Forge Sync"
-    ],
     "features": [
       "3D modular tile builder with adjustable lighting and weather effects",
       "Copy-and-paste map sharing via TalesBazaar slabs",
@@ -617,10 +550,6 @@ export const APPS = [
       "vtt"
     ],
     "maker_type": "Small Team",
-    "tags": [
-      "Theater of the Mind",
-      "Built-In Audio"
-    ],
     "features": [
       "Full-screen animated scene backdrops with particle weather overlays",
       "Multi-track ambient soundscape and music mixer",
@@ -653,11 +582,6 @@ export const APPS = [
       "character-sheets"
     ],
     "maker_type": "Small Team",
-    "tags": [
-      "D&D 2024",
-      "Mobile",
-      "Homebrew"
-    ],
     "features": [
       "Built for D&D 5e and 2024 rules including Wild Shape and spell upcasting",
       "Runs across web browsers, iOS, and Android",
@@ -687,10 +611,6 @@ export const APPS = [
       "tv-map-displays"
     ],
     "maker_type": "Indie",
-    "tags": [
-      "D&D Beyond Sync",
-      "In-Person TV Table"
-    ],
     "features": [
       "Visual grid alignment tool for matching battlemap images to a grid",
       "Fog of war, dynamic lighting, and line-of-sight controls",
@@ -719,10 +639,6 @@ export const APPS = [
       "vtt"
     ],
     "maker_type": "Indie",
-    "tags": [
-      "Mobile",
-      "Custom Sheets"
-    ],
     "features": [
       "Runs in desktop, tablet, and phone browsers with touch controls",
       "Includes initiative list, token health bars, and spell area templates",
@@ -752,10 +668,6 @@ export const APPS = [
       "vtt"
     ],
     "maker_type": "Indie",
-    "tags": [
-      "Wet-Erase Map",
-      "No Player Account"
-    ],
     "features": [
       "Tile painting and wall drawing tools for sketching rooms mid-session",
       "Fog-of-war brush and shared laser pointer",
@@ -786,10 +698,6 @@ export const APPS = [
       "campaign-managers"
     ],
     "maker_type": "Small Team",
-    "tags": [
-      "Mobile",
-      "AI-Assisted"
-    ],
     "features": [
       "VTT with scenes, tokens, fog of war, and 3D dice",
       "Web app plus native iOS and Android apps",
@@ -819,12 +727,7 @@ export const APPS = [
     "categories": [
       "vtt"
     ],
-    "maker_type": "Open Source",
-    "tags": [
-      "Open Source",
-      "Self-Hosted",
-      "D&D Beyond Sync"
-    ],
+    "maker_type": "Community",
     "features": [
       "Includes dynamic lighting, vision-blocking walls, and fog of war",
       "Optional D&D Beyond roll integration via the Cauldron20 browser extension",
@@ -855,11 +758,6 @@ export const APPS = [
     ],
     "maker_type": "Small Team",
     "project_stage": "established",
-    "tags": [
-      "In-Person TV Table",
-      "Works Offline",
-      "No Subscription"
-    ],
     "features": [
       "Dual-screen GM and Player output calibrated to physical 1-inch mini grids",
       "Built-in battlemap editor with animated assets and dynamic lighting",
@@ -887,13 +785,8 @@ export const APPS = [
     "categories": [
       "vtt"
     ],
-    "maker_type": "Open Source",
-    "project_stage": "mature",
-    "tags": [
-      "Open Source",
-      "Works Offline",
-      "Macro Scripting"
-    ],
+    "maker_type": "Community",
+    "project_stage": "established",
     "features": [
       "Cross-platform desktop VTT released as open-source software",
       "Vision-blocking layers, light sources, and fog-of-war controls",
@@ -926,12 +819,7 @@ export const APPS = [
       "vtt"
     ],
     "maker_type": "Studio",
-    "project_stage": "mature",
-    "tags": [
-      "Official 5e License",
-      "D&D 2024",
-      "Mobile"
-    ],
+    "project_stage": "established",
     "features": [
       "Step-by-step character creation with rule validation and calculated modifiers",
       "Interactive character sheets with attack rolls, spell slot tracking, and 3D dice",
@@ -960,13 +848,8 @@ export const APPS = [
     "categories": [
       "character-sheets"
     ],
-    "maker_type": "Open Source",
+    "maker_type": "Community",
     "project_stage": "established",
-    "tags": [
-      "Open Source",
-      "Homebrew",
-      "Avrae Sync"
-    ],
     "features": [
       "Formula-driven attribute engine for standard 5e and custom homebrew rules",
       "Toggleable buffs, magic item effects, and conditional modifiers",
@@ -997,11 +880,6 @@ export const APPS = [
     ],
     "maker_type": "Indie",
     "project_stage": "established",
-    "tags": [
-      "Works Offline",
-      "Mobile",
-      "XML Compendiums"
-    ],
     "features": [
       "Runs offline without requiring a cloud account",
       "Tracks spellbooks, hit dice, inventory, and class resources",
@@ -1030,10 +908,6 @@ export const APPS = [
       "character-sheets"
     ],
     "maker_type": "Studio",
-    "tags": [
-      "Roll20 Sync",
-      "Cross-Linked Rules"
-    ],
     "features": [
       "Hyperlinked digital rulebook reader with hover tooltips for game terms",
       "Browser-based character builder and interactive character sheet",
@@ -1063,11 +937,6 @@ export const APPS = [
     ],
     "maker_type": "Indie",
     "project_stage": "established",
-    "tags": [
-      "Print Ready",
-      "Works Offline",
-      "Homebrew"
-    ],
     "features": [
       "Interactive PDF using JavaScript to auto-fill class and species features",
       "Generates formatted spell sheets with spell descriptions",
@@ -1096,11 +965,6 @@ export const APPS = [
       "character-sheets"
     ],
     "maker_type": "Indie",
-    "tags": [
-      "D&D 2024",
-      "Mobile",
-      "Works Offline"
-    ],
     "features": [
       "Supports 2014 5e and 2024 revised character rules",
       "Step-by-step character creation and level-up workflow",
@@ -1129,10 +993,6 @@ export const APPS = [
       "character-sheets"
     ],
     "maker_type": "Indie",
-    "tags": [
-      "Build Planner",
-      "Free Tools"
-    ],
     "features": [
       "Level 1–20 progression planner with automatic recalculation when earlier choices change",
       "Supports planning multiclass combinations, feats, and ASI picks",
@@ -1163,10 +1023,6 @@ export const APPS = [
     ],
     "maker_type": "Indie",
     "project_stage": "established",
-    "tags": [
-      "Works Offline",
-      "Mobile"
-    ],
     "features": [
       "Offline character creator and interactive sheet manager",
       "Encounter generator and combat initiative tracker",
@@ -1195,10 +1051,6 @@ export const APPS = [
       "generators"
     ],
     "maker_type": "Indie",
-    "tags": [
-      "No Account Required",
-      "Print Ready"
-    ],
     "features": [
       "Generates complete level 1–20 D&D 5e character sheets",
       "Lets users select or randomize class, race, background, level, and stat method",
@@ -1227,10 +1079,6 @@ export const APPS = [
     ],
     "maker_type": "Small Team",
     "project_stage": "established",
-    "tags": [
-      "Interactive Maps",
-      "Player Sharing"
-    ],
     "features": [
       "Supports uploading large map images with nested pins linked to wiki pages",
       "Infinite whiteboard canvas for plotting factions and story connections",
@@ -1260,12 +1108,7 @@ export const APPS = [
       "campaign-managers"
     ],
     "maker_type": "Small Team",
-    "project_stage": "mature",
-    "tags": [
-      "Works Offline",
-      "Local First",
-      "Mod Ecosystem"
-    ],
+    "project_stage": "established",
     "features": [
       "Stores campaign notes locally as plain Markdown files",
       "Supports bidirectional [[wiki links]] and a graph view of linked notes",
@@ -1294,12 +1137,7 @@ export const APPS = [
       "campaign-managers"
     ],
     "maker_type": "Small Team",
-    "project_stage": "mature",
-    "tags": [
-      "Worldbuilding",
-      "Player Sharing",
-      "Interactive Maps"
-    ],
+    "project_stage": "established",
     "features": [
       "Structured article templates for deities, settlements, items, and organizations",
       "Interactive map pins, custom fantasy calendars, and visual timelines",
@@ -1328,13 +1166,8 @@ export const APPS = [
       "campaign-managers",
       "worldbuilding"
     ],
-    "maker_type": "Open Source",
+    "maker_type": "Community",
     "project_stage": "established",
-    "tags": [
-      "Open Source",
-      "Player Sharing",
-      "Modular"
-    ],
     "features": [
       "Entity modules for NPCs, locations, quests, families, and journals",
       "Per-campaign module toggles to hide unused sections",
@@ -1363,11 +1196,6 @@ export const APPS = [
     ],
     "maker_type": "Small Team",
     "project_stage": "established",
-    "tags": [
-      "Player Sharing",
-      "Adventure Logs",
-      "Campaign Wiki"
-    ],
     "features": [
       "Hosted campaign site with player-editable wiki and adventure logs",
       "Character roster, NPC tracker, and private GM-only text blocks",
@@ -1394,10 +1222,6 @@ export const APPS = [
       "campaign-managers"
     ],
     "maker_type": "Indie",
-    "tags": [
-      "Campaign Binder",
-      "Player Sharing"
-    ],
     "features": [
       "Tabbed note layout for referencing session prep during play",
       "Inline #tagging automatically cross-links NPCs, places, and quests",
@@ -1424,10 +1248,6 @@ export const APPS = [
       "campaign-managers"
     ],
     "maker_type": "Indie",
-    "tags": [
-      "Relationship Graphs",
-      "Player Sharing"
-    ],
     "features": [
       "Generates visual relationship graphs linking NPCs, factions, and locations",
       "GM-only secret text blocks hidden from players until revealed",
@@ -1454,12 +1274,7 @@ export const APPS = [
     "categories": [
       "worldbuilding"
     ],
-    "maker_type": "Open Source",
-    "tags": [
-      "Open Source",
-      "Works Offline",
-      "Local First"
-    ],
+    "maker_type": "Community",
     "features": [
       "Offline desktop application storing campaign data locally",
       "Structured templates for cultures, magic systems, characters, and items",
@@ -1490,10 +1305,6 @@ export const APPS = [
     ],
     "maker_type": "Small Team",
     "project_stage": "established",
-    "tags": [
-      "Modular",
-      "Worldbuilding"
-    ],
     "features": [
       "Separate unlockable modules for Characters, Maps, Magic, Timelines, and more",
       "Visual boards for character arcs, species, and faction trees",
@@ -1521,12 +1332,7 @@ export const APPS = [
       "battlemaps"
     ],
     "maker_type": "Small Team",
-    "project_stage": "mature",
-    "tags": [
-      "World Maps",
-      "Battlemaps",
-      "Community Gallery"
-    ],
+    "project_stage": "established",
     "features": [
       "Art styles for World, Regional, City, Watercolor, and Battlemap layouts",
       "Library of fantasy stamps, terrain textures, and lighting tools",
@@ -1555,11 +1361,6 @@ export const APPS = [
     ],
     "maker_type": "Indie",
     "project_stage": "established",
-    "tags": [
-      "No Subscription",
-      "VTT Lighting Export",
-      "Custom Assets"
-    ],
     "features": [
       "Room, wall, door, cave, and water-shoreline drafting tools",
       "Exports Universal VTT (.dd2vtt) files with walls and lighting for Foundry and Roll20",
@@ -1588,11 +1389,6 @@ export const APPS = [
     ],
     "maker_type": "Small Team",
     "project_stage": "established",
-    "tags": [
-      "3D Engine",
-      "VTT Lighting Export",
-      "Procedural"
-    ],
     "features": [
       "Procedurally populates walls, lighting, furniture, and props by room theme",
       "Exports walls and lighting to Foundry VTT, Roll20, Fantasy Grounds, and Owlbear",
@@ -1621,11 +1417,6 @@ export const APPS = [
     ],
     "maker_type": "Indie",
     "project_stage": "established",
-    "tags": [
-      "World Maps",
-      "Works Offline",
-      "No Subscription"
-    ],
     "features": [
       "Procedural landmass generator and coastline raise/lower brushes",
       "Terrain coloring brushes, mountain stamps, and river path tools",
@@ -1654,10 +1445,6 @@ export const APPS = [
     ],
     "maker_type": "Small Team",
     "project_stage": "established",
-    "tags": [
-      "No Account Required",
-      "OSR Style"
-    ],
     "features": [
       "Vector dungeon carving with automatic crosshatching and wall shadows",
       "Style presets including black-and-white, blueprint, and isometric views",
@@ -1687,10 +1474,6 @@ export const APPS = [
     ],
     "maker_type": "Indie",
     "project_stage": "established",
-    "tags": [
-      "No Account Required",
-      "Procedural"
-    ],
     "features": [
       "Medieval Fantasy City Generator with walls, wards, rivers, and citadels",
       "One Page Dungeon generator with numbered room keys, traps, and notes",
@@ -1718,13 +1501,8 @@ export const APPS = [
     "categories": [
       "world-maps"
     ],
-    "maker_type": "Open Source",
+    "maker_type": "Community",
     "project_stage": "established",
-    "tags": [
-      "Open Source",
-      "World Maps",
-      "Procedural"
-    ],
     "features": [
       "Generates worlds with heightmaps, biomes, rivers, states, and trade routes",
       "Links individual settlements directly to Watabou city map views",
@@ -1752,11 +1530,6 @@ export const APPS = [
       "battlemaps"
     ],
     "maker_type": "Small Team",
-    "tags": [
-      "Battlemaps",
-      "GM Room Notes",
-      "VTT Export"
-    ],
     "features": [
       "Attaches GM room notes, traps, and secret door details to map areas",
       "Line-of-sight lighting and multi-level building layers",
@@ -1784,10 +1557,6 @@ export const APPS = [
       "world-maps"
     ],
     "maker_type": "Indie",
-    "tags": [
-      "No Subscription",
-      "Dynamic Lighting"
-    ],
     "features": [
       "Path and plot tools automatically place trees, fences, houses, and stalls",
       "Adjustable day/night lighting, shadows, rain, snow, and fog layers",
@@ -1815,11 +1584,6 @@ export const APPS = [
     ],
     "maker_type": "Indie",
     "project_stage": "established",
-    "tags": [
-      "Hex-Crawl",
-      "Works Offline",
-      "World Maps"
-    ],
     "features": [
       "Multi-level maps linking parent world hexes to child regional and settlement maps",
       "Built-in generators for settlements, shops, NPCs, and dungeons",
@@ -1846,13 +1610,8 @@ export const APPS = [
     "categories": [
       "homebrew-statblocks"
     ],
-    "maker_type": "Open Source",
-    "project_stage": "mature",
-    "tags": [
-      "Open Source",
-      "Print Ready",
-      "Homebrew"
-    ],
+    "maker_type": "Community",
+    "project_stage": "established",
     "features": [
       "Split-screen Markdown editor rendering 5e sourcebook page layouts",
       "Snippets for statblocks, spell lists, class tables, and page stains",
@@ -1881,11 +1640,6 @@ export const APPS = [
     ],
     "maker_type": "Small Team",
     "project_stage": "established",
-    "tags": [
-      "Print Ready",
-      "Homebrew",
-      "Community Gallery"
-    ],
     "features": [
       "Split-pane Markdown editor with 5e sourcebook styling and snippets",
       "Document version snapshots and shareable collections",
@@ -1914,11 +1668,7 @@ export const APPS = [
       "battlemaps"
     ],
     "maker_type": "Indie",
-    "project_stage": "mature",
-    "tags": [
-      "No Account Required",
-      "Procedural"
-    ],
+    "project_stage": "established",
     "features": [
       "Random 5e dungeon generator producing maps with rooms, traps, doors, and treasure",
       "5e treasure hoard, magic item, encounter, and spell-list lookup tools",
@@ -1947,12 +1697,8 @@ export const APPS = [
     "categories": [
       "generators"
     ],
-    "maker_type": "Open Source",
+    "maker_type": "Community",
     "project_stage": "established",
-    "tags": [
-      "Open Source",
-      "Procedural"
-    ],
     "features": [
       "Generates fantasy towns with districts, buildings, factions, and local rumors",
       "Populates taverns, smithies, and temples with priced menus and linked NPCs",
@@ -1980,10 +1726,6 @@ export const APPS = [
     ],
     "maker_type": "Indie",
     "project_stage": "established",
-    "tags": [
-      "No Account Required",
-      "Procedural"
-    ],
     "features": [
       "Town and magic shop generator with 5e item pricing",
       "Generators for NPCs, backstories, taverns, and quest hooks",
@@ -2010,11 +1752,7 @@ export const APPS = [
       "generators"
     ],
     "maker_type": "Indie",
-    "project_stage": "mature",
-    "tags": [
-      "No Account Required",
-      "Procedural"
-    ],
+    "project_stage": "established",
     "features": [
       "Over 1,400 name generators covering common RPG races and cultural styles",
       "Generators for taverns, kingdoms, guilds, potions, spells, and ships",
@@ -2041,12 +1779,7 @@ export const APPS = [
       "minis-tokens"
     ],
     "maker_type": "Studio",
-    "project_stage": "mature",
-    "tags": [
-      "3D Minis",
-      "VTT Tokens",
-      "Print & Digital"
-    ],
+    "project_stage": "established",
     "features": [
       "3D miniature editor with selectable weapons, outfits, species, and poses",
       "Color painting tools, lighting booth, and kitbashing on Pro plans",
@@ -2074,10 +1807,6 @@ export const APPS = [
     ],
     "maker_type": "Indie",
     "project_stage": "established",
-    "tags": [
-      "No Account Required",
-      "VTT Tokens"
-    ],
     "features": [
       "Crops uploaded images into transparent PNG tokens",
       "Includes selectable fantasy borders, rim colors, and frame textures",
@@ -2107,12 +1836,7 @@ export const APPS = [
       "audio-ambience"
     ],
     "maker_type": "Small Team",
-    "project_stage": "mature",
-    "tags": [
-      "Official 5e License",
-      "One-Shot SFX",
-      "Online & In-Person"
-    ],
+    "project_stage": "established",
     "features": [
       "Licensed soundsets created for published D&D 5e adventure modules",
       "Mixes music, ambient tracks, and one-shot spell or weapon sound effects",
@@ -2139,12 +1863,7 @@ export const APPS = [
       "audio-ambience"
     ],
     "maker_type": "Indie",
-    "project_stage": "mature",
-    "tags": [
-      "No Account Required",
-      "Free Tools",
-      "Custom SoundPads"
-    ],
+    "project_stage": "established",
     "features": [
       "Over 400 loopable 10-minute ambient tracks across fantasy, horror, and dungeon themes",
       "Interactive SoundPad mixer with individual sliders for music and sound effects",
@@ -2173,10 +1892,6 @@ export const APPS = [
       "audio-ambience"
     ],
     "maker_type": "Small Team",
-    "tags": [
-      "Adaptive Music",
-      "Mobile"
-    ],
     "features": [
       "Intensity slider crossfades between exploration and combat music tracks",
       "One-tap Victory/Defeat stingers and weather ambience toggles",
@@ -2205,11 +1920,6 @@ export const APPS = [
     ],
     "maker_type": "Small Team",
     "project_stage": "established",
-    "tags": [
-      "Discord Ready",
-      "No Subscription",
-      "Soundboard"
-    ],
     "features": [
       "Streams stereo music and ambience into Discord voice channels via a bot token",
       "Manages local audio playlists alongside looping SFX soundboards",
@@ -2240,10 +1950,6 @@ export const APPS = [
     ],
     "maker_type": "Small Team",
     "project_stage": "established",
-    "tags": [
-      "Own Your Tracks",
-      "Soundboard"
-    ],
     "features": [
       "Orchestral fantasy combat, boss, and exploration tracks",
       "Fantasy+ web and mobile player layers ambient loops and music",
@@ -2272,12 +1978,7 @@ export const APPS = [
       "combat-trackers"
     ],
     "maker_type": "Studio",
-    "project_stage": "mature",
-    "tags": [
-      "Discord Ready",
-      "Official 5e License",
-      "Play-by-Post"
-    ],
+    "project_stage": "established",
     "features": [
       "Syncs character sheets from D&D Beyond, DiceCloud, and Google Sheets",
       "Runs combat initiative with HP, spell slot, and concentration tracking",
@@ -2305,13 +2006,8 @@ export const APPS = [
     "categories": [
       "dice"
     ],
-    "maker_type": "Open Source",
+    "maker_type": "Community",
     "project_stage": "established",
-    "tags": [
-      "Open Source",
-      "D&D Beyond Sync",
-      "Browser Extension"
-    ],
     "features": [
       "Sends rolls from D&D Beyond to Roll20, Foundry VTT, and Discord",
       "Syncs character HP and monster statblock rolls",
@@ -2342,11 +2038,6 @@ export const APPS = [
     ],
     "maker_type": "Small Team",
     "project_stage": "established",
-    "tags": [
-      "3D Dice",
-      "D&D Beyond Sync",
-      "Stream Overlays"
-    ],
     "features": [
       "Shared real-time 3D dice rooms synced across party members",
       "Integrates with D&D Beyond, Foundry VTT, Owlbear Rodeo, and Roll20",
@@ -2374,13 +2065,8 @@ export const APPS = [
     "categories": [
       "rules-references"
     ],
-    "maker_type": "Open Source",
+    "maker_type": "Community",
     "project_stage": "established",
-    "tags": [
-      "Open Source",
-      "Developer API",
-      "No Account Required"
-    ],
     "features": [
       "Searchable reference for 5e SRD monsters, spells, items, and rules",
       "Includes open-licensed entries from Tome of Beasts and Creature Codex",
@@ -2408,11 +2094,6 @@ export const APPS = [
       "rules-references"
     ],
     "maker_type": "Indie",
-    "tags": [
-      "Print Ready",
-      "No Account Required",
-      "In-Person Table"
-    ],
     "features": [
       "Generates printable poker- or tarot-sized cards for spells, items, and monsters",
       "Selectable card colors, icons, and back designs by class or school",
@@ -2439,12 +2120,8 @@ export const APPS = [
     "categories": [
       "rules-references"
     ],
-    "maker_type": "Open Source",
-    "project_stage": "mature",
-    "tags": [
-      "Open Source",
-      "Homebrew"
-    ],
+    "maker_type": "Community",
+    "project_stage": "established",
     "features": [
       "Multi-facet filtering across spells, monsters, conditions, and items",
       "Customizable multi-panel DM screen with an initiative tracker",
@@ -2473,12 +2150,7 @@ export const APPS = [
     "categories": [
       "combat-trackers"
     ],
-    "maker_type": "Open Source",
-    "tags": [
-      "Open Source",
-      "D&D 2024",
-      "No Account Required"
-    ],
+    "maker_type": "Community",
     "features": [
       "Includes D&D 5e (2014), 5.5e (2024) SRD, and Kobold Press bestiaries",
       "Tracks bundled spell effects (such as Bless) and stacking Exhaustion levels",
@@ -2508,11 +2180,6 @@ export const APPS = [
       "combat-trackers"
     ],
     "maker_type": "Indie",
-    "tags": [
-      "Works Offline",
-      "In-Person TV Table",
-      "D&D Beyond Sync"
-    ],
     "features": [
       "Dual-window DM control panel and Player Display for TVs or streams",
       "Initiative tracker with HP, movement, and AoE spell templates",
@@ -2542,10 +2209,6 @@ export const APPS = [
       "encounter-builders"
     ],
     "maker_type": "Indie",
-    "tags": [
-      "Homebrew",
-      "Player View"
-    ],
     "features": [
       "Web initiative and combat encounter tracker",
       "The Forge editor for creating custom homebrew monsters and saved encounters",
@@ -2572,12 +2235,7 @@ export const APPS = [
     "categories": [
       "encounter-builders"
     ],
-    "maker_type": "Open Source",
-    "tags": [
-      "Open Source",
-      "No Account Required",
-      "Encounter Math"
-    ],
+    "maker_type": "Community",
     "features": [
       "Simulates multi-round 5e combat outcomes rather than relying solely on CR math",
       "Models custom party compositions, classes, levels, and basic combat tactics",
@@ -2605,12 +2263,7 @@ export const APPS = [
     "categories": [
       "homebrew-statblocks"
     ],
-    "maker_type": "Open Source",
-    "tags": [
-      "Open Source",
-      "Avrae Sync",
-      "Bestiaries"
-    ],
+    "maker_type": "Community",
     "features": [
       "Form-based 5e monster statblock editor grouped into shareable bestiaries",
       "Built-in Avrae YAML automation editor with in-browser testing",
@@ -2638,11 +2291,6 @@ export const APPS = [
     ],
     "maker_type": "Indie",
     "project_stage": "established",
-    "tags": [
-      "No Account Required",
-      "Boss Design",
-      "Homebrew"
-    ],
     "features": [
       "Builds creatures by rank: Minions, Grunts, Elites, and Solo Paragons",
       "Scales HP, attack bonuses, save DCs, and damage by combat level",
@@ -2671,12 +2319,7 @@ export const APPS = [
     "categories": [
       "character-sheets"
     ],
-    "maker_type": "Open Source",
-    "tags": [
-      "Open Source",
-      "D&D 2024",
-      "Works Offline"
-    ],
+    "maker_type": "Community",
     "features": [
       "Supports both 2014 5e and 2024 rules including Weapon Masteries",
       "Runs locally on Windows, macOS, Linux, iOS, and Android without an account",
@@ -2705,13 +2348,8 @@ export const APPS = [
     "categories": [
       "character-sheets"
     ],
-    "maker_type": "Open Source",
+    "maker_type": "Community",
     "project_stage": "established",
-    "tags": [
-      "Open Source",
-      "Homebrew",
-      "Print Ready"
-    ],
     "features": [
       "Step-by-step 5e character creation with automatic modifier calculations",
       "Custom homebrew editor with shareable .orcbrew content packs",
@@ -2740,12 +2378,7 @@ export const APPS = [
     "categories": [
       "character-sheets"
     ],
-    "maker_type": "Open Source",
-    "tags": [
-      "Open Source",
-      "Party Dashboard",
-      "In-Person Table"
-    ],
+    "maker_type": "Community",
     "features": [
       "Web character sheets integrated with D&D 5e SRD spells and items",
       "GM Party Dashboard displaying player HP, AC, and passive stats",
@@ -2776,11 +2409,6 @@ export const APPS = [
       "character-sheets"
     ],
     "maker_type": "Small Team",
-    "tags": [
-      "Pixel Art",
-      "Mobile",
-      "No Subscription"
-    ],
     "features": [
       "16-bit pixel-art builder with armor, weapons, pets, and mini bases",
       "Supports core 5e ancestries plus lineages such as Tabaxi, Aasimar, and Genasi",
@@ -2807,11 +2435,6 @@ export const APPS = [
       "character-sheets"
     ],
     "maker_type": "Indie",
-    "tags": [
-      "Homebrew",
-      "Mobile",
-      "Live Sync"
-    ],
     "features": [
       "Includes D&D 5e sheets and a drag-and-drop custom template editor",
       "Syncs character sheets with GM campaign dashboards in real time",
@@ -2840,12 +2463,7 @@ export const APPS = [
     "categories": [
       "vtt"
     ],
-    "maker_type": "Open Source",
-    "tags": [
-      "Open Source",
-      "Self-Hosted",
-      "Dynamic Lighting"
-    ],
+    "maker_type": "Community",
     "features": [
       "Line-of-sight lighting, per-token vision, and fog of war",
       "Multi-floor level switching for multi-story buildings and dungeons",
@@ -2876,10 +2494,6 @@ export const APPS = [
     ],
     "maker_type": "Small Team",
     "project_stage": "established",
-    "tags": [
-      "Open Source Engine",
-      "3D Dice"
-    ],
     "features": [
       "Includes dynamic lighting and fog of war on the free tier",
       "LGPL open-source core engine and visual custom System Builder",
@@ -2910,11 +2524,6 @@ export const APPS = [
       "vtt"
     ],
     "maker_type": "Indie",
-    "tags": [
-      "Play-by-Post",
-      "Mobile",
-      "No-Code Sheets"
-    ],
     "features": [
       "Supports live tactical sessions and asynchronous play-by-post channels",
       "No-code Game Type Editor supporting D&D 5e and 40+ RPG systems",
@@ -2945,10 +2554,6 @@ export const APPS = [
       "campaign-managers"
     ],
     "maker_type": "Indie",
-    "tags": [
-      "Play-by-Post",
-      "D&D Beyond Sync"
-    ],
     "features": [
       "The Codex wiki stores lore, NPCs, chapters, and worldbuilding entries",
       "Separate In-Character and Out-of-Character chat rooms with turn tracking",
@@ -2977,11 +2582,6 @@ export const APPS = [
     ],
     "maker_type": "Small Team",
     "project_stage": "established",
-    "tags": [
-      "In-Person TV Table",
-      "Animated Maps",
-      "Works Offline"
-    ],
     "features": [
       "Dual-monitor DM control view with private GM-only zoom and session notes",
       "Plays looping animated video battlemaps with ambient audio",
@@ -3011,11 +2611,6 @@ export const APPS = [
       "vtt"
     ],
     "maker_type": "Small Team",
-    "tags": [
-      "3D Tabletop",
-      "Augmented Reality",
-      "Hero Forge Sync"
-    ],
     "features": [
       "Augmented Reality mode projects 3D dungeons onto physical tables",
       "Officially licensed digital pieces from Dwarven Forge, Reaper, Fat Dragon, and Hero Forge",
@@ -3044,10 +2639,6 @@ export const APPS = [
     ],
     "maker_type": "Small Team",
     "project_stage": "established",
-    "tags": [
-      "Auto-Linking",
-      "Session Logs"
-    ],
     "features": [
       "@tag syntax automatically links and indexes NPCs, places, and plot threads",
       "Separates chronological session Logs from structured campaign wiki Pages",
@@ -3074,11 +2665,6 @@ export const APPS = [
       "campaign-managers"
     ],
     "maker_type": "Small Team",
-    "tags": [
-      "Player Sharing",
-      "Party Inventory",
-      "Interactive Maps"
-    ],
     "features": [
       "Shared quest logs, NPC and player codices, and family tree charts",
       "Interactive world and region maps with clickable lore pins",
@@ -3107,13 +2693,8 @@ export const APPS = [
     "categories": [
       "worldbuilding"
     ],
-    "maker_type": "Open Source",
+    "maker_type": "Community",
     "project_stage": "established",
-    "tags": [
-      "Open Source",
-      "Worldbuilding",
-      "Discord Ready"
-    ],
     "features": [
       "Builds custom calendars with user-defined eras, intercalary days, and multiple moons",
       "Seasonal weather simulation and recurring campaign event tracking",
@@ -3141,11 +2722,6 @@ export const APPS = [
       "battlemaps"
     ],
     "maker_type": "Small Team",
-    "tags": [
-      "3D Engine",
-      "VTT Lighting Export",
-      "Procedural"
-    ],
     "features": [
       "Procedural room builder populates walls, furniture, and props from drawn grids",
       "Switches map themes across Medieval Fantasy, Eastern, Victorian, and Sci-Fi sets",
@@ -3173,10 +2749,6 @@ export const APPS = [
       "battlemaps"
     ],
     "maker_type": "Indie",
-    "tags": [
-      "Procedural",
-      "VTT Lighting Export"
-    ],
     "features": [
       "Generates multi-room fantasy dungeon and cavern layouts",
       "Configurable map themes, sizes, room motifs, and multi-floor connections",
@@ -3205,10 +2777,6 @@ export const APPS = [
     ],
     "maker_type": "Indie",
     "project_stage": "established",
-    "tags": [
-      "No Account Required",
-      "Works Offline"
-    ],
     "features": [
       "Drag-and-draw tile builder for dungeon and interior floorplans",
       "Automatic ray-casted shadows, ambient fog, textured floors, and visual skins",
@@ -3236,13 +2804,8 @@ export const APPS = [
     "categories": [
       "world-maps"
     ],
-    "maker_type": "Open Source",
+    "maker_type": "Community",
     "project_stage": "established",
-    "tags": [
-      "Open Source",
-      "World Maps",
-      "No Account Required"
-    ],
     "features": [
       "Simulates elevation, wind, rainfall, biomes, and river watersheds in real time",
       "Painting brushes modify procedural coastlines and mountain ranges",
@@ -3269,11 +2832,6 @@ export const APPS = [
       "world-maps"
     ],
     "maker_type": "Indie",
-    "tags": [
-      "Hex-Crawl",
-      "No Account Required",
-      "Player Sharing"
-    ],
     "features": [
       "Hex and square grid map painting with terrain icons and overlays",
       "Links sub-maps to individual parent hexes for regional drill-down",
@@ -3301,10 +2859,6 @@ export const APPS = [
     ],
     "maker_type": "Small Team",
     "project_stage": "established",
-    "tags": [
-      "VTT Tokens",
-      "No Account Required"
-    ],
     "features": [
       "Recolors hair, armor, skin, cloaks, and weapons directly in the browser",
       "Group color-syncing updates matching gear elements together",
@@ -3332,11 +2886,6 @@ export const APPS = [
     ],
     "maker_type": "Small Team",
     "project_stage": "established",
-    "tags": [
-      "3D Minis",
-      "No Subscription",
-      "Print & Digital"
-    ],
     "features": [
       "Builds custom humanoids and multi-limbed fantasy monsters in 3D",
       "Purchased asset packs allow unlimited STL downloads of models using those assets",
@@ -3363,10 +2912,6 @@ export const APPS = [
       "generators"
     ],
     "maker_type": "Indie",
-    "tags": [
-      "Shop Economy",
-      "Procedural"
-    ],
     "features": [
       "Generates settlement-scaled magic shop inventories priced with Sane Magic Item Prices",
       "Configurable price markups, rarity filters, and shareable player shop links",
@@ -3394,10 +2939,6 @@ export const APPS = [
     ],
     "maker_type": "Indie",
     "project_stage": "established",
-    "tags": [
-      "Random Tables",
-      "Community Gallery"
-    ],
     "features": [
       "Searchable library of community-created loot, NPC, and encounter tables",
       "Supports nested sub-tables and dice formulas in multi-step generators",
@@ -3424,11 +2965,6 @@ export const APPS = [
       "generators"
     ],
     "maker_type": "Indie",
-    "tags": [
-      "No Account Required",
-      "Free Tools",
-      "Worldbuilding"
-    ],
     "features": [
       "Interactive builders for dungeons, constellations, coats of arms, and floorplans",
       "Fantasy calendar, magic system, and puzzle/riddle generators",
@@ -3455,11 +2991,6 @@ export const APPS = [
       "audio-ambience"
     ],
     "maker_type": "Indie",
-    "tags": [
-      "Soundboard",
-      "Discord Ready",
-      "Custom Audio"
-    ],
     "features": [
       "Drag-and-drop scene builder combining music, ambience, and one-shot SFX",
       "Free starter kit with 10 preset scenes requiring no registration",
@@ -3489,11 +3020,6 @@ export const APPS = [
       "audio-ambience"
     ],
     "maker_type": "Indie",
-    "tags": [
-      "Adaptive Music",
-      "Online & In-Person",
-      "No Player Account"
-    ],
     "features": [
       "50+ adaptive fantasy music styles designed to vary continuously",
       "60+ environments with live day/night and crowd-intensity sliders",
@@ -3523,11 +3049,6 @@ export const APPS = [
     ],
     "maker_type": "Small Team",
     "project_stage": "established",
-    "tags": [
-      "Community Gallery",
-      "Custom Mixer",
-      "Free Tools"
-    ],
     "features": [
       "Searchable library of user-created tavern, dungeon, and wilderness templates",
       "8-channel mixer with individual volume, panning, and random interval sliders",
@@ -3554,11 +3075,7 @@ export const APPS = [
       "dice"
     ],
     "maker_type": "Indie",
-    "project_stage": "mature",
-    "tags": [
-      "No Account Required",
-      "Probability Calculator"
-    ],
+    "project_stage": "established",
     "features": [
       "Evaluates polyhedral dice notation, custom functions, and dice pools",
       "Models advantage, disadvantage, exploding dice, and reroll rules",
@@ -3585,12 +3102,8 @@ export const APPS = [
     "categories": [
       "dice"
     ],
-    "maker_type": "Open Source",
+    "maker_type": "Community",
     "project_stage": "established",
-    "tags": [
-      "Open Source",
-      "Discord Ready"
-    ],
     "features": [
       "Discord slash-command dice rolling with no character-sheet setup",
       "Built-in 5e shortcuts including advantage/disadvantage (+d20/-d20) and dndstats",
@@ -3625,11 +3138,6 @@ export const APPS = [
     ],
     "maker_type": "Indie",
     "project_stage": "established",
-    "tags": [
-      "PF2e Remaster",
-      "No Subscription",
-      "Mobile"
-    ],
     "features": [
       "Pathfinder 2e and Remaster ruleset with level 1–20 build planning",
       "Supports Free Archetype, Dual Class, animal companions, familiars, and custom packs",
@@ -3656,12 +3164,7 @@ export const APPS = [
       "rules-references"
     ],
     "maker_type": "Small Team",
-    "project_stage": "mature",
-    "tags": [
-      "Official SRD",
-      "PF2e Remaster",
-      "No Account Required"
-    ],
+    "project_stage": "established",
     "features": [
       "Publishes official Pathfinder 2e rules, feats, spells, items, and monsters free online",
       "Multi-facet search and filter tables by trait, level, and rarity",
@@ -3689,10 +3192,6 @@ export const APPS = [
     ],
     "maker_type": "Indie",
     "project_stage": "established",
-    "tags": [
-      "PF2e Remaster",
-      "Homebrew"
-    ],
     "features": [
       "Step-by-step Pathfinder 2e character builder with prerequisite checking",
       "Homebrew editor for custom feats, items, spells, and classes",
@@ -3720,10 +3219,6 @@ export const APPS = [
       "encounter-builders"
     ],
     "maker_type": "Indie",
-    "tags": [
-      "No Account Required",
-      "Mobile"
-    ],
     "features": [
       "Autocomplete search for PF2e spells, actions, conditions, and monsters",
       "Encounter builder calculating Trivial through Extreme XP budgets",
@@ -3750,11 +3245,7 @@ export const APPS = [
     "categories": [
       "encounter-builders"
     ],
-    "maker_type": "Open Source",
-    "tags": [
-      "Open Source",
-      "No Account Required"
-    ],
+    "maker_type": "Community",
     "features": [
       "Calculates Pathfinder 2e XP budgets and encounter severity tiers",
       "Applies Weak and Elite creature template adjustments",
@@ -3781,11 +3272,6 @@ export const APPS = [
       "character-sheets"
     ],
     "maker_type": "Indie",
-    "tags": [
-      "Pathfinder 1e",
-      "Auto Math",
-      "Live Sync"
-    ],
     "features": [
       "Calculates Pathfinder 1e bonus stacking, buffs, and multiclass modifiers",
       "Step-by-step character creation for spells, feats, archetypes, and gear",
@@ -3814,13 +3300,8 @@ export const APPS = [
       "character-sheets",
       "combat-trackers"
     ],
-    "maker_type": "Open Source",
+    "maker_type": "Community",
     "project_stage": "established",
-    "tags": [
-      "Open Source",
-      "Official Companion",
-      "Works Offline"
-    ],
     "features": [
       "Pilot creation and mech hangar loadout validation",
       "GM Mission Runner with NPC templates and active combat tracking",
@@ -3848,11 +3329,6 @@ export const APPS = [
     ],
     "maker_type": "Indie",
     "project_stage": "established",
-    "tags": [
-      "Print Ready",
-      "Pulp Cthulhu",
-      "Investigator Sheets"
-    ],
     "features": [
       "Call of Cthulhu 7e investigator builder with automatic half and fifth skill math",
       "Supports 1920s Classic, Modern, Pulp Cthulhu, Regency, and Gaslight eras",
@@ -3880,10 +3356,6 @@ export const APPS = [
     ],
     "maker_type": "Indie",
     "project_stage": "established",
-    "tags": [
-      "No Account Required",
-      "Print Ready"
-    ],
     "features": [
       "Random level 0 gauntlet and level 1–10 Shadowdark character generation",
       "Tracks slot-based encumbrance, talents, spells, and Cursed Scroll supplements",
@@ -3911,11 +3383,6 @@ export const APPS = [
     ],
     "maker_type": "Indie",
     "project_stage": "established",
-    "tags": [
-      "Starfinder 1e & 2e",
-      "Starship Builder",
-      "Free Tools"
-    ],
     "features": [
       "Character builder covering Starfinder 1e and Starfinder 2e",
       "Starship, mech, drone, and vehicle builders with rule validation",
@@ -3943,10 +3410,6 @@ export const APPS = [
       "character-sheets"
     ],
     "maker_type": "Studio",
-    "tags": [
-      "Official Companion",
-      "Roll20 Sync"
-    ],
     "features": [
       "Domain card loadout manager for Daggerheart classes and ancestries",
       "Tracks Hope, Stress, HP, and Armor slots on desktop and mobile browsers",

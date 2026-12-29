@@ -27,59 +27,46 @@
 
         <div class="filter-field">
           <label for="filter-system">Systems</label>
-          <select
+          <MultiSelect
             id="filter-system"
-            class="control-select"
-            :value="system"
-            @change="$emit('update:system', $event.target.value)"
-          >
-            <option value="all">All</option>
-            <option v-for="sys in systems" :key="sys.name" :value="sys.name">
-              {{ sys.name }}
-            </option>
-          </select>
+            :options="systemOptions"
+            :model-value="selectedSystems"
+            placeholder="All"
+            @update:model-value="$emit('update:selectedSystems', $event)"
+          />
+        </div>
+
+        <div class="filter-field">
+          <label for="filter-platform">Platform</label>
+          <MultiSelect
+            id="filter-platform"
+            :options="PLATFORMS"
+            :model-value="selectedPlatforms"
+            placeholder="Any"
+            @update:model-value="$emit('update:selectedPlatforms', $event)"
+          />
         </div>
 
         <div class="filter-field">
           <label for="filter-pricing">Pricing</label>
-          <select
+          <MultiSelect
             id="filter-pricing"
-            class="control-select"
-            :value="pricing"
-            @change="$emit('update:pricing', $event.target.value)"
-          >
-            <option value="all">Any</option>
-            <option v-for="model in PRICING_MODELS" :key="model" :value="model">{{ model }}</option>
-          </select>
+            :options="PRICING_MODELS"
+            :model-value="selectedPricing"
+            placeholder="Any"
+            @update:model-value="$emit('update:selectedPricing', $event)"
+          />
         </div>
 
         <div class="filter-field">
           <label for="filter-stage">Maturity</label>
-          <select
+          <MultiSelect
             id="filter-stage"
-            class="control-select"
-            :value="stage"
-            @change="$emit('update:stage', $event.target.value)"
-          >
-            <option value="all">Any</option>
-            <option v-for="s in PROJECT_STAGES" :key="s.value" :value="s.value">{{ s.label }}</option>
-            <option value="undetermined">{{ UNDETERMINED_LABEL }}</option>
-          </select>
-        </div>
-
-        <div class="filter-field">
-          <label for="filter-ai">AI usage</label>
-          <select
-            id="filter-ai"
-            class="control-select"
-            :value="ai"
-            @change="$emit('update:ai', $event.target.value)"
-          >
-            <option value="all">Any</option>
-            <option v-for="opt in AI_USAGE_OPTIONS" :key="opt.value" :value="opt.value">
-              {{ opt.filterLabel }}
-            </option>
-          </select>
+            :options="stageOptions"
+            :model-value="selectedStages"
+            placeholder="Any"
+            @update:model-value="$emit('update:selectedStages', $event)"
+          />
         </div>
       </div>
 
@@ -99,6 +86,14 @@
             @change="$emit('update:openSourceOnly', $event.target.checked)"
           />
           <span>Open source only</span>
+        </label>
+        <label class="checkbox-label">
+          <input
+            type="checkbox"
+            :checked="hideAi"
+            @change="$emit('update:hideAi', $event.target.checked)"
+          />
+          <span>Hide projects with confirmed AI usage</span>
         </label>
         <label v-if="showAgnosticToggle" class="checkbox-label">
           <input
@@ -137,19 +132,21 @@
 <script setup>
 import { computed } from 'vue';
 import { PROJECT_STAGES, UNDETERMINED_LABEL } from '../projectStages.js';
-import { PRICING_MODELS, AI_USAGE_OPTIONS } from '../toolOptions.js';
+import { PRICING_MODELS, PLATFORMS } from '../toolOptions.js';
+import MultiSelect from './MultiSelect.vue';
 
 const props = defineProps({
   categories: { type: Array, default: () => [] },
   systems: { type: Array, default: () => [] },
   search: { type: String, default: '' },
   selectedCategories: { type: Array, default: () => [] },
-  system: { type: String, default: 'all' },
-  pricing: { type: String, default: 'all' },
-  stage: { type: String, default: 'all' },
-  ai: { type: String, default: 'all' },
+  selectedSystems: { type: Array, default: () => [] },
+  selectedPlatforms: { type: Array, default: () => [] },
+  selectedPricing: { type: Array, default: () => [] },
+  selectedStages: { type: Array, default: () => [] },
   verifiedOnly: { type: Boolean, default: false },
   openSourceOnly: { type: Boolean, default: false },
+  hideAi: { type: Boolean, default: false },
   includeAgnostic: { type: Boolean, default: true },
 });
 
@@ -157,19 +154,23 @@ defineEmits([
   'update:search',
   'toggle-category',
   'clear-categories',
-  'update:system',
-  'update:pricing',
-  'update:stage',
-  'update:ai',
+  'update:selectedSystems',
+  'update:selectedPlatforms',
+  'update:selectedPricing',
+  'update:selectedStages',
   'update:verifiedOnly',
   'update:openSourceOnly',
+  'update:hideAi',
   'update:includeAgnostic',
 ]);
 
-const showAgnosticToggle = computed(
-  () =>
-    props.system !== 'all' &&
-    props.system !== 'System-Agnostic' &&
-    props.system !== 'Multi-System'
+const systemOptions = computed(() => props.systems.map((sys) => sys.name));
+const stageOptions = [
+  ...PROJECT_STAGES.map((s) => ({ value: s.value, label: s.label })),
+  { value: 'undetermined', label: UNDETERMINED_LABEL },
+];
+
+const showAgnosticToggle = computed(() =>
+  props.selectedSystems.some((s) => s !== 'System-Agnostic' && s !== 'Multi-System')
 );
 </script>

@@ -170,9 +170,9 @@ export function seedDatabase({ reset = false } = {}) {
     const upsertApp = db.prepare(`
       INSERT INTO apps (
         slug, name, tagline, description, description_source, url,
-        pricing_model, price_note, platforms, systems, features, tags,
+        pricing_model, price_note, platforms, systems, features,
         maker_type, project_stage, ai_used, open_source, submitted_by
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL)
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL)
       ON CONFLICT(slug) DO UPDATE SET
         name = excluded.name,
         tagline = excluded.tagline,
@@ -184,7 +184,6 @@ export function seedDatabase({ reset = false } = {}) {
         platforms = excluded.platforms,
         systems = excluded.systems,
         features = excluded.features,
-        tags = excluded.tags,
         maker_type = excluded.maker_type,
         project_stage = CASE WHEN excluded.project_stage != '' THEN excluded.project_stage ELSE apps.project_stage END,
         ai_used = CASE WHEN excluded.ai_used != '' THEN excluded.ai_used ELSE apps.ai_used END,
@@ -212,7 +211,6 @@ export function seedDatabase({ reset = false } = {}) {
         JSON.stringify(app.platforms),
         JSON.stringify(app.systems && app.systems.length ? app.systems : ['System-Agnostic']),
         JSON.stringify(app.features),
-        JSON.stringify(app.tags || []),
         app.maker_type || 'Indie',
         app.project_stage || '',
         app.ai_used || '',

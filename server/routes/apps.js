@@ -72,7 +72,7 @@ function cleanScreenshots(input) {
 }
 
 // Creator-declared maturity; '' = not specified (older listings). Labels live in client/src/projectStages.js.
-const VALID_STAGES = ['new', 'early', 'established', 'mature'];
+const VALID_STAGES = ['new', 'early', 'established'];
 
 // Creator-declared AI usage in creating the tool; '' = not specified (older listings).
 const VALID_AI_USED = ['yes', 'no'];
@@ -154,7 +154,6 @@ function hydrateApps(db, rows, currentUserId, currentVoterHash = null) {
     platforms: safeParseJson(row.platforms),
     systems: safeParseJson(row.systems, ['System-Agnostic']),
     features: safeParseJson(row.features),
-    tags: safeParseJson(row.tags),
     maker_type: row.maker_type,
     project_stage: row.project_stage || '',
     ai_used: row.ai_used || '',
@@ -189,6 +188,7 @@ router.get('/', (req, res) => {
     maker = '',
     stage = '',
     ai = '',
+    hideAi = '',
     openSource = '',
     verified = '',
     sort = 'most_upvoted',
@@ -204,11 +204,10 @@ router.get('/', (req, res) => {
       a.tagline LIKE ? OR
       a.description LIKE ? OR
       a.features LIKE ? OR
-      a.tags LIKE ? OR
       a.systems LIKE ?
     )`);
     const like = `%${search}%`;
-    params.push(like, like, like, like, like, like);
+    params.push(like, like, like, like, like);
   }
 
   const catSlugs = String(categories)
@@ -237,25 +236,44 @@ router.get('/', (req, res) => {
     }
   }
 
-  if (system && system !== 'all') {
-    const sys = String(system);
-    if (sys === 'System-Agnostic' || sys === 'Multi-System' || includeAgnostic === 'false') {
-      where.push('a.systems LIKE ?');
-      params.push(`%"${sys}"%`);
-    } else {
-      where.push('(a.systems LIKE ? OR a.systems LIKE ? OR a.systems LIKE ?)');
-      params.push(`%"${sys}"%`, '%"System-Agnostic"%', '%"Multi-System"%');
+  const selectedSystems = String(system)
+    .split(',')
+    .map((s) => s.trim())
+    .filter((s) => s && s !== 'all');
+
+  if (selectedSystems.length > 0) {
+    const matchSystems = new Set(selectedSystems);
+    const hasSpecificSystem = selectedSystems.some(
+      (s) => s !== 'System-Agnostic' && s !== 'Multi-System'
+    );
+    if (hasSpecificSystem && includeAgnostic !== 'false') {
+      matchSystems.add('System-Agnostic');
+      matchSystems.add('Multi-System');
     }
+    const list = [...matchSystems];
+    where.push(`(${list.map(() => 'a.systems LIKE ?').join(' OR ')})`);
+    params.push(...list.map((s) => `%"${s}"%`));
   }
 
-  if (pricing && pricing !== 'all') {
-    where.push('a.pricing_model = ?');
-    params.push(String(pricing));
+  const selectedPricing = String(pricing)
+    .split(',')
+    .map((s) => s.trim())
+    .filter((s) => s && s !== 'all');
+
+  if (selectedPricing.length > 0) {
+    const placeholders = selectedPricing.map(() => '?').join(',');
+    where.push(`a.pricing_model IN (${placeholders})`);
+    params.push(...selectedPricing);
   }
 
-  if (platform && platform !== 'all') {
-    where.push('a.platforms LIKE ?');
-    params.push(`%"${String(platform)}"%`);
+  const selectedPlatforms = String(platform)
+    .split(',')
+    .map((s) => s.trim())
+    .filter((s) => s && s !== 'all');
+
+  if (selectedPlatforms.length > 0) {
+    where.push(`(${selectedPlatforms.map(() => 'a.platforms LIKE ?').join(' OR ')})`);
+    params.push(...selectedPlatforms.map((p) => `%"${p}"%`));
   }
 
   if (maker && maker !== 'all') {
@@ -263,16 +281,25 @@ router.get('/', (req, res) => {
     params.push(String(maker));
   }
 
-  if (VALID_STAGES.includes(stage)) {
-    where.push('a.project_stage = ?');
-    params.push(stage);
-  } else if (stage === 'undetermined') {
-    where.push("a.project_stage = ''");
+  const selectedStages = String(stage)
+    .split(',')
+    .map((s) => s.trim())
+    .filter((s) => VALID_STAGES.includes(s) || s === 'undetermined');
+
+  if (selectedStages.length > 0) {
+    const stageValues = selectedStages.map((s) => (s === 'undetermined' ? '' : s));
+    const placeholders = stageValues.map(() => '?').join(',');
+    where.push(`a.project_stage IN (${placeholders})`);
+    params.push(...stageValues);
   }
 
   if (VALID_AI_USED.includes(ai)) {
     where.push('a.ai_used = ?');
     params.push(ai);
+  }
+
+  if (hideAi === 'true') {
+    where.push("a.ai_used != 'yes'");
   }
 
   if (openSource === 'true') {
@@ -516,7 +543,6 @@ router.post('/', requireAuth, (req, res) => {
     platforms = [],
     systems = [],
     features = [],
-    tags = [],
     maker_type = 'Indie',
     project_stage = '',
     ai_used = '',
@@ -576,15 +602,10 @@ router.post('/', requireAuth, (req, res) => {
     .filter(Boolean)
     .slice(0, 8);
 
-  const cleanTags = (Array.isArray(tags) ? tags : [])
-    .map((t) => String(t || '').trim())
-    .filter(Boolean)
-    .slice(0, 8);
-
   const validPricing = ['Free', 'Freemium', 'One-Time Purchase', 'Subscription'];
   const finalPricing = validPricing.includes(pricing_model) ? pricing_model : 'Freemium';
 
-  const validMakers = ['Indie', 'Small Team', 'Open Source', 'Studio'];
+  const validMakers = ['Indie', 'Small Team', 'Community', 'Studio'];
   const finalMaker = validMakers.includes(maker_type) ? maker_type : 'Indie';
 
   if (!VALID_STAGES.includes(project_stage)) {
@@ -613,9 +634,9 @@ router.post('/', requireAuth, (req, res) => {
     const info = db.prepare(`
       INSERT INTO apps (
         slug, name, tagline, description, description_source, url,
-        pricing_model, price_note, platforms, systems, features, tags,
+        pricing_model, price_note, platforms, systems, features,
         maker_type, project_stage, ai_used, open_source, submitted_by
-      ) VALUES (?, ?, ?, ?, 'creator', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      ) VALUES (?, ?, ?, ?, 'creator', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `).run(
       slug,
       cleanName,
@@ -627,7 +648,6 @@ router.post('/', requireAuth, (req, res) => {
       JSON.stringify(cleanPlatforms.length ? cleanPlatforms : ['Web']),
       JSON.stringify(cleanSystems.length ? cleanSystems : ['System-Agnostic']),
       JSON.stringify(cleanFeatures),
-      JSON.stringify(cleanTags),
       finalMaker,
       project_stage,
       ai_used,
@@ -719,7 +739,6 @@ router.put('/:id', requireAuth, (req, res) => {
     platforms = [],
     systems = [],
     features = [],
-    tags = [],
     maker_type = 'Indie',
     project_stage = '',
     ai_used = '',
@@ -783,14 +802,10 @@ router.put('/:id', requireAuth, (req, res) => {
     .map((s) => String(s || '').trim())
     .filter(Boolean)
     .slice(0, 8);
-  const cleanTags = (Array.isArray(tags) ? tags : [])
-    .map((t) => String(t || '').trim())
-    .filter(Boolean)
-    .slice(0, 8);
 
   const validPricing = ['Free', 'Freemium', 'One-Time Purchase', 'Subscription'];
   const finalPricing = validPricing.includes(pricing_model) ? pricing_model : 'Freemium';
-  const validMakers = ['Indie', 'Small Team', 'Open Source', 'Studio'];
+  const validMakers = ['Indie', 'Small Team', 'Community', 'Studio'];
   const finalMaker = validMakers.includes(maker_type) ? maker_type : 'Indie';
 
   const validSources = ['directory', 'website', 'creator'];
@@ -822,7 +837,7 @@ router.put('/:id', requireAuth, (req, res) => {
       UPDATE apps
       SET name = ?, tagline = ?, description = ?, description_source = ?, url = ?,
           pricing_model = ?, price_note = ?, platforms = ?, systems = ?,
-          features = ?, tags = ?, maker_type = ?, project_stage = ?, ai_used = ?, open_source = ?, updated_at = datetime('now')
+          features = ?, maker_type = ?, project_stage = ?, ai_used = ?, open_source = ?, updated_at = datetime('now')
       WHERE id = ?
     `).run(
       cleanName,
@@ -835,7 +850,6 @@ router.put('/:id', requireAuth, (req, res) => {
       JSON.stringify(cleanPlatforms.length ? cleanPlatforms : ['Web']),
       JSON.stringify(cleanSystems.length ? cleanSystems : ['System-Agnostic']),
       JSON.stringify(cleanFeatures),
-      JSON.stringify(cleanTags),
       finalMaker,
       nextStage,
       nextAiUsed,

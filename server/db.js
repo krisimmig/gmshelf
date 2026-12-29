@@ -93,7 +93,6 @@ export function initSchema(db) {
       platforms TEXT NOT NULL DEFAULT '[]',
       systems TEXT NOT NULL DEFAULT '["System-Agnostic"]',
       features TEXT NOT NULL DEFAULT '[]',
-      tags TEXT NOT NULL DEFAULT '[]',
       maker_type TEXT NOT NULL DEFAULT 'Indie',
       project_stage TEXT NOT NULL DEFAULT '',
       ai_used TEXT NOT NULL DEFAULT '',
@@ -199,6 +198,9 @@ export function initSchema(db) {
   }
 
   const appCols = db.prepare('PRAGMA table_info(apps)').all().map((c) => c.name);
+  if (appCols.includes('tags')) {
+    db.exec('ALTER TABLE apps DROP COLUMN tags');
+  }
   if (!appCols.includes('systems')) {
     db.exec(`ALTER TABLE apps ADD COLUMN systems TEXT NOT NULL DEFAULT '["System-Agnostic"]'`);
   }
@@ -211,6 +213,7 @@ export function initSchema(db) {
   if (!appCols.includes('project_stage')) {
     db.exec(`ALTER TABLE apps ADD COLUMN project_stage TEXT NOT NULL DEFAULT ''`);
   }
+  db.exec(`UPDATE apps SET project_stage = 'established' WHERE project_stage = 'mature'`);
   if (!appCols.includes('description_source')) {
     db.exec(`ALTER TABLE apps ADD COLUMN description_source TEXT NOT NULL DEFAULT 'directory'`);
   }
@@ -222,6 +225,7 @@ export function initSchema(db) {
     db.exec('ALTER TABLE apps ADD COLUMN open_source INTEGER NOT NULL DEFAULT 0');
   }
   db.exec('CREATE INDEX IF NOT EXISTS idx_apps_open_source ON apps(open_source)');
+  db.exec(`UPDATE apps SET open_source = 1, maker_type = 'Community' WHERE maker_type = 'Open Source'`);
 
   const shotCols = db.prepare('PRAGMA table_info(app_screenshots)').all().map((c) => c.name);
   if (!shotCols.includes('is_cover')) {
