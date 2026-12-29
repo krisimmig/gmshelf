@@ -41,7 +41,7 @@
           </div>
 
           <div class="field">
-            <label>Categories * (select one or more)</label>
+            <label>Categories * (up to {{ MAX_CATEGORIES }})</label>
             <div class="chip-selector">
               <button
                 v-for="cat in categories"
@@ -49,11 +49,13 @@
                 type="button"
                 class="chip-option"
                 :class="{ selected: form.category_slugs.includes(cat.slug) }"
+                :disabled="form.category_slugs.length >= MAX_CATEGORIES && !form.category_slugs.includes(cat.slug)"
                 @click="toggleItem(form.category_slugs, cat.slug)"
               >
                 {{ cat.name }}
               </button>
             </div>
+            <div class="field-hint">What people would pick this tool for, not every feature it has.</div>
           </div>
 
           <div class="field">
@@ -254,6 +256,7 @@ const isVerifiedOwner = computed(
     props.editApp.owner_user_id === props.user.id
 );
 const MAX_SHOTS = 4;
+const MAX_CATEGORIES = 3;
 const ALL_PLATFORMS = ['Web', 'Desktop', 'iOS', 'Android', 'macOS', 'Browser Extension', 'Discord'];
 const ALL_SYSTEMS = [
   'System-Agnostic',
@@ -372,6 +375,10 @@ async function handleSubmit() {
   const cleanedFeatures = form.features.map((f) => f.trim()).filter(Boolean);
   if (form.category_slugs.length === 0) {
     error.value = 'Select at least one category.';
+    return;
+  }
+  if (form.category_slugs.length > MAX_CATEGORIES) {
+    error.value = `Select at most ${MAX_CATEGORIES} categories.`;
     return;
   }
   if (cleanedFeatures.length < 2) {

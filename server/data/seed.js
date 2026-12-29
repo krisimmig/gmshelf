@@ -44,6 +44,76 @@ export function applyCatalogStages() {
   return changed;
 }
 
+// Categories that were split up after launch, with the closest replacement for each.
+const RETIRED_CATEGORIES = {
+  'map-makers': 'battlemaps',
+  'homebrew-generators': 'generators',
+  'rules-utilities': 'rules-references',
+};
+
+// Writes the catalog's categories to the database and returns their ids by slug.
+function upsertCategories(db) {
+  const upsert = db.prepare(`
+    INSERT INTO categories (slug, name, description, icon, sort_order)
+    VALUES (?, ?, ?, ?, ?)
+    ON CONFLICT(slug) DO UPDATE SET
+      name = excluded.name,
+      description = excluded.description,
+      icon = excluded.icon,
+      sort_order = excluded.sort_order
+  `);
+  const find = db.prepare('SELECT id FROM categories WHERE slug = ?');
+  const ids = new Map();
+  for (const c of CATEGORIES) {
+    upsert.run(c.slug, c.name, c.description, c.icon, c.sort_order);
+    ids.set(c.slug, find.get(c.slug).id);
+  }
+  return ids;
+}
+
+// Runs on every start, so renaming or reordering a category only takes an edit in catalog.js.
+// Databases that still have retired categories are moved over once: catalog listings get their
+// categories from catalog.js, and listings that people submitted keep theirs, with a retired one
+// swapped for its closest replacement. Returns what was moved, or null if there was nothing to do.
+export function syncCategories() {
+  const db = getDb();
+  return db.transaction(() => {
+    const ids = upsertCategories(db);
+    const find = db.prepare('SELECT id FROM categories WHERE slug = ?');
+    const retired = Object.entries(RETIRED_CATEGORIES)
+      .map(([slug, replacement]) => ({ id: find.get(slug)?.id, replacementId: ids.get(replacement) }))
+      .filter((c) => c.id);
+    if (!retired.length) return null;
+
+    const copyLinks = db.prepare(`
+      INSERT OR IGNORE INTO app_categories (app_id, category_id)
+      SELECT app_id, ? FROM app_categories WHERE category_id = ?
+    `);
+    const removeCat = db.prepare('DELETE FROM categories WHERE id = ?'); // also drops its links
+    for (const { id, replacementId } of retired) {
+      copyLinks.run(replacementId, id);
+      removeCat.run(id);
+    }
+
+    const catalogCategories = new Map(APPS.map((app) => [app.slug, app.categories]));
+    const clearLinks = db.prepare('DELETE FROM app_categories WHERE app_id = ?');
+    const addLink = db.prepare('INSERT INTO app_categories (app_id, category_id) VALUES (?, ?)');
+    const submitted = [];
+    let moved = 0;
+    for (const row of db.prepare('SELECT id, slug, name FROM apps ORDER BY name').all()) {
+      const slugs = catalogCategories.get(row.slug);
+      if (!slugs) {
+        submitted.push(row.name);
+        continue;
+      }
+      clearLinks.run(row.id);
+      for (const slug of slugs) addLink.run(row.id, ids.get(slug));
+      moved++;
+    }
+    return { moved, submitted };
+  })();
+}
+
 export function seedDatabase({ reset = false } = {}) {
   const db = getDb();
 
@@ -62,22 +132,7 @@ export function seedDatabase({ reset = false } = {}) {
     }
 
     // 1. Seed categories
-    const catMap = new Map();
-    const upsertCat = db.prepare(`
-      INSERT INTO categories (slug, name, description, icon, sort_order)
-      VALUES (?, ?, ?, ?, ?)
-      ON CONFLICT(slug) DO UPDATE SET
-        name = excluded.name,
-        description = excluded.description,
-        icon = excluded.icon,
-        sort_order = excluded.sort_order
-    `);
-    const findCat = db.prepare('SELECT id FROM categories WHERE slug = ?');
-
-    for (const c of CATEGORIES) {
-      upsertCat.run(c.slug, c.name, c.description, c.icon, c.sort_order);
-      catMap.set(c.slug, findCat.get(c.slug).id);
-    }
+    const catMap = upsertCategories(db);
 
     // 2. Seed verified apps, categories, and screenshots (zero fake users/comments/upvotes)
     const upsertApp = db.prepare(`

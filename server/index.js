@@ -4,7 +4,7 @@ import path from 'node:path';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { getDb } from './db.js';
-import { seedDatabase } from './data/seed.js';
+import { seedDatabase, applyCatalogStages, syncCategories } from './data/seed.js';
 import { attachUser } from './auth.js';
 import authRoutes from './routes/auth.js';
 import categoryRoutes from './routes/categories.js';
@@ -34,6 +34,15 @@ const { count: existingApps } = db.prepare('SELECT COUNT(*) AS count FROM apps')
 if (existingApps === 0) {
   const summary = seedDatabase();
   console.log('Auto-seeded empty GMShelf SQLite database:', summary);
+}
+const backfilledStages = applyCatalogStages();
+if (backfilledStages) console.log(`Set the catalog project stage on ${backfilledStages} listings.`);
+const categoryMove = syncCategories();
+if (categoryMove) {
+  console.log(`Moved ${categoryMove.moved} catalog listings to the new categories.`);
+  if (categoryMove.submitted.length) {
+    console.log(`Not in the catalog, so check their categories by hand: ${categoryMove.submitted.join(', ')}`);
+  }
 }
 
 app.use(express.json({ limit: '2mb' }));

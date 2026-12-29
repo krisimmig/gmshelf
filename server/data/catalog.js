@@ -1,66 +1,110 @@
+// Each category is one job people look for a tool to do. List a tool under what they would pick it
+// for (at most 3), not under every feature it has. The filter bar shows categories in this order.
 export const CATEGORIES = [
   {
     "slug": "vtt",
     "name": "Virtual Tabletops",
-    "description": "Online and tabletop battleboards with maps, tokens, fog of war, and dice.",
+    "description": "Shared maps, tokens, and dice for playing online.",
     "icon": "LayoutGrid",
     "sort_order": 1
   },
   {
-    "slug": "combat-trackers",
-    "name": "Combat & Initiative",
-    "description": "Track initiative order, hit points, conditions, concentration, and live turns.",
-    "icon": "Swords",
+    "slug": "tv-map-displays",
+    "name": "TV Map Displays",
+    "description": "Show battlemaps on a TV or projector at the table, with a separate GM view.",
+    "icon": "Tv",
     "sort_order": 2
   },
   {
-    "slug": "character-sheets",
-    "name": "Character Builders & Sheets",
-    "description": "Character creation, digital sheets, leveling, and spell tracking.",
-    "icon": "UserCheck",
+    "slug": "combat-trackers",
+    "name": "Combat Trackers",
+    "description": "Initiative, hit points, and conditions during a fight.",
+    "icon": "Swords",
     "sort_order": 3
   },
   {
-    "slug": "encounter-builders",
-    "name": "Encounters & Monsters",
-    "description": "CR difficulty calculators, monster statblock creators, and custom bestiaries.",
-    "icon": "Skull",
+    "slug": "dice",
+    "name": "Dice",
+    "description": "Dice rollers, dice bots, and probability calculators.",
+    "icon": "Dices",
     "sort_order": 4
-  },
-  {
-    "slug": "campaign-managers",
-    "name": "Campaign & Worldbuilding",
-    "description": "Wikis, session binders, nested lore maps, timelines, and NPC relationship graphs.",
-    "icon": "BookOpen",
-    "sort_order": 5
-  },
-  {
-    "slug": "map-makers",
-    "name": "Map Makers & Cartography",
-    "description": "Tactical battlemap editors, dungeon drafters, hex-crawls, and fantasy world maps.",
-    "icon": "Map",
-    "sort_order": 6
-  },
-  {
-    "slug": "homebrew-generators",
-    "name": "Homebrew & Generators",
-    "description": "Sourcebook formatters, random town/loot/NPC generators, minis, and token stamps.",
-    "icon": "Wand2",
-    "sort_order": 7
   },
   {
     "slug": "audio-ambience",
     "name": "Audio & Ambience",
-    "description": "Tabletop soundboards, ambient audio loops, music tracks, and Discord audio routing.",
+    "description": "Soundboards, music, and ambient loops.",
     "icon": "Music",
+    "sort_order": 5
+  },
+  {
+    "slug": "character-sheets",
+    "name": "Character Builders & Sheets",
+    "description": "Create, level up, and play a character.",
+    "icon": "UserCheck",
+    "sort_order": 6
+  },
+  {
+    "slug": "rules-references",
+    "name": "Rules References",
+    "description": "Look up rules, spells, monsters, and items.",
+    "icon": "Search",
+    "sort_order": 7
+  },
+  {
+    "slug": "encounter-builders",
+    "name": "Encounter Builders",
+    "description": "Pick monsters for a party and check the difficulty.",
+    "icon": "Skull",
     "sort_order": 8
   },
   {
-    "slug": "rules-utilities",
-    "name": "Rules, Dice & Utilities",
-    "description": "Searchable SRD references, 3D dice rollers, spell cards, and VTT/Discord bridges.",
-    "icon": "Dices",
+    "slug": "homebrew-statblocks",
+    "name": "Homebrew & Statblocks",
+    "description": "Make and format your own monsters, subclasses, and documents.",
+    "icon": "PenLine",
     "sort_order": 9
+  },
+  {
+    "slug": "generators",
+    "name": "Generators",
+    "description": "Random names, NPCs, loot, shops, and towns, plus random tables.",
+    "icon": "Wand2",
+    "sort_order": 10
+  },
+  {
+    "slug": "campaign-managers",
+    "name": "Campaign Managers",
+    "description": "Session notes, quests, and NPCs, shared with players.",
+    "icon": "BookOpen",
+    "sort_order": 11
+  },
+  {
+    "slug": "worldbuilding",
+    "name": "Worldbuilding",
+    "description": "Lore wikis, timelines, and calendars for a setting.",
+    "icon": "Globe",
+    "sort_order": 12
+  },
+  {
+    "slug": "battlemaps",
+    "name": "Battlemaps",
+    "description": "Maps of rooms, dungeons, and encounter areas, drawn or random.",
+    "icon": "Map",
+    "sort_order": 13
+  },
+  {
+    "slug": "world-maps",
+    "name": "World Maps",
+    "description": "Continents, regions, hex maps, and cities.",
+    "icon": "Mountain",
+    "sort_order": 14
+  },
+  {
+    "slug": "minis-tokens",
+    "name": "Minis & Tokens",
+    "description": "3D minis, VTT tokens, and character portraits.",
+    "icon": "PersonStanding",
+    "sort_order": 15
   }
 ];
 
@@ -112,8 +156,7 @@ export const APPS = [
       "Web"
     ],
     "categories": [
-      "combat-trackers",
-      "encounter-builders"
+      "combat-trackers"
     ],
     "maker_type": "Open Source",
     "project_stage": "established",
@@ -147,8 +190,7 @@ export const APPS = [
     ],
     "categories": [
       "combat-trackers",
-      "encounter-builders",
-      "rules-utilities"
+      "encounter-builders"
     ],
     "maker_type": "Indie",
     "project_stage": "established",
@@ -182,8 +224,7 @@ export const APPS = [
       "Web"
     ],
     "categories": [
-      "encounter-builders",
-      "combat-trackers"
+      "encounter-builders"
     ],
     "maker_type": "Open Source",
     "project_stage": "established",
@@ -216,9 +257,8 @@ export const APPS = [
       "macOS"
     ],
     "categories": [
-      "combat-trackers",
-      "vtt",
-      "encounter-builders"
+      "tv-map-displays",
+      "combat-trackers"
     ],
     "maker_type": "Small Team",
     "project_stage": "established",
@@ -254,9 +294,7 @@ export const APPS = [
       "macOS"
     ],
     "categories": [
-      "combat-trackers",
-      "campaign-managers",
-      "encounter-builders"
+      "combat-trackers"
     ],
     "maker_type": "Indie",
     "project_stage": "established",
@@ -289,8 +327,7 @@ export const APPS = [
       "Web"
     ],
     "categories": [
-      "encounter-builders",
-      "homebrew-generators"
+      "homebrew-statblocks"
     ],
     "maker_type": "Indie",
     "project_stage": "established",
@@ -323,8 +360,7 @@ export const APPS = [
       "Web"
     ],
     "categories": [
-      "encounter-builders",
-      "homebrew-generators"
+      "homebrew-statblocks"
     ],
     "maker_type": "Indie",
     "project_stage": "established",
@@ -357,10 +393,7 @@ export const APPS = [
       "Web"
     ],
     "categories": [
-      "vtt",
-      "combat-trackers",
-      "character-sheets",
-      "audio-ambience"
+      "vtt"
     ],
     "maker_type": "Small Team",
     "project_stage": "mature",
@@ -399,9 +432,7 @@ export const APPS = [
       "Web"
     ],
     "categories": [
-      "vtt",
-      "character-sheets",
-      "combat-trackers"
+      "vtt"
     ],
     "maker_type": "Studio",
     "project_stage": "mature",
@@ -439,7 +470,8 @@ export const APPS = [
       "Web"
     ],
     "categories": [
-      "vtt"
+      "vtt",
+      "tv-map-displays"
     ],
     "maker_type": "Small Team",
     "project_stage": "established",
@@ -473,8 +505,7 @@ export const APPS = [
       "Web"
     ],
     "categories": [
-      "vtt",
-      "combat-trackers"
+      "vtt"
     ],
     "maker_type": "Open Source",
     "project_stage": "established",
@@ -508,10 +539,7 @@ export const APPS = [
       "Desktop"
     ],
     "categories": [
-      "vtt",
-      "combat-trackers",
-      "character-sheets",
-      "encounter-builders"
+      "vtt"
     ],
     "maker_type": "Studio",
     "project_stage": "mature",
@@ -550,8 +578,7 @@ export const APPS = [
       "Desktop"
     ],
     "categories": [
-      "vtt",
-      "map-makers"
+      "vtt"
     ],
     "maker_type": "Small Team",
     "project_stage": "early",
@@ -584,9 +611,7 @@ export const APPS = [
       "Desktop"
     ],
     "categories": [
-      "vtt",
-      "audio-ambience",
-      "campaign-managers"
+      "vtt"
     ],
     "maker_type": "Small Team",
     "tags": [
@@ -622,9 +647,7 @@ export const APPS = [
     ],
     "categories": [
       "vtt",
-      "character-sheets",
-      "combat-trackers",
-      "encounter-builders"
+      "character-sheets"
     ],
     "maker_type": "Small Team",
     "tags": [
@@ -658,7 +681,7 @@ export const APPS = [
     ],
     "categories": [
       "vtt",
-      "combat-trackers"
+      "tv-map-displays"
     ],
     "maker_type": "Indie",
     "tags": [
@@ -690,9 +713,7 @@ export const APPS = [
       "Web"
     ],
     "categories": [
-      "vtt",
-      "character-sheets",
-      "combat-trackers"
+      "vtt"
     ],
     "maker_type": "Indie",
     "tags": [
@@ -725,8 +746,7 @@ export const APPS = [
       "Web"
     ],
     "categories": [
-      "vtt",
-      "map-makers"
+      "vtt"
     ],
     "maker_type": "Indie",
     "tags": [
@@ -760,8 +780,7 @@ export const APPS = [
     ],
     "categories": [
       "vtt",
-      "campaign-managers",
-      "character-sheets"
+      "campaign-managers"
     ],
     "maker_type": "Small Team",
     "tags": [
@@ -794,8 +813,7 @@ export const APPS = [
       "Web"
     ],
     "categories": [
-      "vtt",
-      "combat-trackers"
+      "vtt"
     ],
     "maker_type": "Open Source",
     "tags": [
@@ -828,9 +846,8 @@ export const APPS = [
       "Desktop"
     ],
     "categories": [
-      "vtt",
-      "map-makers",
-      "audio-ambience"
+      "tv-map-displays",
+      "battlemaps"
     ],
     "maker_type": "Small Team",
     "project_stage": "established",
@@ -863,8 +880,7 @@ export const APPS = [
       "Desktop"
     ],
     "categories": [
-      "vtt",
-      "combat-trackers"
+      "vtt"
     ],
     "maker_type": "Open Source",
     "project_stage": "mature",
@@ -901,9 +917,8 @@ export const APPS = [
     ],
     "categories": [
       "character-sheets",
-      "encounter-builders",
-      "combat-trackers",
-      "rules-utilities"
+      "rules-references",
+      "vtt"
     ],
     "maker_type": "Studio",
     "project_stage": "mature",
@@ -972,8 +987,7 @@ export const APPS = [
       "macOS"
     ],
     "categories": [
-      "character-sheets",
-      "rules-utilities"
+      "character-sheets"
     ],
     "maker_type": "Indie",
     "project_stage": "established",
@@ -1006,8 +1020,8 @@ export const APPS = [
       "Web"
     ],
     "categories": [
-      "character-sheets",
-      "rules-utilities"
+      "rules-references",
+      "character-sheets"
     ],
     "maker_type": "Studio",
     "tags": [
@@ -1073,8 +1087,7 @@ export const APPS = [
       "Android"
     ],
     "categories": [
-      "character-sheets",
-      "rules-utilities"
+      "character-sheets"
     ],
     "maker_type": "Indie",
     "tags": [
@@ -1107,8 +1120,7 @@ export const APPS = [
       "Web"
     ],
     "categories": [
-      "character-sheets",
-      "rules-utilities"
+      "character-sheets"
     ],
     "maker_type": "Indie",
     "tags": [
@@ -1140,9 +1152,8 @@ export const APPS = [
     ],
     "categories": [
       "character-sheets",
-      "combat-trackers",
-      "encounter-builders",
-      "rules-utilities"
+      "rules-references",
+      "combat-trackers"
     ],
     "maker_type": "Indie",
     "project_stage": "established",
@@ -1175,7 +1186,7 @@ export const APPS = [
     ],
     "categories": [
       "character-sheets",
-      "homebrew-generators"
+      "generators"
     ],
     "maker_type": "Indie",
     "tags": [
@@ -1205,8 +1216,8 @@ export const APPS = [
       "Web"
     ],
     "categories": [
-      "campaign-managers",
-      "map-makers"
+      "worldbuilding",
+      "campaign-managers"
     ],
     "maker_type": "Small Team",
     "project_stage": "established",
@@ -1240,8 +1251,7 @@ export const APPS = [
       "Android"
     ],
     "categories": [
-      "campaign-managers",
-      "combat-trackers"
+      "campaign-managers"
     ],
     "maker_type": "Small Team",
     "project_stage": "mature",
@@ -1274,8 +1284,8 @@ export const APPS = [
       "Web"
     ],
     "categories": [
-      "campaign-managers",
-      "homebrew-generators"
+      "worldbuilding",
+      "campaign-managers"
     ],
     "maker_type": "Small Team",
     "project_stage": "mature",
@@ -1308,7 +1318,8 @@ export const APPS = [
       "Web"
     ],
     "categories": [
-      "campaign-managers"
+      "campaign-managers",
+      "worldbuilding"
     ],
     "maker_type": "Open Source",
     "project_stage": "established",
@@ -1433,7 +1444,7 @@ export const APPS = [
       "Desktop"
     ],
     "categories": [
-      "campaign-managers"
+      "worldbuilding"
     ],
     "maker_type": "Open Source",
     "tags": [
@@ -1467,7 +1478,7 @@ export const APPS = [
       "Android"
     ],
     "categories": [
-      "campaign-managers"
+      "worldbuilding"
     ],
     "maker_type": "Small Team",
     "project_stage": "established",
@@ -1498,7 +1509,8 @@ export const APPS = [
       "Web"
     ],
     "categories": [
-      "map-makers"
+      "world-maps",
+      "battlemaps"
     ],
     "maker_type": "Small Team",
     "project_stage": "mature",
@@ -1531,7 +1543,7 @@ export const APPS = [
       "Desktop"
     ],
     "categories": [
-      "map-makers"
+      "battlemaps"
     ],
     "maker_type": "Indie",
     "project_stage": "established",
@@ -1564,7 +1576,7 @@ export const APPS = [
       "Desktop"
     ],
     "categories": [
-      "map-makers"
+      "battlemaps"
     ],
     "maker_type": "Small Team",
     "project_stage": "established",
@@ -1597,7 +1609,7 @@ export const APPS = [
       "Desktop"
     ],
     "categories": [
-      "map-makers"
+      "world-maps"
     ],
     "maker_type": "Indie",
     "project_stage": "established",
@@ -1630,7 +1642,7 @@ export const APPS = [
       "Web"
     ],
     "categories": [
-      "map-makers"
+      "battlemaps"
     ],
     "maker_type": "Small Team",
     "project_stage": "established",
@@ -1662,8 +1674,8 @@ export const APPS = [
       "Web"
     ],
     "categories": [
-      "map-makers",
-      "homebrew-generators"
+      "world-maps",
+      "battlemaps"
     ],
     "maker_type": "Indie",
     "project_stage": "established",
@@ -1695,8 +1707,7 @@ export const APPS = [
       "Web"
     ],
     "categories": [
-      "map-makers",
-      "campaign-managers"
+      "world-maps"
     ],
     "maker_type": "Open Source",
     "project_stage": "established",
@@ -1729,9 +1740,7 @@ export const APPS = [
       "Web"
     ],
     "categories": [
-      "map-makers",
-      "campaign-managers",
-      "vtt"
+      "battlemaps"
     ],
     "maker_type": "Small Team",
     "tags": [
@@ -1762,7 +1771,8 @@ export const APPS = [
       "Desktop"
     ],
     "categories": [
-      "map-makers"
+      "battlemaps",
+      "world-maps"
     ],
     "maker_type": "Indie",
     "tags": [
@@ -1792,8 +1802,7 @@ export const APPS = [
       "Desktop"
     ],
     "categories": [
-      "map-makers",
-      "homebrew-generators"
+      "world-maps"
     ],
     "maker_type": "Indie",
     "project_stage": "established",
@@ -1825,7 +1834,7 @@ export const APPS = [
       "Web"
     ],
     "categories": [
-      "homebrew-generators"
+      "homebrew-statblocks"
     ],
     "maker_type": "Open Source",
     "project_stage": "mature",
@@ -1858,7 +1867,7 @@ export const APPS = [
       "Web"
     ],
     "categories": [
-      "homebrew-generators"
+      "homebrew-statblocks"
     ],
     "maker_type": "Small Team",
     "project_stage": "established",
@@ -1891,9 +1900,8 @@ export const APPS = [
       "Web"
     ],
     "categories": [
-      "homebrew-generators",
-      "encounter-builders",
-      "map-makers"
+      "generators",
+      "battlemaps"
     ],
     "maker_type": "Indie",
     "project_stage": "mature",
@@ -1926,8 +1934,7 @@ export const APPS = [
       "Web"
     ],
     "categories": [
-      "homebrew-generators",
-      "campaign-managers"
+      "generators"
     ],
     "maker_type": "Open Source",
     "project_stage": "established",
@@ -1958,8 +1965,7 @@ export const APPS = [
       "Web"
     ],
     "categories": [
-      "homebrew-generators",
-      "encounter-builders"
+      "generators"
     ],
     "maker_type": "Indie",
     "project_stage": "established",
@@ -1990,7 +1996,7 @@ export const APPS = [
       "Web"
     ],
     "categories": [
-      "homebrew-generators"
+      "generators"
     ],
     "maker_type": "Indie",
     "project_stage": "mature",
@@ -2021,8 +2027,7 @@ export const APPS = [
       "Web"
     ],
     "categories": [
-      "homebrew-generators",
-      "character-sheets"
+      "minis-tokens"
     ],
     "maker_type": "Studio",
     "project_stage": "mature",
@@ -2054,8 +2059,7 @@ export const APPS = [
       "Web"
     ],
     "categories": [
-      "homebrew-generators",
-      "vtt"
+      "minis-tokens"
     ],
     "maker_type": "Indie",
     "project_stage": "established",
@@ -2253,9 +2257,8 @@ export const APPS = [
       "Web"
     ],
     "categories": [
-      "rules-utilities",
-      "combat-trackers",
-      "character-sheets"
+      "dice",
+      "combat-trackers"
     ],
     "maker_type": "Studio",
     "project_stage": "mature",
@@ -2288,8 +2291,7 @@ export const APPS = [
       "Browser Extension"
     ],
     "categories": [
-      "rules-utilities",
-      "vtt"
+      "dice"
     ],
     "maker_type": "Open Source",
     "project_stage": "established",
@@ -2324,7 +2326,7 @@ export const APPS = [
       "Discord"
     ],
     "categories": [
-      "rules-utilities"
+      "dice"
     ],
     "maker_type": "Small Team",
     "project_stage": "established",
@@ -2357,8 +2359,7 @@ export const APPS = [
       "Web"
     ],
     "categories": [
-      "rules-utilities",
-      "encounter-builders"
+      "rules-references"
     ],
     "maker_type": "Open Source",
     "project_stage": "established",
@@ -2391,8 +2392,7 @@ export const APPS = [
       "Web"
     ],
     "categories": [
-      "rules-utilities",
-      "homebrew-generators"
+      "rules-references"
     ],
     "maker_type": "Indie",
     "tags": [
@@ -2423,9 +2423,7 @@ export const APPS = [
       "Web"
     ],
     "categories": [
-      "rules-utilities",
-      "encounter-builders",
-      "combat-trackers"
+      "rules-references"
     ],
     "maker_type": "Open Source",
     "project_stage": "mature",
@@ -2458,9 +2456,7 @@ export const APPS = [
       "Browser Extension"
     ],
     "categories": [
-      "combat-trackers",
-      "encounter-builders",
-      "rules-utilities"
+      "combat-trackers"
     ],
     "maker_type": "Open Source",
     "tags": [
@@ -2493,9 +2489,8 @@ export const APPS = [
       "Desktop"
     ],
     "categories": [
-      "combat-trackers",
-      "vtt",
-      "campaign-managers"
+      "tv-map-displays",
+      "combat-trackers"
     ],
     "maker_type": "Indie",
     "tags": [
@@ -2529,8 +2524,7 @@ export const APPS = [
     ],
     "categories": [
       "combat-trackers",
-      "encounter-builders",
-      "rules-utilities"
+      "encounter-builders"
     ],
     "maker_type": "Indie",
     "tags": [
@@ -2560,8 +2554,7 @@ export const APPS = [
       "Web"
     ],
     "categories": [
-      "encounter-builders",
-      "combat-trackers"
+      "encounter-builders"
     ],
     "maker_type": "Open Source",
     "tags": [
@@ -2593,9 +2586,7 @@ export const APPS = [
       "Discord"
     ],
     "categories": [
-      "encounter-builders",
-      "homebrew-generators",
-      "rules-utilities"
+      "homebrew-statblocks"
     ],
     "maker_type": "Open Source",
     "tags": [
@@ -2626,8 +2617,7 @@ export const APPS = [
       "Web"
     ],
     "categories": [
-      "encounter-builders",
-      "homebrew-generators"
+      "homebrew-statblocks"
     ],
     "maker_type": "Indie",
     "project_stage": "established",
@@ -2694,8 +2684,7 @@ export const APPS = [
       "Web"
     ],
     "categories": [
-      "character-sheets",
-      "homebrew-generators"
+      "character-sheets"
     ],
     "maker_type": "Open Source",
     "project_stage": "established",
@@ -2729,9 +2718,7 @@ export const APPS = [
       "Android"
     ],
     "categories": [
-      "character-sheets",
-      "campaign-managers",
-      "combat-trackers"
+      "character-sheets"
     ],
     "maker_type": "Open Source",
     "tags": [
@@ -2765,8 +2752,8 @@ export const APPS = [
       "Android"
     ],
     "categories": [
-      "character-sheets",
-      "homebrew-generators"
+      "minis-tokens",
+      "character-sheets"
     ],
     "maker_type": "Small Team",
     "tags": [
@@ -2797,8 +2784,7 @@ export const APPS = [
       "Web"
     ],
     "categories": [
-      "character-sheets",
-      "vtt"
+      "character-sheets"
     ],
     "maker_type": "Indie",
     "tags": [
@@ -2831,8 +2817,7 @@ export const APPS = [
       "Desktop"
     ],
     "categories": [
-      "vtt",
-      "combat-trackers"
+      "vtt"
     ],
     "maker_type": "Open Source",
     "tags": [
@@ -2866,9 +2851,7 @@ export const APPS = [
       "Android"
     ],
     "categories": [
-      "vtt",
-      "character-sheets",
-      "audio-ambience"
+      "vtt"
     ],
     "maker_type": "Small Team",
     "project_stage": "established",
@@ -2903,9 +2886,7 @@ export const APPS = [
       "Web"
     ],
     "categories": [
-      "vtt",
-      "character-sheets",
-      "campaign-managers"
+      "vtt"
     ],
     "maker_type": "Indie",
     "tags": [
@@ -2971,9 +2952,7 @@ export const APPS = [
       "Desktop"
     ],
     "categories": [
-      "vtt",
-      "map-makers",
-      "audio-ambience"
+      "tv-map-displays"
     ],
     "maker_type": "Small Team",
     "project_stage": "established",
@@ -3008,8 +2987,7 @@ export const APPS = [
       "Desktop"
     ],
     "categories": [
-      "vtt",
-      "map-makers"
+      "vtt"
     ],
     "maker_type": "Small Team",
     "tags": [
@@ -3041,8 +3019,7 @@ export const APPS = [
       "Web"
     ],
     "categories": [
-      "campaign-managers",
-      "homebrew-generators"
+      "campaign-managers"
     ],
     "maker_type": "Small Team",
     "project_stage": "established",
@@ -3106,8 +3083,7 @@ export const APPS = [
       "Discord"
     ],
     "categories": [
-      "campaign-managers",
-      "rules-utilities"
+      "worldbuilding"
     ],
     "maker_type": "Open Source",
     "project_stage": "established",
@@ -3140,7 +3116,7 @@ export const APPS = [
       "Desktop"
     ],
     "categories": [
-      "map-makers"
+      "battlemaps"
     ],
     "maker_type": "Small Team",
     "tags": [
@@ -3172,8 +3148,7 @@ export const APPS = [
       "Web"
     ],
     "categories": [
-      "map-makers",
-      "homebrew-generators"
+      "battlemaps"
     ],
     "maker_type": "Indie",
     "tags": [
@@ -3204,7 +3179,7 @@ export const APPS = [
       "Desktop"
     ],
     "categories": [
-      "map-makers"
+      "battlemaps"
     ],
     "maker_type": "Indie",
     "project_stage": "established",
@@ -3236,7 +3211,7 @@ export const APPS = [
       "Web"
     ],
     "categories": [
-      "map-makers"
+      "world-maps"
     ],
     "maker_type": "Open Source",
     "project_stage": "established",
@@ -3268,8 +3243,7 @@ export const APPS = [
       "Web"
     ],
     "categories": [
-      "map-makers",
-      "vtt"
+      "world-maps"
     ],
     "maker_type": "Indie",
     "tags": [
@@ -3300,8 +3274,7 @@ export const APPS = [
       "Web"
     ],
     "categories": [
-      "homebrew-generators",
-      "vtt"
+      "minis-tokens"
     ],
     "maker_type": "Small Team",
     "project_stage": "established",
@@ -3332,7 +3305,7 @@ export const APPS = [
       "Web"
     ],
     "categories": [
-      "homebrew-generators"
+      "minis-tokens"
     ],
     "maker_type": "Small Team",
     "project_stage": "established",
@@ -3364,8 +3337,7 @@ export const APPS = [
       "Web"
     ],
     "categories": [
-      "homebrew-generators",
-      "rules-utilities"
+      "generators"
     ],
     "maker_type": "Indie",
     "tags": [
@@ -3395,7 +3367,7 @@ export const APPS = [
       "Web"
     ],
     "categories": [
-      "homebrew-generators"
+      "generators"
     ],
     "maker_type": "Indie",
     "project_stage": "established",
@@ -3426,8 +3398,7 @@ export const APPS = [
       "Web"
     ],
     "categories": [
-      "homebrew-generators",
-      "map-makers"
+      "generators"
     ],
     "maker_type": "Indie",
     "tags": [
@@ -3557,8 +3528,7 @@ export const APPS = [
       "Web"
     ],
     "categories": [
-      "rules-utilities",
-      "encounter-builders"
+      "dice"
     ],
     "maker_type": "Indie",
     "project_stage": "mature",
@@ -3589,7 +3559,7 @@ export const APPS = [
       "Discord"
     ],
     "categories": [
-      "rules-utilities"
+      "dice"
     ],
     "maker_type": "Open Source",
     "project_stage": "established",
@@ -3627,8 +3597,7 @@ export const APPS = [
       "Pathfinder 2e"
     ],
     "categories": [
-      "character-sheets",
-      "rules-utilities"
+      "character-sheets"
     ],
     "maker_type": "Indie",
     "project_stage": "established",
@@ -3660,8 +3629,7 @@ export const APPS = [
       "Pathfinder 2e"
     ],
     "categories": [
-      "rules-utilities",
-      "encounter-builders"
+      "rules-references"
     ],
     "maker_type": "Small Team",
     "project_stage": "mature",
@@ -3693,8 +3661,7 @@ export const APPS = [
       "Pathfinder 2e"
     ],
     "categories": [
-      "character-sheets",
-      "campaign-managers"
+      "character-sheets"
     ],
     "maker_type": "Indie",
     "project_stage": "established",
@@ -3725,7 +3692,7 @@ export const APPS = [
       "Pathfinder 2e"
     ],
     "categories": [
-      "rules-utilities",
+      "rules-references",
       "encounter-builders"
     ],
     "maker_type": "Indie",
@@ -3786,8 +3753,7 @@ export const APPS = [
       "Pathfinder 1e"
     ],
     "categories": [
-      "character-sheets",
-      "campaign-managers"
+      "character-sheets"
     ],
     "maker_type": "Indie",
     "tags": [
@@ -3820,9 +3786,7 @@ export const APPS = [
     ],
     "categories": [
       "character-sheets",
-      "combat-trackers",
-      "encounter-builders",
-      "rules-utilities"
+      "combat-trackers"
     ],
     "maker_type": "Open Source",
     "project_stage": "established",
@@ -3854,8 +3818,7 @@ export const APPS = [
       "Call of Cthulhu"
     ],
     "categories": [
-      "character-sheets",
-      "campaign-managers"
+      "character-sheets"
     ],
     "maker_type": "Indie",
     "project_stage": "established",
@@ -3887,8 +3850,7 @@ export const APPS = [
       "Shadowdark / OSR"
     ],
     "categories": [
-      "character-sheets",
-      "homebrew-generators"
+      "character-sheets"
     ],
     "maker_type": "Indie",
     "project_stage": "established",
@@ -3919,8 +3881,7 @@ export const APPS = [
       "Starfinder"
     ],
     "categories": [
-      "character-sheets",
-      "rules-utilities"
+      "character-sheets"
     ],
     "maker_type": "Indie",
     "project_stage": "established",
@@ -3952,8 +3913,8 @@ export const APPS = [
       "Daggerheart"
     ],
     "categories": [
-      "character-sheets",
-      "rules-utilities"
+      "rules-references",
+      "character-sheets"
     ],
     "maker_type": "Studio",
     "tags": [

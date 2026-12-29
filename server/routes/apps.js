@@ -74,6 +74,9 @@ function cleanScreenshots(input) {
 // Creator-declared maturity; '' = not specified (older listings). Labels live in client/src/projectStages.js.
 const VALID_STAGES = ['new', 'early', 'established', 'mature'];
 
+// Keeps listings under what people would pick them for instead of every feature they have.
+const MAX_CATEGORIES = 3;
+
 function hydrateApps(db, rows, currentUserId, currentVoterHash = null) {
   if (!rows.length) return [];
   const ids = rows.map((r) => r.id);
@@ -531,12 +534,19 @@ router.post('/', requireAuth, (req, res) => {
     return res.status(400).json({ error: 'Please list at least 2 main features.' });
   }
 
-  const cleanCatSlugs = (Array.isArray(category_slugs) ? category_slugs : [])
-    .map((s) => String(s || '').trim())
-    .filter(Boolean);
+  const cleanCatSlugs = [
+    ...new Set(
+      (Array.isArray(category_slugs) ? category_slugs : [])
+        .map((s) => String(s || '').trim())
+        .filter(Boolean)
+    ),
+  ];
 
   if (cleanCatSlugs.length < 1) {
     return res.status(400).json({ error: 'Please select at least 1 category.' });
+  }
+  if (cleanCatSlugs.length > MAX_CATEGORIES) {
+    return res.status(400).json({ error: `Please select at most ${MAX_CATEGORIES} categories.` });
   }
 
   const cleanPlatforms = (Array.isArray(platforms) ? platforms : [])
@@ -719,11 +729,18 @@ router.put('/:id', requireAuth, (req, res) => {
     return res.status(400).json({ error: 'Please list at least 2 main features.' });
   }
 
-  const cleanCatSlugs = (Array.isArray(category_slugs) ? category_slugs : [])
-    .map((s) => String(s || '').trim())
-    .filter(Boolean);
+  const cleanCatSlugs = [
+    ...new Set(
+      (Array.isArray(category_slugs) ? category_slugs : [])
+        .map((s) => String(s || '').trim())
+        .filter(Boolean)
+    ),
+  ];
   if (cleanCatSlugs.length < 1) {
     return res.status(400).json({ error: 'Please select at least 1 category.' });
+  }
+  if (cleanCatSlugs.length > MAX_CATEGORIES) {
+    return res.status(400).json({ error: `Please select at most ${MAX_CATEGORIES} categories.` });
   }
 
   const placeholders = cleanCatSlugs.map(() => '?').join(',');
