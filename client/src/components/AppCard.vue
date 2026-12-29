@@ -10,6 +10,12 @@
         <div style="min-width: 0">
           <h3 class="card-title">
             <a :href="toolHref" @click="onOpen">{{ app.name }}</a>
+            <span
+              v-if="app.claim_status === 'verified'"
+              class="card-verified"
+              title="Verified creator"
+              aria-label="Verified creator"
+            >✓</span>
           </h3>
         </div>
 

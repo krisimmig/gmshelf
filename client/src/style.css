@@ -550,6 +550,13 @@ code {
   text-decoration: underline;
 }
 
+.card-verified {
+  color: var(--positive);
+  font-weight: 700;
+  font-size: 0.85em;
+  margin-left: 5px;
+}
+
 .meta-line {
   font-size: 0.78rem;
   color: var(--ink-muted);
