@@ -71,6 +71,9 @@ function cleanScreenshots(input) {
   return shots;
 }
 
+// Creator-declared maturity; '' = not specified (older listings). Labels live in client/src/projectStages.js.
+const VALID_STAGES = ['new', 'early', 'established', 'mature'];
+
 function hydrateApps(db, rows, currentUserId, currentVoterHash = null) {
   if (!rows.length) return [];
   const ids = rows.map((r) => r.id);
@@ -147,6 +150,7 @@ function hydrateApps(db, rows, currentUserId, currentVoterHash = null) {
     features: safeParseJson(row.features),
     tags: safeParseJson(row.tags),
     maker_type: row.maker_type,
+    project_stage: row.project_stage || '',
     claim_status: row.claim_status || 'community',
     owner_user_id: row.owner_user_id || null,
     owner_name: row.owner_name || null,
@@ -175,6 +179,8 @@ router.get('/', (req, res) => {
     pricing = '',
     platform = '',
     maker = '',
+    stage = '',
+    verified = '',
     sort = 'most_upvoted',
   } = req.query;
 
@@ -245,6 +251,17 @@ router.get('/', (req, res) => {
   if (maker && maker !== 'all') {
     where.push('a.maker_type = ?');
     params.push(String(maker));
+  }
+
+  if (VALID_STAGES.includes(stage)) {
+    where.push('a.project_stage = ?');
+    params.push(stage);
+  } else if (stage === 'undetermined') {
+    where.push("a.project_stage = ''");
+  }
+
+  if (verified === 'true') {
+    where.push("a.claim_status = 'verified'");
   }
 
   const whereSql = where.length ? `WHERE ${where.join(' AND ')}` : '';
@@ -482,6 +499,7 @@ router.post('/', requireAuth, (req, res) => {
     features = [],
     tags = [],
     maker_type = 'Indie',
+    project_stage = '',
     category_slugs = [],
     screenshots = [],
   } = req.body || {};
@@ -541,6 +559,10 @@ router.post('/', requireAuth, (req, res) => {
   const validMakers = ['Indie', 'Small Team', 'Open Source', 'Studio'];
   const finalMaker = validMakers.includes(maker_type) ? maker_type : 'Indie';
 
+  if (!VALID_STAGES.includes(project_stage)) {
+    return res.status(400).json({ error: 'Please choose the project stage.' });
+  }
+
   const db = getDb();
 
   let baseSlug = slugify(cleanName);
@@ -561,8 +583,8 @@ router.post('/', requireAuth, (req, res) => {
       INSERT INTO apps (
         slug, name, tagline, description, description_source, url,
         pricing_model, price_note, platforms, systems, features, tags,
-        maker_type, submitted_by
-      ) VALUES (?, ?, ?, ?, 'creator', ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        maker_type, project_stage, submitted_by
+      ) VALUES (?, ?, ?, ?, 'creator', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `).run(
       slug,
       cleanName,
@@ -576,6 +598,7 @@ router.post('/', requireAuth, (req, res) => {
       JSON.stringify(cleanFeatures),
       JSON.stringify(cleanTags),
       finalMaker,
+      project_stage,
       req.user.id
     );
 
@@ -636,7 +659,7 @@ router.delete('/:id', requireAuth, (req, res) => {
 router.put('/:id', requireAuth, (req, res) => {
   const db = getDb();
   const existing = db
-    .prepare('SELECT id, slug, submitted_by, owner_user_id, description_source FROM apps WHERE id = ?')
+    .prepare('SELECT id, slug, submitted_by, owner_user_id, description_source, project_stage FROM apps WHERE id = ?')
     .get(req.params.id);
   if (!existing) {
     return res.status(404).json({ error: 'Application not found.' });
@@ -665,6 +688,7 @@ router.put('/:id', requireAuth, (req, res) => {
     features = [],
     tags = [],
     maker_type = 'Indie',
+    project_stage = '',
     category_slugs = [],
     screenshots = [],
   } = req.body || {};
@@ -735,12 +759,18 @@ router.put('/:id', requireAuth, (req, res) => {
         ? 'creator'
         : existing.description_source || 'directory';
 
+  // Keep the stored stage if the client didn't send one; '' (not specified) stays allowed on edit.
+  const nextStage =
+    req.body && 'project_stage' in req.body
+      ? VALID_STAGES.includes(project_stage) ? project_stage : ''
+      : existing.project_stage || '';
+
   const updateTx = db.transaction(() => {
     db.prepare(`
       UPDATE apps
       SET name = ?, tagline = ?, description = ?, description_source = ?, url = ?,
           pricing_model = ?, price_note = ?, platforms = ?, systems = ?,
-          features = ?, tags = ?, maker_type = ?, updated_at = datetime('now')
+          features = ?, tags = ?, maker_type = ?, project_stage = ?, updated_at = datetime('now')
       WHERE id = ?
     `).run(
       cleanName,
@@ -755,6 +785,7 @@ router.put('/:id', requireAuth, (req, res) => {
       JSON.stringify(cleanFeatures),
       JSON.stringify(cleanTags),
       finalMaker,
+      nextStage,
       existing.id
     );
 

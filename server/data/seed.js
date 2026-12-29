@@ -22,6 +22,28 @@ function discoverScreenshotsForSlug(slug) {
   return [];
 }
 
+// One-time backfill for databases created before listings had a project stage: copies the
+// catalog's stage onto matching listings that still have none. Verified listings are skipped
+// (their owners choose), and the app_meta flag keeps it from re-filling stages that an
+// admin later clears on purpose.
+export function applyCatalogStages() {
+  const db = getDb();
+  const flag = 'catalog_project_stages_v1';
+  if (db.prepare('SELECT 1 FROM app_meta WHERE key = ?').get(flag)) return 0;
+  const update = db.prepare(`
+    UPDATE apps SET project_stage = ?
+    WHERE slug = ? AND project_stage = '' AND claim_status != 'verified'
+  `);
+  let changed = 0;
+  db.transaction(() => {
+    for (const app of APPS) {
+      if (app.project_stage) changed += update.run(app.project_stage, app.slug).changes;
+    }
+    db.prepare(`INSERT INTO app_meta (key, value) VALUES (?, datetime('now'))`).run(flag);
+  })();
+  return changed;
+}
+
 export function seedDatabase({ reset = false } = {}) {
   const db = getDb();
 
@@ -62,8 +84,8 @@ export function seedDatabase({ reset = false } = {}) {
       INSERT INTO apps (
         slug, name, tagline, description, description_source, url,
         pricing_model, price_note, platforms, systems, features, tags,
-        maker_type, submitted_by
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL)
+        maker_type, project_stage, submitted_by
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL)
       ON CONFLICT(slug) DO UPDATE SET
         name = excluded.name,
         tagline = excluded.tagline,
@@ -76,7 +98,8 @@ export function seedDatabase({ reset = false } = {}) {
         systems = excluded.systems,
         features = excluded.features,
         tags = excluded.tags,
-        maker_type = excluded.maker_type
+        maker_type = excluded.maker_type,
+        project_stage = CASE WHEN excluded.project_stage != '' THEN excluded.project_stage ELSE apps.project_stage END
       WHERE apps.claim_status != 'verified'
     `);
     const findApp = db.prepare('SELECT id FROM apps WHERE slug = ?');
@@ -101,7 +124,8 @@ export function seedDatabase({ reset = false } = {}) {
         JSON.stringify(app.systems && app.systems.length ? app.systems : ['System-Agnostic']),
         JSON.stringify(app.features),
         JSON.stringify(app.tags || []),
-        app.maker_type || 'Indie'
+        app.maker_type || 'Indie',
+        app.project_stage || ''
       );
       const appId = findApp.get(app.slug).id;
 

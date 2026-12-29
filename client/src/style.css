@@ -387,6 +387,12 @@ code {
   margin-left: 2px;
 }
 
+.checkbox-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+}
+
 .checkbox-label {
   display: inline-flex;
   align-items: center;

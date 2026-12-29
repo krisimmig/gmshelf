@@ -81,6 +81,7 @@ export const APPS = [
       "encounter-builders"
     ],
     "maker_type": "Indie",
+    "project_stage": "established",
     "tags": [
       "D&D 2024",
       "D&D Beyond Sync",
@@ -115,6 +116,7 @@ export const APPS = [
       "encounter-builders"
     ],
     "maker_type": "Open Source",
+    "project_stage": "established",
     "tags": [
       "Open Source",
       "Keyboard Shortcuts",
@@ -149,6 +151,7 @@ export const APPS = [
       "rules-utilities"
     ],
     "maker_type": "Indie",
+    "project_stage": "established",
     "tags": [
       "D&D 2024",
       "Keyboard Shortcuts",
@@ -183,6 +186,7 @@ export const APPS = [
       "combat-trackers"
     ],
     "maker_type": "Open Source",
+    "project_stage": "established",
     "tags": [
       "Open Source",
       "No Account Required"
@@ -217,6 +221,7 @@ export const APPS = [
       "encounter-builders"
     ],
     "maker_type": "Small Team",
+    "project_stage": "established",
     "tags": [
       "In-Person TV Table",
       "Works Offline",
@@ -254,6 +259,7 @@ export const APPS = [
       "encounter-builders"
     ],
     "maker_type": "Indie",
+    "project_stage": "established",
     "tags": [
       "Works Offline",
       "Mobile",
@@ -287,6 +293,7 @@ export const APPS = [
       "homebrew-generators"
     ],
     "maker_type": "Indie",
+    "project_stage": "established",
     "tags": [
       "Homebrew",
       "Avrae Export",
@@ -320,6 +327,7 @@ export const APPS = [
       "homebrew-generators"
     ],
     "maker_type": "Indie",
+    "project_stage": "established",
     "tags": [
       "No Account Required",
       "Homebrew"
@@ -355,6 +363,7 @@ export const APPS = [
       "audio-ambience"
     ],
     "maker_type": "Small Team",
+    "project_stage": "mature",
     "tags": [
       "Self-Hosted",
       "D&D 2024",
@@ -395,6 +404,7 @@ export const APPS = [
       "combat-trackers"
     ],
     "maker_type": "Studio",
+    "project_stage": "mature",
     "tags": [
       "Official 5e License",
       "D&D 2024",
@@ -432,6 +442,7 @@ export const APPS = [
       "vtt"
     ],
     "maker_type": "Small Team",
+    "project_stage": "established",
     "tags": [
       "No Player Account",
       "In-Person TV Table",
@@ -466,6 +477,7 @@ export const APPS = [
       "combat-trackers"
     ],
     "maker_type": "Open Source",
+    "project_stage": "established",
     "tags": [
       "D&D Beyond Sync",
       "Open Source",
@@ -502,6 +514,7 @@ export const APPS = [
       "encounter-builders"
     ],
     "maker_type": "Studio",
+    "project_stage": "mature",
     "tags": [
       "Official 5e License",
       "Rules Automation",
@@ -541,6 +554,7 @@ export const APPS = [
       "map-makers"
     ],
     "maker_type": "Small Team",
+    "project_stage": "early",
     "tags": [
       "3D Tabletop",
       "Hero Forge Sync"
@@ -819,6 +833,7 @@ export const APPS = [
       "audio-ambience"
     ],
     "maker_type": "Small Team",
+    "project_stage": "established",
     "tags": [
       "In-Person TV Table",
       "Works Offline",
@@ -852,6 +867,7 @@ export const APPS = [
       "combat-trackers"
     ],
     "maker_type": "Open Source",
+    "project_stage": "mature",
     "tags": [
       "Open Source",
       "Works Offline",
@@ -890,6 +906,7 @@ export const APPS = [
       "rules-utilities"
     ],
     "maker_type": "Studio",
+    "project_stage": "mature",
     "tags": [
       "Official 5e License",
       "D&D 2024",
@@ -923,6 +940,7 @@ export const APPS = [
       "character-sheets"
     ],
     "maker_type": "Open Source",
+    "project_stage": "established",
     "tags": [
       "Open Source",
       "Homebrew",
@@ -958,6 +976,7 @@ export const APPS = [
       "rules-utilities"
     ],
     "maker_type": "Indie",
+    "project_stage": "established",
     "tags": [
       "Works Offline",
       "Mobile",
@@ -1023,6 +1042,7 @@ export const APPS = [
       "character-sheets"
     ],
     "maker_type": "Indie",
+    "project_stage": "established",
     "tags": [
       "Print Ready",
       "Works Offline",
@@ -1125,6 +1145,7 @@ export const APPS = [
       "rules-utilities"
     ],
     "maker_type": "Indie",
+    "project_stage": "established",
     "tags": [
       "Works Offline",
       "Mobile"
@@ -1188,6 +1209,7 @@ export const APPS = [
       "map-makers"
     ],
     "maker_type": "Small Team",
+    "project_stage": "established",
     "tags": [
       "Interactive Maps",
       "Player Sharing"
@@ -1222,6 +1244,7 @@ export const APPS = [
       "combat-trackers"
     ],
     "maker_type": "Small Team",
+    "project_stage": "mature",
     "tags": [
       "Works Offline",
       "Local First",
@@ -1255,6 +1278,7 @@ export const APPS = [
       "homebrew-generators"
     ],
     "maker_type": "Small Team",
+    "project_stage": "mature",
     "tags": [
       "Worldbuilding",
       "Player Sharing",
@@ -1287,6 +1311,7 @@ export const APPS = [
       "campaign-managers"
     ],
     "maker_type": "Open Source",
+    "project_stage": "established",
     "tags": [
       "Open Source",
       "Player Sharing",
@@ -1319,6 +1344,7 @@ export const APPS = [
       "campaign-managers"
     ],
     "maker_type": "Small Team",
+    "project_stage": "established",
     "tags": [
       "Player Sharing",
       "Adventure Logs",
@@ -1444,6 +1470,7 @@ export const APPS = [
       "campaign-managers"
     ],
     "maker_type": "Small Team",
+    "project_stage": "established",
     "tags": [
       "Modular",
       "Worldbuilding"
@@ -1474,6 +1501,7 @@ export const APPS = [
       "map-makers"
     ],
     "maker_type": "Small Team",
+    "project_stage": "mature",
     "tags": [
       "World Maps",
       "Battlemaps",
@@ -1506,6 +1534,7 @@ export const APPS = [
       "map-makers"
     ],
     "maker_type": "Indie",
+    "project_stage": "established",
     "tags": [
       "No Subscription",
       "VTT Lighting Export",
@@ -1538,6 +1567,7 @@ export const APPS = [
       "map-makers"
     ],
     "maker_type": "Small Team",
+    "project_stage": "established",
     "tags": [
       "3D Engine",
       "VTT Lighting Export",
@@ -1570,6 +1600,7 @@ export const APPS = [
       "map-makers"
     ],
     "maker_type": "Indie",
+    "project_stage": "established",
     "tags": [
       "World Maps",
       "Works Offline",
@@ -1602,6 +1633,7 @@ export const APPS = [
       "map-makers"
     ],
     "maker_type": "Small Team",
+    "project_stage": "established",
     "tags": [
       "No Account Required",
       "OSR Style"
@@ -1634,6 +1666,7 @@ export const APPS = [
       "homebrew-generators"
     ],
     "maker_type": "Indie",
+    "project_stage": "established",
     "tags": [
       "No Account Required",
       "Procedural"
@@ -1666,6 +1699,7 @@ export const APPS = [
       "campaign-managers"
     ],
     "maker_type": "Open Source",
+    "project_stage": "established",
     "tags": [
       "Open Source",
       "World Maps",
@@ -1762,6 +1796,7 @@ export const APPS = [
       "homebrew-generators"
     ],
     "maker_type": "Indie",
+    "project_stage": "established",
     "tags": [
       "Hex-Crawl",
       "Works Offline",
@@ -1793,6 +1828,7 @@ export const APPS = [
       "homebrew-generators"
     ],
     "maker_type": "Open Source",
+    "project_stage": "mature",
     "tags": [
       "Open Source",
       "Print Ready",
@@ -1825,6 +1861,7 @@ export const APPS = [
       "homebrew-generators"
     ],
     "maker_type": "Small Team",
+    "project_stage": "established",
     "tags": [
       "Print Ready",
       "Homebrew",
@@ -1859,6 +1896,7 @@ export const APPS = [
       "map-makers"
     ],
     "maker_type": "Indie",
+    "project_stage": "mature",
     "tags": [
       "No Account Required",
       "Procedural"
@@ -1892,6 +1930,7 @@ export const APPS = [
       "campaign-managers"
     ],
     "maker_type": "Open Source",
+    "project_stage": "established",
     "tags": [
       "Open Source",
       "Procedural"
@@ -1923,6 +1962,7 @@ export const APPS = [
       "encounter-builders"
     ],
     "maker_type": "Indie",
+    "project_stage": "established",
     "tags": [
       "No Account Required",
       "Procedural"
@@ -1953,6 +1993,7 @@ export const APPS = [
       "homebrew-generators"
     ],
     "maker_type": "Indie",
+    "project_stage": "mature",
     "tags": [
       "No Account Required",
       "Procedural"
@@ -1984,6 +2025,7 @@ export const APPS = [
       "character-sheets"
     ],
     "maker_type": "Studio",
+    "project_stage": "mature",
     "tags": [
       "3D Minis",
       "VTT Tokens",
@@ -2016,6 +2058,7 @@ export const APPS = [
       "vtt"
     ],
     "maker_type": "Indie",
+    "project_stage": "established",
     "tags": [
       "No Account Required",
       "VTT Tokens"
@@ -2049,6 +2092,7 @@ export const APPS = [
       "audio-ambience"
     ],
     "maker_type": "Small Team",
+    "project_stage": "mature",
     "tags": [
       "Official 5e License",
       "One-Shot SFX",
@@ -2080,6 +2124,7 @@ export const APPS = [
       "audio-ambience"
     ],
     "maker_type": "Indie",
+    "project_stage": "mature",
     "tags": [
       "No Account Required",
       "Free Tools",
@@ -2144,6 +2189,7 @@ export const APPS = [
       "audio-ambience"
     ],
     "maker_type": "Small Team",
+    "project_stage": "established",
     "tags": [
       "Discord Ready",
       "No Subscription",
@@ -2178,6 +2224,7 @@ export const APPS = [
       "audio-ambience"
     ],
     "maker_type": "Small Team",
+    "project_stage": "established",
     "tags": [
       "Own Your Tracks",
       "Soundboard"
@@ -2211,6 +2258,7 @@ export const APPS = [
       "character-sheets"
     ],
     "maker_type": "Studio",
+    "project_stage": "mature",
     "tags": [
       "Discord Ready",
       "Official 5e License",
@@ -2244,6 +2292,7 @@ export const APPS = [
       "vtt"
     ],
     "maker_type": "Open Source",
+    "project_stage": "established",
     "tags": [
       "Open Source",
       "D&D Beyond Sync",
@@ -2278,6 +2327,7 @@ export const APPS = [
       "rules-utilities"
     ],
     "maker_type": "Small Team",
+    "project_stage": "established",
     "tags": [
       "3D Dice",
       "D&D Beyond Sync",
@@ -2311,6 +2361,7 @@ export const APPS = [
       "encounter-builders"
     ],
     "maker_type": "Open Source",
+    "project_stage": "established",
     "tags": [
       "Open Source",
       "Developer API",
@@ -2377,6 +2428,7 @@ export const APPS = [
       "combat-trackers"
     ],
     "maker_type": "Open Source",
+    "project_stage": "mature",
     "tags": [
       "Open Source",
       "Homebrew"
@@ -2578,6 +2630,7 @@ export const APPS = [
       "homebrew-generators"
     ],
     "maker_type": "Indie",
+    "project_stage": "established",
     "tags": [
       "No Account Required",
       "Boss Design",
@@ -2645,6 +2698,7 @@ export const APPS = [
       "homebrew-generators"
     ],
     "maker_type": "Open Source",
+    "project_stage": "established",
     "tags": [
       "Open Source",
       "Homebrew",
@@ -2817,6 +2871,7 @@ export const APPS = [
       "audio-ambience"
     ],
     "maker_type": "Small Team",
+    "project_stage": "established",
     "tags": [
       "Open Source Engine",
       "3D Dice"
@@ -2921,6 +2976,7 @@ export const APPS = [
       "audio-ambience"
     ],
     "maker_type": "Small Team",
+    "project_stage": "established",
     "tags": [
       "In-Person TV Table",
       "Animated Maps",
@@ -2989,6 +3045,7 @@ export const APPS = [
       "homebrew-generators"
     ],
     "maker_type": "Small Team",
+    "project_stage": "established",
     "tags": [
       "Auto-Linking",
       "Session Logs"
@@ -3053,6 +3110,7 @@ export const APPS = [
       "rules-utilities"
     ],
     "maker_type": "Open Source",
+    "project_stage": "established",
     "tags": [
       "Open Source",
       "Worldbuilding",
@@ -3149,6 +3207,7 @@ export const APPS = [
       "map-makers"
     ],
     "maker_type": "Indie",
+    "project_stage": "established",
     "tags": [
       "No Account Required",
       "Works Offline"
@@ -3180,6 +3239,7 @@ export const APPS = [
       "map-makers"
     ],
     "maker_type": "Open Source",
+    "project_stage": "established",
     "tags": [
       "Open Source",
       "World Maps",
@@ -3244,6 +3304,7 @@ export const APPS = [
       "vtt"
     ],
     "maker_type": "Small Team",
+    "project_stage": "established",
     "tags": [
       "VTT Tokens",
       "No Account Required"
@@ -3274,6 +3335,7 @@ export const APPS = [
       "homebrew-generators"
     ],
     "maker_type": "Small Team",
+    "project_stage": "established",
     "tags": [
       "3D Minis",
       "No Subscription",
@@ -3336,6 +3398,7 @@ export const APPS = [
       "homebrew-generators"
     ],
     "maker_type": "Indie",
+    "project_stage": "established",
     "tags": [
       "Random Tables",
       "Community Gallery"
@@ -3465,6 +3528,7 @@ export const APPS = [
       "audio-ambience"
     ],
     "maker_type": "Small Team",
+    "project_stage": "established",
     "tags": [
       "Community Gallery",
       "Custom Mixer",
@@ -3497,6 +3561,7 @@ export const APPS = [
       "encounter-builders"
     ],
     "maker_type": "Indie",
+    "project_stage": "mature",
     "tags": [
       "No Account Required",
       "Probability Calculator"
@@ -3527,6 +3592,7 @@ export const APPS = [
       "rules-utilities"
     ],
     "maker_type": "Open Source",
+    "project_stage": "established",
     "tags": [
       "Open Source",
       "Discord Ready"
@@ -3565,6 +3631,7 @@ export const APPS = [
       "rules-utilities"
     ],
     "maker_type": "Indie",
+    "project_stage": "established",
     "tags": [
       "PF2e Remaster",
       "No Subscription",
@@ -3597,6 +3664,7 @@ export const APPS = [
       "encounter-builders"
     ],
     "maker_type": "Small Team",
+    "project_stage": "mature",
     "tags": [
       "Official SRD",
       "PF2e Remaster",
@@ -3629,6 +3697,7 @@ export const APPS = [
       "campaign-managers"
     ],
     "maker_type": "Indie",
+    "project_stage": "established",
     "tags": [
       "PF2e Remaster",
       "Homebrew"
@@ -3756,6 +3825,7 @@ export const APPS = [
       "rules-utilities"
     ],
     "maker_type": "Open Source",
+    "project_stage": "established",
     "tags": [
       "Open Source",
       "Official Companion",
@@ -3788,6 +3858,7 @@ export const APPS = [
       "campaign-managers"
     ],
     "maker_type": "Indie",
+    "project_stage": "established",
     "tags": [
       "Print Ready",
       "Pulp Cthulhu",
@@ -3820,6 +3891,7 @@ export const APPS = [
       "homebrew-generators"
     ],
     "maker_type": "Indie",
+    "project_stage": "established",
     "tags": [
       "No Account Required",
       "Print Ready"
@@ -3851,6 +3923,7 @@ export const APPS = [
       "rules-utilities"
     ],
     "maker_type": "Indie",
+    "project_stage": "established",
     "tags": [
       "Starfinder 1e & 2e",
       "Starship Builder",

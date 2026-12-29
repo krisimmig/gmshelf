@@ -96,6 +96,17 @@
           </div>
 
           <div class="field">
+            <label for="app-stage">Project stage{{ isEditing ? '' : ' *' }}</label>
+            <select id="app-stage" v-model="form.project_stage" class="select" :required="!isEditing">
+              <option value="" :disabled="!isEditing">{{ isEditing ? UNDETERMINED_LABEL : 'Choose…' }}</option>
+              <option v-for="stage in PROJECT_STAGES" :key="stage.value" :value="stage.value">
+                {{ stage.label }} — {{ stage.hint }}
+              </option>
+            </select>
+            <div class="field-hint">How far along the tool is, so visitors know what to expect.</div>
+          </div>
+
+          <div class="field">
             <label for="app-price-note">Pricing details (optional)</label>
             <input id="app-price-note" v-model="form.price_note" class="input" maxlength="80" placeholder="e.g. Free core; $5/mo Pro" />
           </div>
@@ -224,6 +235,7 @@
 import { reactive, ref, computed } from 'vue';
 import { api } from '../api.js';
 import OwnerBadge from './OwnerBadge.vue';
+import { PROJECT_STAGES, UNDETERMINED_LABEL } from '../projectStages.js';
 
 const props = defineProps({
   categories: { type: Array, default: () => [] },
@@ -277,6 +289,7 @@ const form = reactive({
   pricing_model: props.editApp?.pricing_model || 'Freemium',
   price_note: props.editApp?.price_note || '',
   maker_type: props.editApp?.maker_type || 'Indie',
+  project_stage: props.editApp?.project_stage || '',
   category_slugs: props.editApp?.categories ? props.editApp.categories.map((c) => c.slug) : [],
   systems: props.editApp?.systems?.length ? [...props.editApp.systems] : ['System-Agnostic'],
   platforms: props.editApp?.platforms?.length ? [...props.editApp.platforms] : ['Web'],
@@ -363,6 +376,10 @@ async function handleSubmit() {
   }
   if (cleanedFeatures.length < 2) {
     error.value = 'List at least two main features.';
+    return;
+  }
+  if (!isEditing.value && !form.project_stage) {
+    error.value = 'Choose the project stage.';
     return;
   }
 

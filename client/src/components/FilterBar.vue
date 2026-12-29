@@ -35,6 +35,17 @@
 
         <select
           class="control-select"
+          aria-label="Project stage"
+          :value="stage"
+          @change="$emit('update:stage', $event.target.value)"
+        >
+          <option value="all">Any stage</option>
+          <option v-for="s in PROJECT_STAGES" :key="s.value" :value="s.value">{{ s.label }}</option>
+          <option value="undetermined">{{ UNDETERMINED_LABEL }}</option>
+        </select>
+
+        <select
+          class="control-select"
           aria-label="Sort by"
           :value="sort"
           @change="$emit('update:sort', $event.target.value)"
@@ -45,14 +56,24 @@
         </select>
       </div>
 
-      <label v-if="showAgnosticToggle" class="checkbox-label">
-        <input
-          type="checkbox"
-          :checked="includeAgnostic"
-          @change="$emit('update:includeAgnostic', $event.target.checked)"
-        />
-        <span>Include system-agnostic &amp; multi-system tools</span>
-      </label>
+      <div class="checkbox-row">
+        <label class="checkbox-label">
+          <input
+            type="checkbox"
+            :checked="verifiedOnly"
+            @change="$emit('update:verifiedOnly', $event.target.checked)"
+          />
+          <span>Verified listings only</span>
+        </label>
+        <label v-if="showAgnosticToggle" class="checkbox-label">
+          <input
+            type="checkbox"
+            :checked="includeAgnostic"
+            @change="$emit('update:includeAgnostic', $event.target.checked)"
+          />
+          <span>Include system-agnostic &amp; multi-system tools</span>
+        </label>
+      </div>
 
       <div class="filter-line">
         <button
@@ -80,6 +101,7 @@
 
 <script setup>
 import { computed } from 'vue';
+import { PROJECT_STAGES, UNDETERMINED_LABEL } from '../projectStages.js';
 
 const props = defineProps({
   categories: { type: Array, default: () => [] },
@@ -87,6 +109,8 @@ const props = defineProps({
   search: { type: String, default: '' },
   selectedCategories: { type: Array, default: () => [] },
   system: { type: String, default: 'all' },
+  stage: { type: String, default: 'all' },
+  verifiedOnly: { type: Boolean, default: false },
   includeAgnostic: { type: Boolean, default: true },
   sort: { type: String, default: 'most_upvoted' },
 });
@@ -96,6 +120,8 @@ defineEmits([
   'toggle-category',
   'clear-categories',
   'update:system',
+  'update:stage',
+  'update:verifiedOnly',
   'update:includeAgnostic',
   'update:sort',
 ]);

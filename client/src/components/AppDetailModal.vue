@@ -106,6 +106,11 @@
                 <span class="meta-key">Platforms</span>
                 <span>{{ detail.app.platforms.join(', ') }}</span>
               </div>
+              <div class="meta-row">
+                <span class="meta-key">Stage</span>
+                <span v-if="stage">{{ stage.label }} <span class="muted">({{ stage.hint }})</span></span>
+                <span v-else class="muted">{{ UNDETERMINED_LABEL }}</span>
+              </div>
             </div>
 
             <!-- Comment box (logged-in users) -->
@@ -314,6 +319,7 @@
 import { ref, computed, watch } from 'vue';
 import { api } from '../api.js';
 import OwnerBadge from './OwnerBadge.vue';
+import { stageInfo, UNDETERMINED_LABEL } from '../projectStages.js';
 
 const props = defineProps({
   slug: { type: String, required: true },
@@ -390,6 +396,8 @@ const canEdit = computed(() => {
     (!app.owner_user_id && app.submitted_by === props.user.id)
   );
 });
+
+const stage = computed(() => stageInfo(detail.value?.app?.project_stage));
 
 const isVerifiedOwner = computed(
   () =>

@@ -4,7 +4,7 @@ import path from 'node:path';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { getDb } from './db.js';
-import { seedDatabase } from './data/seed.js';
+import { seedDatabase, applyCatalogStages } from './data/seed.js';
 import { attachUser } from './auth.js';
 import authRoutes from './routes/auth.js';
 import categoryRoutes from './routes/categories.js';
@@ -26,6 +26,8 @@ if (existingApps === 0) {
   const summary = seedDatabase();
   console.log('Auto-seeded empty GMShelf SQLite database:', summary);
 }
+const backfilledStages = applyCatalogStages();
+if (backfilledStages) console.log(`Set the catalog project stage on ${backfilledStages} listings.`);
 
 app.use(express.json({ limit: '2mb' }));
 app.use(cookieParser());

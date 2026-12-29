@@ -22,6 +22,8 @@
       v-model:search="filters.search"
       :selected-categories="filters.categories"
       v-model:system="filters.system"
+      v-model:stage="filters.stage"
+      v-model:verified-only="filters.verifiedOnly"
       v-model:include-agnostic="filters.includeAgnostic"
       v-model:sort="filters.sort"
       @toggle-category="toggleCategory"
@@ -162,6 +164,8 @@ const filters = reactive({
   search: '',
   categories: [],
   system: 'all',
+  stage: 'all',
+  verifiedOnly: false,
   includeAgnostic: true,
   sort: 'most_upvoted',
 });
@@ -170,7 +174,9 @@ const hasActiveFilters = computed(
   () =>
     Boolean(filters.search.trim()) ||
     filters.categories.length > 0 ||
-    filters.system !== 'all'
+    filters.system !== 'all' ||
+    filters.stage !== 'all' ||
+    filters.verifiedOnly
 );
 
 function showToast(msg) {
@@ -194,6 +200,8 @@ async function fetchApps() {
       q: filters.search.trim(),
       categories: filters.categories.join(','),
       system: filters.system,
+      stage: filters.stage,
+      verified: filters.verifiedOnly ? 'true' : '',
       includeAgnostic: filters.includeAgnostic ? 'true' : 'false',
       sort: filters.sort,
     });
@@ -215,6 +223,8 @@ function resetFilters() {
   filters.search = '';
   filters.categories = [];
   filters.system = 'all';
+  filters.stage = 'all';
+  filters.verifiedOnly = false;
   filters.includeAgnostic = true;
   filters.sort = 'most_upvoted';
 }
@@ -323,6 +333,8 @@ watch(
   () => [
     filters.categories.join(','),
     filters.system,
+    filters.stage,
+    filters.verifiedOnly,
     filters.includeAgnostic,
     filters.sort,
   ],

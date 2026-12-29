@@ -95,6 +95,7 @@ export function initSchema(db) {
       features TEXT NOT NULL DEFAULT '[]',
       tags TEXT NOT NULL DEFAULT '[]',
       maker_type TEXT NOT NULL DEFAULT 'Indie',
+      project_stage TEXT NOT NULL DEFAULT '',
       claim_status TEXT NOT NULL DEFAULT 'community',
       owner_user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
       submitted_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
@@ -204,6 +205,9 @@ export function initSchema(db) {
   }
   if (!appCols.includes('owner_user_id')) {
     db.exec(`ALTER TABLE apps ADD COLUMN owner_user_id INTEGER REFERENCES users(id) ON DELETE SET NULL`);
+  }
+  if (!appCols.includes('project_stage')) {
+    db.exec(`ALTER TABLE apps ADD COLUMN project_stage TEXT NOT NULL DEFAULT ''`);
   }
   if (!appCols.includes('description_source')) {
     db.exec(`ALTER TABLE apps ADD COLUMN description_source TEXT NOT NULL DEFAULT 'directory'`);
