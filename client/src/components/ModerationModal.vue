@@ -11,6 +11,14 @@
           <button
             type="button"
             class="filter-tag"
+            :class="{ active: tab === 'submissions' }"
+            @click="tab = 'submissions'"
+          >
+            New tools ({{ submissions.length }} waiting)
+          </button>
+          <button
+            type="button"
+            class="filter-tag"
             :class="{ active: tab === 'claims' }"
             @click="tab = 'claims'"
           >
@@ -28,6 +36,49 @@
 
         <div v-if="loading" style="padding: 24px; text-align: center; color: var(--ink-muted)">
           Loading...
+        </div>
+
+        <div v-else-if="tab === 'submissions'" class="form-stack">
+          <div v-if="submissions.length === 0" class="alert-info">No tools waiting for review.</div>
+          <div v-for="a in submissions" :key="a.id" class="box">
+            <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 6px">
+              <strong>{{ a.name }}</strong>
+              <button type="button" class="text-link" @click="$emit('open-app', a.slug)">Open listing</button>
+            </div>
+            <div class="mod-line">
+              URL: <a :href="a.url" target="_blank" rel="noopener noreferrer">{{ a.url }}</a>
+            </div>
+            <div class="mod-line">
+              Account: <strong>{{ a.username || 'deleted account' }}</strong><span v-if="a.email"> ({{ a.email }})</span>
+            </div>
+            <div v-if="a.category_names" class="mod-line">Categories: {{ a.category_names }}</div>
+            <p style="margin: 6px 0 0; font-size: 0.85rem">{{ a.tagline }}</p>
+            <p style="margin: 4px 0 0; font-size: 0.85rem; color: var(--ink-secondary)">{{ a.description }}</p>
+            <div v-if="a.same_name.length" class="alert-info" style="margin-top: 8px">
+              Same name already listed:
+              <template v-for="(d, i) in a.same_name" :key="d.slug">
+                <span v-if="i">, </span>
+                <button type="button" class="text-link" @click="$emit('open-app', d.slug)">{{ d.name }}</button>
+                <span v-if="d.review_status === 'pending'"> (waiting for review)</span>
+                ({{ d.url }})
+              </template>
+            </div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 10px">
+              <button type="button" class="btn btn-primary btn-sm" :disabled="busy" @click="approveSubmission(a)">
+                Publish
+              </button>
+              <input
+                v-model="rejectReasons[a.id]"
+                class="input"
+                style="flex: 1; min-width: 160px"
+                maxlength="300"
+                placeholder="Reason for rejecting (shown to the submitter)"
+              />
+              <button type="button" class="btn btn-danger btn-sm" :disabled="busy" @click="rejectSubmission(a)">
+                Reject
+              </button>
+            </div>
+          </div>
         </div>
 
         <div v-else-if="tab === 'claims'" class="form-stack">
@@ -99,8 +150,11 @@ import { api } from '../api.js';
 
 const emit = defineEmits(['close', 'changed', 'open-app', 'toast']);
 
-const tab = ref('claims');
+const tab = ref('submissions');
 const loading = ref(true);
+const busy = ref(false);
+const submissions = ref([]);
+const rejectReasons = ref({});
 const claims = ref([]);
 const suggestions = ref([]);
 const generatedLinks = ref({});
@@ -112,6 +166,7 @@ async function load() {
   loading.value = true;
   try {
     const data = await api.getModeration();
+    submissions.value = data.submissions || [];
     claims.value = data.claims || [];
     suggestions.value = data.suggestions || [];
   } catch (err) {
@@ -135,6 +190,34 @@ async function generateLink(c) {
     }
   } catch (err) {
     emit('toast', err.message);
+  }
+}
+
+async function approveSubmission(a) {
+  busy.value = true;
+  try {
+    await api.approveSubmission(a.id);
+    emit('toast', `Published ${a.name}.`);
+    await load();
+    emit('changed');
+  } catch (err) {
+    emit('toast', err.message);
+  } finally {
+    busy.value = false;
+  }
+}
+
+async function rejectSubmission(a) {
+  busy.value = true;
+  try {
+    await api.rejectSubmission(a.id, rejectReasons.value[a.id] || '');
+    emit('toast', `Rejected ${a.name}.`);
+    await load();
+    emit('changed');
+  } catch (err) {
+    emit('toast', err.message);
+  } finally {
+    busy.value = false;
   }
 }
 

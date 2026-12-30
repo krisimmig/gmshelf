@@ -62,6 +62,6 @@ function onBrandClick(e) {
 
 const pendingModCount = computed(() => {
   const m = props.user?.moderation;
-  return m ? (m.pending_claims || 0) + (m.open_suggestions || 0) : 0;
+  return m ? (m.pending_submissions || 0) + (m.pending_claims || 0) + (m.open_suggestions || 0) : 0;
 });
 </script>

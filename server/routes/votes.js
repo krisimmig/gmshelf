@@ -48,7 +48,7 @@ function getAppVoteSummary(db, appId, userId, voterHash) {
 router.post('/:appId/upvote', (req, res) => {
   const db = getDb();
   const appId = Number(req.params.appId);
-  const exists = db.prepare('SELECT id FROM apps WHERE id = ?').get(appId);
+  const exists = db.prepare(`SELECT id FROM apps WHERE id = ? AND review_status = 'published'`).get(appId);
   if (!exists) {
     return res.status(404).json({ error: 'Application not found.' });
   }
@@ -131,7 +131,7 @@ router.post('/:appId/upvote', (req, res) => {
 router.post('/:appId/comment', requireAuth, (req, res) => {
   const db = getDb();
   const appId = Number(req.params.appId);
-  const exists = db.prepare('SELECT id FROM apps WHERE id = ?').get(appId);
+  const exists = db.prepare(`SELECT id FROM apps WHERE id = ? AND review_status = 'published'`).get(appId);
   if (!exists) {
     return res.status(404).json({ error: 'Application not found.' });
   }

@@ -2,6 +2,7 @@ import { Router } from 'express';
 import crypto from 'node:crypto';
 import { getDb } from '../db.js';
 import { requireAuth } from '../auth.js';
+import { findListingsWithName } from '../duplicates.js';
 
 const router = Router();
 
@@ -14,9 +15,30 @@ function requireAdmin(req, res, next) {
 
 router.use(requireAuth, requireAdmin);
 
-// GET /api/moderation — list pending claims and open edit/removal suggestions
+// GET /api/moderation — list submissions waiting for review, claims, and edit/removal suggestions
 router.get('/', (_req, res) => {
   const db = getDb();
+
+  const submissions = db.prepare(`
+    SELECT
+      a.id, a.slug, a.name, a.tagline, a.description, a.url, a.created_at, a.updated_at,
+      u.username, u.email,
+      (SELECT GROUP_CONCAT(c.name, ', ')
+         FROM app_categories ac JOIN categories c ON c.id = ac.category_id
+        WHERE ac.app_id = a.id) AS category_names
+    FROM apps a
+    LEFT JOIN users u ON u.id = a.submitted_by
+    WHERE a.review_status = 'pending'
+    ORDER BY a.updated_at ASC
+  `).all().map((row) => ({
+    ...row,
+    same_name: findListingsWithName(db, row.name, row.id).map((r) => ({
+      slug: r.slug,
+      name: r.name,
+      url: r.url,
+      review_status: r.review_status,
+    })),
+  }));
 
   const claims = db.prepare(`
     SELECT
@@ -42,7 +64,35 @@ router.get('/', (_req, res) => {
     LIMIT 50
   `).all();
 
-  res.json({ claims, suggestions });
+  res.json({ submissions, claims, suggestions });
+});
+
+// POST /api/moderation/submissions/:id/approve — publish a submitted listing
+router.post('/submissions/:id/approve', (req, res) => {
+  const db = getDb();
+  const info = db
+    .prepare(
+      `UPDATE apps SET review_status = 'published', review_note = '', updated_at = datetime('now')
+       WHERE id = ? AND review_status != 'published'`
+    )
+    .run(req.params.id);
+  if (info.changes === 0) return res.status(404).json({ error: 'No submission waiting for review with this id.' });
+  res.json({ ok: true });
+});
+
+// POST /api/moderation/submissions/:id/reject — keep a listing out of the directory.
+// The reason is shown to the submitter on the listing page (there is no email system).
+router.post('/submissions/:id/reject', (req, res) => {
+  const db = getDb();
+  const reason = String(req.body?.reason || '').trim().slice(0, 300);
+  const info = db
+    .prepare(
+      `UPDATE apps SET review_status = 'rejected', review_note = ?, updated_at = datetime('now')
+       WHERE id = ? AND review_status = 'pending'`
+    )
+    .run(reason, req.params.id);
+  if (info.changes === 0) return res.status(404).json({ error: 'No submission waiting for review with this id.' });
+  res.json({ ok: true });
 });
 
 // POST /api/moderation/claims/:id/approve

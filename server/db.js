@@ -100,6 +100,8 @@ export function initSchema(db) {
       claim_status TEXT NOT NULL DEFAULT 'community',
       owner_user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
       submitted_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+      review_status TEXT NOT NULL DEFAULT 'published',
+      review_note TEXT NOT NULL DEFAULT '',
       created_at TEXT NOT NULL DEFAULT (datetime('now')),
       updated_at TEXT NOT NULL DEFAULT (datetime('now'))
     );
@@ -225,6 +227,15 @@ export function initSchema(db) {
     db.exec('ALTER TABLE apps ADD COLUMN open_source INTEGER NOT NULL DEFAULT 0');
   }
   db.exec('CREATE INDEX IF NOT EXISTS idx_apps_open_source ON apps(open_source)');
+  // Moderation before publishing: 'pending' (waiting for an admin), 'published', 'rejected'.
+  // Existing listings were already public, so they default to 'published'.
+  if (!appCols.includes('review_status')) {
+    db.exec(`ALTER TABLE apps ADD COLUMN review_status TEXT NOT NULL DEFAULT 'published'`);
+  }
+  if (!appCols.includes('review_note')) {
+    db.exec(`ALTER TABLE apps ADD COLUMN review_note TEXT NOT NULL DEFAULT ''`);
+  }
+  db.exec('CREATE INDEX IF NOT EXISTS idx_apps_review_status ON apps(review_status)');
   db.exec(`UPDATE apps SET open_source = 1, maker_type = 'Community' WHERE maker_type = 'Open Source'`);
 
   const shotCols = db.prepare('PRAGMA table_info(app_screenshots)').all().map((c) => c.name);

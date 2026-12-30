@@ -221,10 +221,13 @@
             </div>
           </div>
 
-          <div style="display: flex; justify-content: flex-end; gap: 8px; padding-top: 8px; border-top: 1px solid var(--border)">
+          <div style="display: flex; justify-content: flex-end; align-items: center; gap: 8px; padding-top: 8px; border-top: 1px solid var(--border)">
+            <span v-if="needsReview" class="field-hint" style="margin-right: auto">
+              A moderator checks new tools before they appear in the directory.
+            </span>
             <button type="button" class="btn" @click="$emit('close')">Cancel</button>
             <button type="submit" class="btn btn-primary" :disabled="submitting">
-              {{ submitting ? 'Saving...' : isEditing ? 'Save changes' : 'Publish' }}
+              {{ submitting ? 'Saving...' : submitLabel }}
             </button>
           </div>
         </form>
@@ -256,6 +259,16 @@ const isVerifiedOwner = computed(
     props.editApp.claim_status === 'verified' &&
     props.editApp.owner_user_id === props.user.id
 );
+// New submissions from non-admins, and edits that resubmit a rejected listing, go to the Queue.
+const needsReview = computed(
+  () =>
+    props.user?.role !== 'admin' &&
+    (!isEditing.value || props.editApp.review_status === 'rejected')
+);
+const submitLabel = computed(() => {
+  if (needsReview.value) return isEditing.value ? 'Resubmit for review' : 'Submit for review';
+  return isEditing.value ? 'Save changes' : 'Publish';
+});
 const MAX_SHOTS = 4;
 const MAX_CATEGORIES = 3;
 const ALL_SYSTEMS = [
@@ -394,11 +407,15 @@ async function handleSubmit() {
     if (isEditing.value) {
       const { app } = await api.updateApp(props.editApp.id, payload);
       emit('saved', app);
-      emit('toast', `Updated ${app.name}.`);
+      emit('toast', app.review_status === 'pending' && needsReview.value
+        ? `Resubmitted ${app.name} for review.`
+        : `Updated ${app.name}.`);
     } else {
       const { app } = await api.submitApp(payload);
       emit('submitted', app);
-      emit('toast', `Published ${app.name}.`);
+      emit('toast', app.review_status === 'pending'
+        ? `Submitted ${app.name} for review.`
+        : `Published ${app.name}.`);
     }
     emit('close');
   } catch (err) {

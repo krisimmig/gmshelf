@@ -29,7 +29,8 @@ router.get('/me', (req, res) => {
     moderation = db.prepare(`
       SELECT
         (SELECT COUNT(*) FROM claim_requests WHERE status = 'pending') AS pending_claims,
-        (SELECT COUNT(*) FROM edit_suggestions WHERE status = 'open') AS open_suggestions
+        (SELECT COUNT(*) FROM edit_suggestions WHERE status = 'open') AS open_suggestions,
+        (SELECT COUNT(*) FROM apps WHERE review_status = 'pending') AS pending_submissions
     `).get();
   }
 
@@ -130,7 +131,8 @@ router.post('/login', (req, res) => {
     moderation = db.prepare(`
       SELECT
         (SELECT COUNT(*) FROM claim_requests WHERE status = 'pending') AS pending_claims,
-        (SELECT COUNT(*) FROM edit_suggestions WHERE status = 'open') AS open_suggestions
+        (SELECT COUNT(*) FROM edit_suggestions WHERE status = 'open') AS open_suggestions,
+        (SELECT COUNT(*) FROM apps WHERE review_status = 'pending') AS pending_submissions
     `).get();
   }
 

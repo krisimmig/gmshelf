@@ -74,7 +74,7 @@ app.get('/robots.txt', (req, res) => {
 
 app.get('/sitemap.xml', (req, res) => {
   const rows = db
-    .prepare('SELECT slug, updated_at, created_at FROM apps ORDER BY slug ASC')
+    .prepare(`SELECT slug, updated_at, created_at FROM apps WHERE review_status = 'published' ORDER BY slug ASC`)
     .all();
   res.set('Cache-Control', 'public, max-age=3600');
   res.type('application/xml').send(renderSitemapXml(publicOrigin(req), rows));

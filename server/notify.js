@@ -126,3 +126,19 @@ export function notifySuggestion({ app, kind, user, contactEmail, message }) {
   if (link) lines.push('', `Queue: ${escapeHtml(link)}`);
   notifyAdmins(lines.join('\n'));
 }
+
+// resubmitted: the submitter edited a rejected listing, which sends it back to the queue.
+export function notifySubmission({ app, user, similar = [], resubmitted = false }) {
+  const lines = [
+    `<b>GMShelf: ${resubmitted ? 'tool resubmitted for review' : 'new tool submitted'}</b>`,
+    `<b>${escapeHtml(app.name)}</b> (${escapeHtml(app.url)})`,
+    escapeHtml(truncate(app.tagline, 200)),
+    `Account: ${escapeHtml(user.username)}`,
+  ];
+  if (similar.length) {
+    lines.push(`Same name already listed: ${similar.map((s) => escapeHtml(s.name)).join(', ')}`);
+  }
+  const link = queueUrl();
+  if (link) lines.push('', `Queue: ${escapeHtml(link)}`);
+  notifyAdmins(lines.join('\n'));
+}

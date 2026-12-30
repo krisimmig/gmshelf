@@ -27,14 +27,15 @@ router.get('/', (_req, res) => {
       c.description,
       c.icon,
       c.sort_order,
-      COUNT(ac.app_id) AS app_count
+      COUNT(a.id) AS app_count
     FROM categories c
     LEFT JOIN app_categories ac ON ac.category_id = c.id
+    LEFT JOIN apps a ON a.id = ac.app_id AND a.review_status = 'published'
     GROUP BY c.id
     ORDER BY c.sort_order ASC, c.name ASC
   `).all();
 
-  const appSystemRows = db.prepare('SELECT systems FROM apps').all();
+  const appSystemRows = db.prepare(`SELECT systems FROM apps WHERE review_status = 'published'`).all();
   const counts = new Map();
   for (const row of appSystemRows) {
     try {

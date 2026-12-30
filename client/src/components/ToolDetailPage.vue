@@ -27,6 +27,15 @@
         <p class="tool-page-tagline">{{ detail.app.tagline }}</p>
       </header>
 
+      <div v-if="detail.app.review_status === 'pending'" class="alert-info" style="margin-bottom: 14px">
+        Waiting for review. Until a moderator publishes it, only the submitter and moderators can see this page.
+      </div>
+      <div v-else-if="detail.app.review_status === 'rejected'" class="alert-error" style="margin-bottom: 14px">
+        <div>Not published: a moderator rejected this listing.</div>
+        <div v-if="detail.app.review_note">Reason: {{ detail.app.review_note }}</div>
+        <div v-if="canEdit && user?.role !== 'admin'">Edit it to resubmit, or delete it.</div>
+      </div>
+
       <div class="detail-grid">
         <!-- Left column -->
         <div>
@@ -101,6 +110,7 @@
             </a>
 
             <button
+              v-if="isPublished"
               type="button"
               class="upvote-btn"
               :class="{ upvoted: detail.app.user_upvoted }"
@@ -151,7 +161,7 @@
           </div>
 
           <!-- Comment box (logged-in users) -->
-          <div class="box">
+          <div v-if="isPublished" class="box">
             <div v-if="user">
               <div style="font-weight: 600; font-size: 0.84rem; margin-bottom: 6px">
                 {{ detail.app.user_comment ? 'Your comment' : 'Leave a comment' }}
@@ -232,11 +242,9 @@
 
       <!-- Subtle bottom management bar -->
       <div class="detail-footer-links">
-        <template v-if="canEdit">
-          <button type="button" class="text-link" @click="$emit('edit-app', detail.app)">Edit listing</button>
-          <button type="button" class="text-link" style="color: var(--danger)" @click="handleDelete">Delete</button>
-        </template>
-        <template v-if="detail.app.claim_status !== 'verified'">
+        <button v-if="canEdit" type="button" class="text-link" @click="$emit('edit-app', detail.app)">Edit listing</button>
+        <button v-if="canDelete" type="button" class="text-link" style="color: var(--danger)" @click="handleDelete">Delete</button>
+        <template v-if="isPublished && detail.app.claim_status !== 'verified'">
           <button
             v-if="user?.role === 'admin'"
             type="button"
@@ -256,7 +264,9 @@
           </button>
           <span v-else class="muted">Claim requested</span>
         </template>
-        <button type="button" class="text-link" @click="toggleSuggestPanel">Suggest edit / removal</button>
+        <button v-if="isPublished" type="button" class="text-link" @click="toggleSuggestPanel">
+          Suggest edit / removal
+        </button>
       </div>
 
       <!-- Admin generated link box -->
@@ -476,7 +486,20 @@ function handleKeydown(e) {
 onMounted(() => window.addEventListener('keydown', handleKeydown));
 onUnmounted(() => window.removeEventListener('keydown', handleKeydown));
 
+const isPublished = computed(() => detail.value?.app?.review_status === 'published');
+
+// Same rule as the server: once published, only the verified owner or an admin can edit.
 const canEdit = computed(() => {
+  if (!props.user || !detail.value?.app) return false;
+  const app = detail.value.app;
+  return (
+    props.user.role === 'admin' ||
+    app.owner_user_id === props.user.id ||
+    (!app.owner_user_id && app.submitted_by === props.user.id && app.review_status !== 'published')
+  );
+});
+
+const canDelete = computed(() => {
   if (!props.user || !detail.value?.app) return false;
   const app = detail.value.app;
   return (

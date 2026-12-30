@@ -47,7 +47,7 @@ export function loadToolForSeo(db, slug) {
     .prepare(
       `SELECT id, slug, name, tagline, description, url, pricing_model, platforms, updated_at, created_at
        FROM apps
-       WHERE slug = ?`
+       WHERE slug = ? AND review_status = 'published'`
     )
     .get(slug);
   if (!app) return null;

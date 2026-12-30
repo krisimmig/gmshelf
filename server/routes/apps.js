@@ -6,7 +6,8 @@ import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { getDb } from '../db.js';
 import { requireAuth, getVoterHash, getIpHash } from '../auth.js';
-import { notifyClaimRequest, notifySuggestion } from '../notify.js';
+import { notifyClaimRequest, notifySuggestion, notifySubmission } from '../notify.js';
+import { findListingWithUrl, findListingsWithName, duplicateUrlMessage } from '../duplicates.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const uploadDir = path.join(__dirname, '..', 'public', 'uploads');
@@ -79,6 +80,26 @@ const VALID_AI_USED = ['yes', 'no'];
 
 // Keeps listings under what people would pick them for instead of every feature they have.
 const MAX_CATEGORIES = 3;
+
+// Submissions from non-admins wait in the Queue. These caps keep one account from flooding it.
+const MAX_PENDING_PER_USER = 3;
+const MAX_SUBMISSIONS_PER_DAY = 5;
+
+// Unpublished (pending or rejected) listings are only visible to their submitter and admins.
+function canSeeUnpublished(user, row) {
+  return Boolean(user) && (user.role === 'admin' || row.submitted_by === user.id || row.owner_user_id === user.id);
+}
+
+// Admins, the verified owner, and the submitter of an unclaimed listing that isn't public yet.
+// Once a listing is published, the submitter can't edit it anymore (that would skip review);
+// they can claim it or suggest an edit instead.
+function canEditListing(user, row) {
+  return (
+    user.role === 'admin' ||
+    row.owner_user_id === user.id ||
+    (!row.owner_user_id && row.submitted_by === user.id && row.review_status !== 'published')
+  );
+}
 
 function hydrateApps(db, rows, currentUserId, currentVoterHash = null) {
   if (!rows.length) return [];
@@ -159,6 +180,8 @@ function hydrateApps(db, rows, currentUserId, currentVoterHash = null) {
     ai_used: row.ai_used || '',
     open_source: Boolean(row.open_source),
     claim_status: row.claim_status || 'community',
+    review_status: row.review_status || 'published',
+    review_note: row.review_note || '',
     owner_user_id: row.owner_user_id || null,
     owner_name: row.owner_name || null,
     submitted_by: row.submitted_by,
@@ -194,7 +217,7 @@ router.get('/', (req, res) => {
     sort = 'most_upvoted',
   } = req.query;
 
-  const where = [];
+  const where = ["a.review_status = 'published'"];
   const params = [];
 
   const search = String(q).trim();
@@ -310,7 +333,7 @@ router.get('/', (req, res) => {
     where.push("a.claim_status = 'verified'");
   }
 
-  const whereSql = where.length ? `WHERE ${where.join(' AND ')}` : '';
+  const whereSql = `WHERE ${where.join(' AND ')}`;
 
   let orderSql;
   switch (sort) {
@@ -359,7 +382,7 @@ router.get('/', (req, res) => {
 
   const totals = db.prepare(`
     SELECT
-      (SELECT COUNT(*) FROM apps) AS total_apps,
+      (SELECT COUNT(*) FROM apps WHERE review_status = 'published') AS total_apps,
       (SELECT COUNT(*) FROM comments) AS total_comments,
       (SELECT COUNT(*) FROM upvotes) AS total_upvotes,
       (SELECT COUNT(*) FROM users) AS total_users
@@ -489,7 +512,7 @@ router.get('/:slug', (req, res) => {
     WHERE a.slug = ? OR CAST(a.id AS TEXT) = ?
   `).get(slug, slug);
 
-  if (!row) {
+  if (!row || (row.review_status !== 'published' && !canSeeUnpublished(req.user, row))) {
     return res.status(404).json({ error: 'Application not found.' });
   }
 
@@ -616,6 +639,31 @@ router.post('/', requireAuth, (req, res) => {
   }
 
   const db = getDb();
+  const isAdmin = req.user.role === 'admin';
+
+  if (!isAdmin) {
+    const { pending, recent } = db.prepare(`
+      SELECT
+        (SELECT COUNT(*) FROM apps WHERE submitted_by = ? AND review_status = 'pending') AS pending,
+        (SELECT COUNT(*) FROM apps WHERE submitted_by = ? AND created_at >= datetime('now', '-1 day')) AS recent
+    `).get(req.user.id, req.user.id);
+    if (pending >= MAX_PENDING_PER_USER) {
+      return res.status(429).json({
+        error: `You already have ${pending} tools waiting for review. Please wait until a moderator has checked them.`,
+      });
+    }
+    if (recent >= MAX_SUBMISSIONS_PER_DAY) {
+      return res.status(429).json({
+        error: `You can submit at most ${MAX_SUBMISSIONS_PER_DAY} tools per day. Please try again tomorrow.`,
+      });
+    }
+  }
+
+  const sameUrl = findListingWithUrl(db, cleanUrl);
+  if (sameUrl) {
+    return res.status(409).json({ error: duplicateUrlMessage(sameUrl) });
+  }
+  const sameName = findListingsWithName(db, cleanName);
 
   let baseSlug = slugify(cleanName);
   let slug = baseSlug;
@@ -635,8 +683,8 @@ router.post('/', requireAuth, (req, res) => {
       INSERT INTO apps (
         slug, name, tagline, description, description_source, url,
         pricing_model, price_note, platforms, systems, features,
-        maker_type, project_stage, ai_used, open_source, submitted_by
-      ) VALUES (?, ?, ?, ?, 'creator', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        maker_type, project_stage, ai_used, open_source, submitted_by, review_status
+      ) VALUES (?, ?, ?, ?, 'creator', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `).run(
       slug,
       cleanName,
@@ -652,7 +700,8 @@ router.post('/', requireAuth, (req, res) => {
       project_stage,
       ai_used,
       open_source ? 1 : 0,
-      req.user.id
+      req.user.id,
+      isAdmin ? 'published' : 'pending'
     );
 
     const appId = Number(info.lastInsertRowid);
@@ -686,6 +735,10 @@ router.post('/', requireAuth, (req, res) => {
     WHERE a.id = ?
   `).get(appId);
 
+  if (!isAdmin) {
+    notifySubmission({ app: createdRow, user: req.user, similar: sameName });
+  }
+
   const [hydrated] = hydrateApps(db, [createdRow], req.user.id, getVoterHash(req));
   res.status(201).json({ app: hydrated });
 });
@@ -712,20 +765,15 @@ router.delete('/:id', requireAuth, (req, res) => {
 router.put('/:id', requireAuth, (req, res) => {
   const db = getDb();
   const existing = db
-    .prepare('SELECT id, slug, submitted_by, owner_user_id, description_source, project_stage, ai_used, open_source FROM apps WHERE id = ?')
+    .prepare('SELECT id, slug, name, submitted_by, owner_user_id, description_source, project_stage, ai_used, open_source, review_status FROM apps WHERE id = ?')
     .get(req.params.id);
   if (!existing) {
     return res.status(404).json({ error: 'Application not found.' });
   }
 
-  const canEdit =
-    req.user.role === 'admin' ||
-    existing.owner_user_id === req.user.id ||
-    (!existing.owner_user_id && existing.submitted_by === req.user.id);
-
-  if (!canEdit) {
+  if (!canEditListing(req.user, existing)) {
     return res.status(403).json({
-      error: 'Only the verified creator or a moderator can edit this listing.',
+      error: 'Only the verified creator or a moderator can edit this listing. Use “Suggest edit” to propose changes.',
     });
   }
 
@@ -832,12 +880,23 @@ router.put('/:id', requireAuth, (req, res) => {
       ? open_source ? 1 : 0
       : existing.open_source ? 1 : 0;
 
+  const sameUrl = findListingWithUrl(db, cleanUrl, existing.id);
+  if (sameUrl) {
+    return res.status(409).json({ error: duplicateUrlMessage(sameUrl) });
+  }
+
+  // Editing a rejected listing sends it back to the Queue (the submitter's way to fix and resubmit).
+  const resubmitted = existing.review_status === 'rejected' && req.user.role !== 'admin';
+  const nextReviewStatus = resubmitted ? 'pending' : existing.review_status;
+
   const updateTx = db.transaction(() => {
     db.prepare(`
       UPDATE apps
       SET name = ?, tagline = ?, description = ?, description_source = ?, url = ?,
           pricing_model = ?, price_note = ?, platforms = ?, systems = ?,
-          features = ?, maker_type = ?, project_stage = ?, ai_used = ?, open_source = ?, updated_at = datetime('now')
+          features = ?, maker_type = ?, project_stage = ?, ai_used = ?, open_source = ?,
+          review_status = ?, review_note = CASE WHEN ? THEN '' ELSE review_note END,
+          updated_at = datetime('now')
       WHERE id = ?
     `).run(
       cleanName,
@@ -854,6 +913,8 @@ router.put('/:id', requireAuth, (req, res) => {
       nextStage,
       nextAiUsed,
       nextOpenSource,
+      nextReviewStatus,
+      resubmitted ? 1 : 0,
       existing.id
     );
 
@@ -887,6 +948,15 @@ router.put('/:id', requireAuth, (req, res) => {
     WHERE a.id = ?
   `).get(existing.id);
 
+  if (resubmitted) {
+    notifySubmission({
+      app: updatedRow,
+      user: req.user,
+      similar: findListingsWithName(db, cleanName, existing.id),
+      resubmitted: true,
+    });
+  }
+
   const [hydrated] = hydrateApps(db, [updatedRow], req.user.id, getVoterHash(req));
   res.json({ app: hydrated });
 });
@@ -894,7 +964,9 @@ router.put('/:id', requireAuth, (req, res) => {
 // POST /api/apps/:id/claim — lightweight request for a 1-click claim link via official contact
 router.post('/:id/claim', requireAuth, (req, res) => {
   const db = getDb();
-  const app = db.prepare('SELECT id, name, url, claim_status, owner_user_id FROM apps WHERE id = ?').get(req.params.id);
+  const app = db
+    .prepare(`SELECT id, name, url, claim_status, owner_user_id FROM apps WHERE id = ? AND review_status = 'published'`)
+    .get(req.params.id);
   if (!app) {
     return res.status(404).json({ error: 'Application not found.' });
   }
@@ -936,7 +1008,7 @@ router.post('/:id/claim', requireAuth, (req, res) => {
 // POST /api/apps/:id/suggestions — Suggest an edit or request creator removal
 router.post('/:id/suggestions', (req, res) => {
   const db = getDb();
-  const app = db.prepare('SELECT id, name FROM apps WHERE id = ?').get(req.params.id);
+  const app = db.prepare(`SELECT id, name FROM apps WHERE id = ? AND review_status = 'published'`).get(req.params.id);
   if (!app) {
     return res.status(404).json({ error: 'Application not found.' });
   }
