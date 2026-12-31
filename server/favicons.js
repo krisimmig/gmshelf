@@ -93,7 +93,7 @@ async function assertSafePublicUrl(rawUrl, { lookup = dns.lookup } = {}) {
   return parsed.href;
 }
 
-async function readBoundedPrefix(res, maxBytes) {
+export async function readBoundedPrefix(res, maxBytes) {
   if (!res.body) {
     const buf = Buffer.from(await res.arrayBuffer());
     return buf.subarray(0, maxBytes);
@@ -120,7 +120,7 @@ async function readBoundedPrefix(res, maxBytes) {
   return Buffer.concat(chunks, total);
 }
 
-async function readBoundedBuffer(res, maxBytes) {
+export async function readBoundedBuffer(res, maxBytes) {
   const contentLength = Number(res.headers.get('content-length') || 0);
   if (Number.isFinite(contentLength) && contentLength > maxBytes) {
     try {
@@ -154,7 +154,7 @@ async function readBoundedBuffer(res, maxBytes) {
   return Buffer.concat(chunks, total);
 }
 
-async function safeFetch(rawUrl, { accept, timeoutMs, fetchImpl = fetch, checkUrl = assertSafePublicUrl } = {}) {
+export async function safeFetch(rawUrl, { accept, timeoutMs, fetchImpl = fetch, checkUrl = assertSafePublicUrl } = {}) {
   let currentUrl = rawUrl;
   for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
     currentUrl = await checkUrl(currentUrl);

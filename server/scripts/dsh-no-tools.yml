@@ -1,0 +1,35 @@
+# Overlay for `dsh headless --patch`, used by ingest-reddit.js. The prompt contains Reddit posts
+# and web pages written by strangers, so the model must not be able to run commands or touch files.
+
+- id: tool-registry-native
+  config:
+    allow: []
+
+- id: tool-bash
+  disabled: true
+- id: tool-jobs
+  disabled: true
+- id: tool-fs
+  disabled: true
+- id: tool-fs-search
+  disabled: true
+- id: tool-skill
+  disabled: true
+- id: tool-agent-team
+  disabled: true
+- id: tool-subagent-control
+  disabled: true
+- id: tool-subagent
+  disabled: true
+- id: tool-subagent-fork
+  disabled: true
+- id: tool-todo
+  disabled: true
+- id: tool-goal
+  disabled: true
+- id: tool-web
+  disabled: true
+- id: mcp-resources
+  disabled: true
+- id: plan-mode
+  disabled: true

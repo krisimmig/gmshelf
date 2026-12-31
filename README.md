@@ -74,6 +74,18 @@ GMShelf can send a Telegram message when a new **tool submission** (or resubmiss
 
 The server logs `[telegram] alert not sent: …` if a message fails (for example `HTTP 401` for a wrong token, or `HTTP 403` if you haven't pressed Start).
 
+### Importing tools from a Reddit export (optional)
+
+`npm run ingest-reddit` turns a JSON export of Reddit posts announcing new tools into listings waiting in the Queue:
+
+```bash
+npm run ingest-reddit -- --source <file or URL> [--dry-run] [--limit N] [--json]
+```
+
+It skips posts it has handled before and links that are already listed or were rejected, reads the tool's website, drafts the listing with [DeepSeek Harness](server/scripts/dsh-no-tools.yml) (`dsh`, which must be installed and signed in), and saves a preview image if there is one. Nothing is published until an admin approves it. `--json` prints a machine-readable result for callers. Set `GMSHELF_DB_PATH` and `GMSHELF_SCREENSHOTS_DIR` if the data lives outside the checkout.
+
+The export needs a `posts` list with `reddit_id`, `title`, `description`, `reddit_url`, `subreddit`, and `tool_urls` for each post.
+
 ## License
 
 MIT

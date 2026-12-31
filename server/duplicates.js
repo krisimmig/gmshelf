@@ -37,6 +37,15 @@ export function findListingsWithName(db, name, excludeId = null) {
   return activeListings(db).filter((r) => r.id !== excludeId && nameKey(r.name) === key);
 }
 
+// Like findListingWithUrl, but rejected listings count too: an automatic import must not
+// bring back a tool that a moderator already turned down.
+export function findAnyListingWithUrl(db, url) {
+  const key = normalizeToolUrl(url);
+  if (!key) return null;
+  return db.prepare('SELECT id, slug, name, url, review_status FROM apps').all()
+    .find((r) => normalizeToolUrl(r.url) === key) || null;
+}
+
 export function duplicateUrlMessage(existing) {
   return existing.review_status === 'pending'
     ? `“${existing.name}” with this URL has already been submitted and is waiting for review.`

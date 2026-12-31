@@ -45,10 +45,13 @@
               <strong>{{ a.name }}</strong>
               <button type="button" class="text-link" @click="$emit('open-app', a.slug)">Open listing</button>
             </div>
-            <div class="mod-line">
+            <div class="mod-line" style="overflow-wrap: anywhere">
               URL: <a :href="a.url" target="_blank" rel="noopener noreferrer">{{ a.url }}</a>
             </div>
-            <div class="mod-line">
+            <div v-if="a.source_url" class="mod-line" style="overflow-wrap: anywhere">
+              Imported from: <a :href="a.source_url" target="_blank" rel="noopener noreferrer">{{ a.source_url }}</a>
+            </div>
+            <div v-else class="mod-line">
               Account: <strong>{{ a.username || 'deleted account' }}</strong><span v-if="a.email"> ({{ a.email }})</span>
             </div>
             <div v-if="a.category_names" class="mod-line">Categories: {{ a.category_names }}</div>

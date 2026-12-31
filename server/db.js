@@ -200,6 +200,18 @@ export function initSchema(db) {
     );
 
     CREATE INDEX IF NOT EXISTS idx_claim_invites_token ON claim_invites(token);
+
+    -- Posts already handled by scripts/ingest-reddit.js, so they aren't processed twice.
+    CREATE TABLE IF NOT EXISTS ingested_posts (
+      source_id TEXT PRIMARY KEY,
+      source_url TEXT NOT NULL DEFAULT '',
+      app_id INTEGER REFERENCES apps(id) ON DELETE SET NULL,
+      outcome TEXT NOT NULL,
+      note TEXT NOT NULL DEFAULT '',
+      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_ingested_posts_app ON ingested_posts(app_id);
   `);
 
   // Safe idempotent migrations for existing SQLite databases
