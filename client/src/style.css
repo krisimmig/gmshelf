@@ -592,7 +592,7 @@ code {
   text-decoration: none;
 }
 
-.card-media img {
+.card-media > img {
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -608,11 +608,44 @@ code {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 3px;
+  gap: 8px;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 0.8rem;
-  padding: 8px;
+  font-size: 0.78rem;
+  padding: 12px;
   text-align: center;
+}
+
+.no-shot-favicon-frame {
+  width: 64px;
+  height: 64px;
+  border-radius: 10px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+  flex-shrink: 0;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.no-shot-favicon-frame.is-ready {
+  opacity: 1;
+}
+
+.no-shot-favicon {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+  display: block;
+}
+
+.no-shot-host {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .no-shot-box small {

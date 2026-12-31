@@ -8,6 +8,7 @@ import { getDb } from '../db.js';
 import { requireAuth, getVoterHash, getIpHash } from '../auth.js';
 import { notifyClaimRequest, notifySuggestion, notifySubmission } from '../notify.js';
 import { findListingWithUrl, findListingsWithName, duplicateUrlMessage } from '../duplicates.js';
+import { getAppFavicon } from '../favicons.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const uploadDir = path.join(__dirname, '..', 'public', 'uploads');
@@ -482,6 +483,46 @@ router.post('/claim-invite/:token/redeem', requireAuth, (req, res) => {
     app: hydrated,
     message: `You are now the Verified Creator of ${invite.app_name}!`,
   });
+});
+
+// GET /api/apps/:id/favicon — fetch and cache the tool's site favicon for thumbnail fallback
+router.get('/:id/favicon', async (req, res, next) => {
+  try {
+    const db = getDb();
+    const row = db
+      .prepare(
+        'SELECT id, url, review_status, submitted_by, owner_user_id FROM apps WHERE CAST(id AS TEXT) = ? OR slug = ?'
+      )
+      .get(req.params.id, req.params.id);
+
+    if (!row || (row.review_status !== 'published' && !canSeeUnpublished(req.user, row))) {
+      return res.status(404).end();
+    }
+
+    const icon = await getAppFavicon(db, row);
+    const cacheScope = row.review_status === 'published' ? 'public' : 'private';
+
+    if (!icon) {
+      res.set('Cache-Control', `${cacheScope}, max-age=3600`);
+      return res.status(404).end();
+    }
+
+    if (req.headers['if-none-match'] === icon.etag) {
+      res.set('ETag', icon.etag);
+      res.set('Cache-Control', `${cacheScope}, max-age=86400`);
+      return res.status(304).end();
+    }
+
+    res.set('Content-Type', icon.contentType);
+    res.set('ETag', icon.etag);
+    res.set('Cache-Control', `${cacheScope}, max-age=86400`);
+    res.set('X-Content-Type-Options', 'nosniff');
+    res.set('Cross-Origin-Resource-Policy', 'same-origin');
+    res.set('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'; sandbox");
+    return res.send(icon.data);
+  } catch (err) {
+    return next(err);
+  }
 });
 
 // GET /api/apps/:slug — detailed app view with comments

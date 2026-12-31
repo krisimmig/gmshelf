@@ -128,6 +128,15 @@ export function initSchema(db) {
 
     CREATE INDEX IF NOT EXISTS idx_screenshots_app ON app_screenshots(app_id);
 
+    CREATE TABLE IF NOT EXISTS app_favicons (
+      app_id INTEGER PRIMARY KEY REFERENCES apps(id) ON DELETE CASCADE,
+      source_url TEXT NOT NULL,
+      status TEXT NOT NULL,
+      content_type TEXT NOT NULL DEFAULT '',
+      data BLOB DEFAULT NULL,
+      fetched_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+
     CREATE TABLE IF NOT EXISTS upvotes (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       app_id INTEGER NOT NULL REFERENCES apps(id) ON DELETE CASCADE,
