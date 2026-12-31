@@ -13,8 +13,10 @@ export const KNOWN_SYSTEMS = [
   'Call of Cthulhu',
   'Daggerheart',
   'Shadowdark / OSR',
+  'OSRIC (AD&D)',
   'Lancer',
   'Starfinder',
+  'Twilight: 2000',
 ];
 
 router.get('/', (_req, res) => {

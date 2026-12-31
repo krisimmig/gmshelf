@@ -281,8 +281,10 @@ const ALL_SYSTEMS = [
   'Call of Cthulhu',
   'Daggerheart',
   'Shadowdark / OSR',
+  'OSRIC (AD&D)',
   'Lancer',
   'Starfinder',
+  'Twilight: 2000',
 ];
 
 const form = reactive({
