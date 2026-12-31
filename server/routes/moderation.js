@@ -23,7 +23,6 @@ router.get('/', (_req, res) => {
     SELECT
       a.id, a.slug, a.name, a.tagline, a.description, a.url, a.created_at, a.updated_at,
       u.username, u.email,
-      (SELECT ip.source_url FROM ingested_posts ip WHERE ip.app_id = a.id LIMIT 1) AS source_url,
       (SELECT GROUP_CONCAT(c.name, ', ')
          FROM app_categories ac JOIN categories c ON c.id = ac.category_id
         WHERE ac.app_id = a.id) AS category_names
