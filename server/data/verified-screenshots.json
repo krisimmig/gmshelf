@@ -322,5 +322,21 @@
       "url": "https://i.ytimg.com/vi/TOT1bKFkH4E/maxresdefault.jpg",
       "caption": "5e.tools — fast searchable 5e class & rules reference interface"
     }
+  ],
+  "falindriths-monster-maker": [
+    {
+      "url": "https://ebshimizu.github.io/5emm/readme-image.jpeg",
+      "caption": "Falindrith's Monster Maker — statblock editor with CR estimate breakdown"
+    }
+  ],
+  "hexroll-5e": [
+    {
+      "url": "https://5e.hexroll.app/images/hexmap.jpg",
+      "caption": "Hexroll 5E — generated hex map with kingdoms and islands"
+    },
+    {
+      "url": "https://5e.hexroll.app/images/dungeoncrawl.jpg",
+      "caption": "Hexroll 5E — generated dungeon room beside its map"
+    }
   ]
 }

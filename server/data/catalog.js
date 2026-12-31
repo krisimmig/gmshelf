@@ -3417,5 +3417,175 @@ export const APPS = [
       "Supports Roll20 integration and campaign book sharing"
     ],
     "description_source": "website"
+  },
+  {
+    "slug": "falindriths-monster-maker",
+    "name": "Falindrith's Monster Maker",
+    "tagline": "Open-source D&D 5e statblock builder with automatic CR estimates and Homebrewery, LaTeX, and PNG export.",
+    "description": "A monster builder and generator for 5th Edition Dungeons and Dragons. Effortlessly create a monster with tools for automatically computing CR, formatting a statblock, and managing your monster actions and traits.",
+    "url": "https://ebshimizu.github.io/5emm/",
+    "pricing_model": "Free",
+    "open_source": true,
+    "price_note": "Free and open source (MIT)",
+    "platforms": [
+      "Web"
+    ],
+    "categories": [
+      "homebrew-statblocks"
+    ],
+    "maker_type": "Community",
+    "project_stage": "established",
+    "features": [
+      "Estimates CR as you edit and explains each part of the calculation",
+      "Imports SRD and other OGL monsters from Open5e for editing",
+      "Reusable templates for attacks, traits, and actions, plus custom spells",
+      "Exports to JSON, Markdown (Homebrewery/GM Binder), LaTeX, PNG, and Tarrasque.io",
+      "Shares monsters by link; work is saved in the browser"
+    ],
+    "systems": [
+      "D&D 5e"
+    ],
+    "description_source": "website"
+  },
+  {
+    "slug": "monstershuffler",
+    "name": "Monstershuffler",
+    "tagline": "Web D&D 5e monster editor and NPC generator with statblocks that scale across challenge ratings.",
+    "description": "Create and customize D&D 5e monsters, generate NPCs, and browse community creations. Build editable stat blocks that scale to your adventure.",
+    "url": "https://monstershuffler.com",
+    "pricing_model": "Free",
+    "price_note": "Free; optional Patreon support",
+    "platforms": [
+      "Web"
+    ],
+    "categories": [
+      "homebrew-statblocks",
+      "generators"
+    ],
+    "maker_type": "Indie",
+    "project_stage": "established",
+    "features": [
+      "Scales a monster's stats to a wide range of challenge ratings",
+      "Adds classes and templates to a base statblock and recalculates every stat",
+      "Generates NPCs with statblocks, backstory hooks, and roleplay details",
+      "Includes 2024 SRD monsters and a library of community creations"
+    ],
+    "systems": [
+      "D&D 5e",
+      "D&D 2024"
+    ],
+    "description_source": "website"
+  },
+  {
+    "slug": "dscryb",
+    "name": "dScryb",
+    "tagline": "Library of read-aloud scene, monster, and spell descriptions with sound effects and music.",
+    "description": "dScryb is a searchable library of boxed text for GMs to read aloud, covering places, monsters, spells, and other fantasy scenes. Paid plans add the full text library, sound effects, music, and maps, and an official module brings the content into Foundry VTT.",
+    "url": "https://dscryb.com",
+    "pricing_model": "Freemium",
+    "price_note": "Over 900 free descriptions and 70 free sound effects; subscriptions unlock the full library",
+    "platforms": [
+      "Web"
+    ],
+    "categories": [
+      "generators",
+      "audio-ambience"
+    ],
+    "maker_type": "Studio",
+    "project_stage": "established",
+    "features": [
+      "Over 15,500 pieces of boxed text on the Hero plan",
+      "Sound effects that players can trigger during the game",
+      "Music and ambience tracks from Michael Ghelfi Studios on the Composer plan",
+      "Official Foundry VTT module, including maps with pins, sounds, and walls"
+    ],
+    "systems": [
+      "System-Agnostic"
+    ],
+    "description_source": "directory"
+  },
+  {
+    "slug": "hexroll-5e",
+    "name": "Hexroll 5E",
+    "tagline": "Hexcrawl sandbox generator with linked hex maps, dungeons, settlements, NPCs, and quest hooks.",
+    "description": "Hexroll 5E generates a random D&D 5e sandbox in under a minute, with an interactive hex map, dungeon and settlement maps, NPCs, monsters, treasure, and quest hooks. It is the 5e conversion of Hexroll 2E, the OSR sandbox generator that won silver at the 2024 ENNIE Awards.",
+    "url": "https://5e.hexroll.app",
+    "pricing_model": "Freemium",
+    "price_note": "Free sandboxes are kept online for one month; Patreon subscribers get permanent storage and extra map themes",
+    "platforms": [
+      "Web"
+    ],
+    "categories": [
+      "generators",
+      "world-maps"
+    ],
+    "maker_type": "Indie",
+    "project_stage": "established",
+    "features": [
+      "Interactive hex map linked to generated dungeons, cities, towns, and villages",
+      "Add, remove, re-roll, or directly edit anything in the sandbox",
+      "Built-in VTT mode with tokens and hex-by-hex map reveal",
+      "Solo mode that hides spoilers and reveals the map as you explore",
+      "Downloadable snapshots for offline viewing in Hexroll Backpack"
+    ],
+    "systems": [
+      "D&D 5e"
+    ],
+    "description_source": "directory"
+  },
+  {
+    "slug": "dndnames",
+    "name": "DNDNames",
+    "tagline": "D&D name generators plus random lair actions, traps, NPCs, magic items, and side quests.",
+    "description": "Generate unique, professionally written Dungeons & Dragons names instantly. Free tools and generators for every race, class, and campaign need.",
+    "url": "https://www.dndnames.com",
+    "pricing_model": "Free",
+    "price_note": "Free; supported by affiliate links",
+    "platforms": [
+      "Web"
+    ],
+    "categories": [
+      "generators"
+    ],
+    "maker_type": "Indie",
+    "project_stage": "established",
+    "features": [
+      "Name generators for D&D species, monsters, places, shops, and factions",
+      "Lair action and legendary action generators for boss monsters",
+      "Generators for traps, NPCs, side quests, hoards, magic items, and weather",
+      "Extra table tools including an initiative tracker, dice roller, and loot splitter"
+    ],
+    "systems": [
+      "D&D 5e"
+    ],
+    "description_source": "website"
+  },
+  {
+    "slug": "wilbur",
+    "name": "Wilbur",
+    "tagline": "Free Windows terrain editor for adding realistic erosion and rivers to world map heightmaps.",
+    "description": "Wilbur is a Windows program for editing terrain heightmaps. Mapmakers use its erosion and river flow tools to give world maps natural-looking mountains and valleys before finishing them in another map editor.",
+    "url": "http://www.fracterra.com/wilbur.html",
+    "pricing_model": "Free",
+    "price_note": "Free download",
+    "platforms": [
+      "Desktop"
+    ],
+    "categories": [
+      "world-maps"
+    ],
+    "maker_type": "Indie",
+    "project_stage": "established",
+    "features": [
+      "Erosion simulation and river flow calculation for heightmaps",
+      "Height painting brushes and image-processing filters for terrain",
+      "Imports and exports many common terrain file formats",
+      "Tutorials for turning a sea mask into full terrain",
+      "Runs on 64-bit Windows"
+    ],
+    "systems": [
+      "System-Agnostic"
+    ],
+    "description_source": "directory"
   }
 ];
