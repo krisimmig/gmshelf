@@ -1,0 +1,47 @@
+{
+  "name": "Overseer Studio",
+  "tagline": "Offline-first desktop GM screen for organizing PDFs, notes, websites, trackers, and audio tiles in one window.",
+  "description": "Overseer Studio is an offline-first desktop Game Master screen for Windows, macOS, and Linux. It arranges PDFs, notes, websites, trackers, cards, images, audio players, and embedded desktop apps as tiles grouped into screens per scene or encounter. It supports global search across open documents, PDFs, and web tiles, sharing individual tiles to a separate player window, and a plugin marketplace for themes, templates, and custom tiles.",
+  "description_source": "directory",
+  "url": "https://overseer.studio/",
+  "pricing_model": "One-Time Purchase",
+  "price_note": "$24 early access ($30 full release); free trial without saving.",
+  "platforms": [
+    "Desktop",
+    "macOS"
+  ],
+  "systems": [
+    "System-Agnostic"
+  ],
+  "categories": [
+    "rules-references",
+    "campaign-managers"
+  ],
+  "features": [
+    "Creates separate tile screens per scene, encounter, or NPC with keyboard shortcuts",
+    "Embeds PDFs with saved page positions, persistent logged-in websites, and desktop apps",
+    "Global search across documents, PDFs, and embedded websites in one bar",
+    "Built-in notes, trackers, cards, audio players, tile grouping, and reusable prefabs",
+    "Pops out individual tiles to a separate window to share with players",
+    "Works offline on Windows, macOS, and Linux with a plugin marketplace for themes and custom tiles"
+  ],
+  "maker_type": "Indie",
+  "project_stage": "early",
+  "ai_used": "yes",
+  "open_source": false,
+  "screenshots": [
+    {
+      "file": "1.webp",
+      "caption": "Overseer Studio GM screen with map, cards, trackers, audio, and embedded PDF",
+      "is_cover": true
+    },
+    {
+      "file": "2.webp",
+      "caption": "Session notes, tables, trackers, and encounter references in Overseer Studio"
+    },
+    {
+      "file": "3.webp",
+      "caption": "Campaign screen with hex map, PDF rulebook, initiative cards, and resource trackers"
+    }
+  ]
+}
