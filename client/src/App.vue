@@ -105,12 +105,20 @@
 
     <footer class="site-footer">
       <div class="container footer-inner">
-        <span>
-          GMShelf ·
-          <a href="https://github.com/krisimmig/gmshelf" target="_blank" rel="noopener">Source on GitHub ↗</a>
-          ·
-          <a href="mailto:kris@gmshelf.com">kris@gmshelf.com</a>
-        </span>
+        <div class="footer-meta">
+          <div>
+            GMShelf ·
+            <a href="https://github.com/krisimmig/gmshelf" target="_blank" rel="noopener">Open source on GitHub ↗</a>
+            ·
+            <a href="mailto:kris@gmshelf.com">kris@gmshelf.com</a>
+          </div>
+          <div>
+            Contributions welcome:
+            <a href="https://github.com/krisimmig/gmshelf/issues" target="_blank" rel="noopener">open an issue</a>
+            or submit a
+            <a href="https://github.com/krisimmig/gmshelf/pulls" target="_blank" rel="noopener">pull request</a>.
+          </div>
+        </div>
         <a class="footer-sister" href="https://topoftheround.com" target="_blank" rel="noopener">
           <img src="/topoftheround-logo.svg" alt="" width="16" height="16" />
           From the creator of topoftheround.com

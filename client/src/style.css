@@ -1271,6 +1271,12 @@ code {
   align-items: center;
 }
 
+.footer-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
 .footer-sister {
   display: inline-flex;
   align-items: center;
