@@ -16,6 +16,7 @@ export const KNOWN_SYSTEMS = [
   'OSRIC (AD&D)',
   'Lancer',
   'Starfinder',
+  'Traveller',
   'Twilight: 2000',
 ];
 

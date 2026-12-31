@@ -34,7 +34,7 @@ const IMAGE_EXT = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp
 // Keep in sync with SubmitAppModal.vue (systems) and server/routes/apps.js (the rest).
 const SYSTEMS = [
   'D&D 5e', 'D&D 2024', 'Pathfinder 2e', 'Pathfinder 1e', 'Call of Cthulhu', 'Daggerheart',
-  'Shadowdark / OSR', 'OSRIC (AD&D)', 'Lancer', 'Starfinder', 'Twilight: 2000',
+  'Shadowdark / OSR', 'OSRIC (AD&D)', 'Lancer', 'Starfinder', 'Traveller', 'Twilight: 2000',
   'System-Agnostic', 'Multi-System',
 ];
 const MAKER_TYPES = ['Indie', 'Small Team', 'Community', 'Studio'];
