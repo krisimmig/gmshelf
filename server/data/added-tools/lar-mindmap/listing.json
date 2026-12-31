@@ -1,0 +1,38 @@
+{
+  "name": "LAR - MindMap",
+  "tagline": "Mind map and relationship board module for Foundry VTT with linked documents, shared maps, and reputation tracking.",
+  "description": "LAR - MindMap is a system-agnostic Foundry VTT module for building interactive campaign boards and NPC or faction relationship maps. Cards can link to Foundry Actors, Journals, Items, Scenes, and Roll Tables, and boards sync live across connected players. It also includes a reputation sidebar, GM and player notes, and private player maps.",
+  "description_source": "directory",
+  "url": "https://github.com/Lovebringer-F/simple-mindmap",
+  "pricing_model": "Free",
+  "price_note": "Free module; optional Patreon support",
+  "platforms": [
+    "Desktop"
+  ],
+  "systems": [
+    "System-Agnostic"
+  ],
+  "categories": [
+    "vtt",
+    "campaign-managers",
+    "worldbuilding"
+  ],
+  "features": [
+    "Drag and drop Foundry Actors, Journals, Items, Scenes, and Roll Tables onto the canvas",
+    "Card nodes, text nodes, lockable groups, and cross-map links",
+    "Curved, straight, or orthogonal connections with labels and arrowheads",
+    "Real-time collaboration with shared maps and private player maps",
+    "Reputation sidebar tracking faction and NPC standing per character or party average",
+    "Hide maps, groups, or cards from players, search boards, and save camera views"
+  ],
+  "maker_type": "Indie",
+  "project_stage": "established",
+  "ai_used": "yes",
+  "open_source": true,
+  "screenshots": [
+    {
+      "file": "1.png",
+      "caption": "LAR - MindMap — official site preview"
+    }
+  ]
+}

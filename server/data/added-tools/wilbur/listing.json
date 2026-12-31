@@ -1,0 +1,30 @@
+{
+  "name": "Wilbur",
+  "tagline": "Free Windows terrain editor for adding realistic erosion and rivers to world map heightmaps.",
+  "description": "Wilbur is a Windows program for editing terrain heightmaps. Mapmakers use its erosion and river flow tools to give world maps natural-looking mountains and valleys before finishing them in another map editor.",
+  "description_source": "directory",
+  "url": "http://www.fracterra.com/wilbur.html",
+  "pricing_model": "Free",
+  "price_note": "Free download",
+  "platforms": [
+    "Desktop"
+  ],
+  "systems": [
+    "System-Agnostic"
+  ],
+  "categories": [
+    "world-maps"
+  ],
+  "features": [
+    "Erosion simulation and river flow calculation for heightmaps",
+    "Height painting brushes and image-processing filters for terrain",
+    "Imports and exports many common terrain file formats",
+    "Tutorials for turning a sea mask into full terrain",
+    "Runs on 64-bit Windows"
+  ],
+  "maker_type": "Indie",
+  "project_stage": "established",
+  "ai_used": "",
+  "open_source": false,
+  "screenshots": []
+}

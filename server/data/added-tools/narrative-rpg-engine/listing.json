@@ -1,0 +1,37 @@
+{
+  "name": "Narrative RPG Engine",
+  "tagline": "A solo mystery and roleplay sandbox where characters see and hear only from where they stand.",
+  "description": "Players explore illustrated 2D rooms in a solo mystery and roleplay sandbox. Characters move between rooms, react only to what they can see or hear, and keep separate opinions and secrets. The Windows build includes two playable worlds and a free Session Zero GM for creating new worlds.",
+  "description_source": "directory",
+  "url": "https://narel-twist.itch.io/2d-narrative-rpg-engine",
+  "pricing_model": "Freemium",
+  "price_note": "Free build; Web Campaign Studio via $6+ itch.io support or €6/month Patreon.",
+  "platforms": [
+    "Web",
+    "Desktop"
+  ],
+  "systems": [
+    "System-Agnostic"
+  ],
+  "categories": [
+    "vtt"
+  ],
+  "features": [
+    "Illustrated 2D rooms with doors, walls, and live Earshot rings",
+    "Map and Stage views for floorplan exploration or portrait conversations",
+    "Characters with independent opinions, secrets, and person-to-person rumors",
+    "Grouped scene actions plus freeform dialogue and /ooc questions",
+    "Session Zero GM and four starter packs for building new worlds",
+    "Free browser play and an offline Windows build"
+  ],
+  "maker_type": "Indie",
+  "project_stage": "early",
+  "ai_used": "yes",
+  "open_source": false,
+  "screenshots": [
+    {
+      "file": "1.png",
+      "caption": "Narrative RPG Engine — official site preview"
+    }
+  ]
+}

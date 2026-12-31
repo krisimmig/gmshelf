@@ -1,0 +1,38 @@
+{
+  "name": "Arcanum Adversaria",
+  "tagline": "A web toolkit for running Daggerheart games, with SRD search, encounter planning, and combat tracking.",
+  "description": "Arcanum Adversaria is a web-based toolkit for Daggerheart game masters. It includes a searchable library of SRD adversaries and environments, an encounter planner with a Battle Points calculator, and a live combat tracker for HP, Stress, Fear, and countdowns. It also provides loot, shop, and homebrew generators and campaign notes for sessions, NPCs, and world details.",
+  "description_source": "directory",
+  "url": "https://arcanum-adversaria.com/",
+  "pricing_model": "Freemium",
+  "price_note": "Free to use; optional supporter tier removes storage limits.",
+  "platforms": [
+    "Web"
+  ],
+  "systems": [
+    "Daggerheart"
+  ],
+  "categories": [
+    "combat-trackers",
+    "rules-references",
+    "encounter-builders"
+  ],
+  "features": [
+    "Searchable library of 264 SRD 2.0 adversaries and 47 environments",
+    "Encounter planner with a Battle Points calculator",
+    "Live combat tracker for HP, Stress, Fear, and countdowns",
+    "Shop builder for stocking, pricing, and selling SRD items",
+    "Loot, shop, and homebrew generators for adversaries, environments, and NPCs",
+    "Campaign manager for sessions, NPCs, economy, and encounters"
+  ],
+  "maker_type": "Indie",
+  "project_stage": "established",
+  "ai_used": "yes",
+  "open_source": false,
+  "screenshots": [
+    {
+      "file": "1.jpg",
+      "caption": "Arcanum Adversaria — official site preview"
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "name": "RPG Engine",
+  "tagline": "A self-hosted solo RPG web app where an LLM narrates and the app tracks rules, dice, and world state.",
+  "description": "A self-hosted web app for solo tabletop RPG play in which an LLM acts as the Dungeon Master. The app tracks characters, inventory, quests, relationships, maps, and combat in SQLite while the model narrates. It supports OpenRouter and OpenAI-compatible local servers such as Ollama and LM Studio.",
+  "description_source": "directory",
+  "url": "https://github.com/clyrander/RPG-Engine",
+  "pricing_model": "Free",
+  "price_note": "Free and open source.",
+  "platforms": [
+    "Web"
+  ],
+  "systems": [
+    "D&D 5e"
+  ],
+  "categories": [
+    "combat-trackers",
+    "dice",
+    "character-sheets"
+  ],
+  "features": [
+    "D&D 5e character sheets for levels 1 to 20",
+    "Initiative, turn order, and enemy tracking for fights",
+    "Dice rolls, damage, healing, spell slots, and XP calculated by the app",
+    "Structured tracking of inventory, relationships, quests, and places",
+    "Hex map and world details that change as days pass",
+    "Works with OpenRouter or OpenAI-compatible local servers"
+  ],
+  "maker_type": "Indie",
+  "project_stage": "early",
+  "ai_used": "",
+  "open_source": true,
+  "screenshots": []
+}

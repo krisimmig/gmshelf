@@ -10,7 +10,8 @@
     "start": "NODE_ENV=production node server/index.js",
     "seed": "node server/data/seed.js",
     "fetch-screenshots": "node server/scripts/fetch-screenshots.js",
-    "ingest-reddit": "node server/scripts/ingest-reddit.js"
+    "ingest-reddit": "node server/scripts/ingest-reddit.js",
+    "export-listings": "node server/scripts/export-listings.js"
   },
   "dependencies": {
     "better-sqlite3": "^11.7.0",

@@ -1,0 +1,40 @@
+{
+  "name": "Hexroll 5E",
+  "tagline": "Hexcrawl sandbox generator with linked hex maps, dungeons, settlements, NPCs, and quest hooks.",
+  "description": "Hexroll 5E generates a random D&D 5e sandbox in under a minute, with an interactive hex map, dungeon and settlement maps, NPCs, monsters, treasure, and quest hooks. It is the 5e conversion of Hexroll 2E, the OSR sandbox generator that won silver at the 2024 ENNIE Awards.",
+  "description_source": "directory",
+  "url": "https://5e.hexroll.app",
+  "pricing_model": "Freemium",
+  "price_note": "Free sandboxes are kept online for one month; Patreon subscribers get permanent storage and extra map themes",
+  "platforms": [
+    "Web"
+  ],
+  "systems": [
+    "D&D 5e"
+  ],
+  "categories": [
+    "generators",
+    "world-maps"
+  ],
+  "features": [
+    "Interactive hex map linked to generated dungeons, cities, towns, and villages",
+    "Add, remove, re-roll, or directly edit anything in the sandbox",
+    "Built-in VTT mode with tokens and hex-by-hex map reveal",
+    "Solo mode that hides spoilers and reveals the map as you explore",
+    "Downloadable snapshots for offline viewing in Hexroll Backpack"
+  ],
+  "maker_type": "Indie",
+  "project_stage": "established",
+  "ai_used": "",
+  "open_source": false,
+  "screenshots": [
+    {
+      "file": "1.jpg",
+      "caption": "Hexroll 5E — generated hex map with kingdoms and islands"
+    },
+    {
+      "file": "2.jpg",
+      "caption": "Hexroll 5E — generated dungeon room beside its map"
+    }
+  ]
+}

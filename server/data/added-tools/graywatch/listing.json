@@ -1,0 +1,31 @@
+{
+  "name": "Graywatch",
+  "tagline": "A 2D virtual tabletop for running D&D 5e games with maps, tokens, and integrated dice.",
+  "description": "Graywatch is a 2D virtual tabletop with maps, tokens, and an integrated dice roller. It implements the 2014 SRD and supports optional in-engine resolution for movement, attacks, spells, and saving throws. It is free to play and open source, with self-hosting allowed.",
+  "description_source": "directory",
+  "url": "https://play.pgflowai.com:8443/",
+  "pricing_model": "Free",
+  "price_note": "Free to play; open source and self-hostable",
+  "platforms": [
+    "Web"
+  ],
+  "systems": [
+    "D&D 5e"
+  ],
+  "categories": [
+    "vtt"
+  ],
+  "features": [
+    "Optional in-engine pathfinding, spells, attacks, and saving throws",
+    "Map metadata for terrain features, impassable walls, and fog of war",
+    "Split-level maps with high and low zones and ramp rules",
+    "Over 100 spell visual effects",
+    "Animated dice roller",
+    "Content sharing for campaigns, maps, and tokens"
+  ],
+  "maker_type": "Indie",
+  "project_stage": "new",
+  "ai_used": "yes",
+  "open_source": true,
+  "screenshots": []
+}

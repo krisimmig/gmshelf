@@ -1,0 +1,41 @@
+{
+  "name": "ValanarVTT",
+  "tagline": "A self-hosted virtual tabletop and worldbuilding website for tabletop campaigns.",
+  "description": "ValanarVTT is a self-hosted website that combines a worldbuilding wiki, a world map, a file drive, and a virtual tabletop. The tabletop includes battle maps, dynamic lighting, D&D 5e character sheets, SRD 5.1 and 5.2 content, a bestiary, and a procedural battle map editor. It installs on Windows or runs from source on macOS and Linux, and players on the same network can join from a browser.",
+  "description_source": "directory",
+  "url": "https://github.com/sleepjie/ValanarVTT",
+  "pricing_model": "Free",
+  "price_note": "Free and open source; no subscriptions or licence fees.",
+  "platforms": [
+    "Web",
+    "Desktop"
+  ],
+  "systems": [
+    "D&D 5e",
+    "D&D 2024",
+    "Multi-System"
+  ],
+  "categories": [
+    "vtt",
+    "worldbuilding",
+    "battlemaps"
+  ],
+  "features": [
+    "World map with tiled zoom, borders, routes, rivers, and party tokens",
+    "Wiki with page history, GM-only pages and paragraphs, and Markdown export",
+    "Virtual tabletop with dynamic lighting, walls, doors, fog of war, and pings",
+    "D&D 5e sheets, SRD 5.1 and 5.2 content, bestiary, spell and item cards, dice chat",
+    "Top-down and isometric battle map generator and editor",
+    "Drive-style file browser and in-world bookshelf library"
+  ],
+  "maker_type": "Indie",
+  "project_stage": "early",
+  "ai_used": "yes",
+  "open_source": true,
+  "screenshots": [
+    {
+      "file": "1.jpg",
+      "caption": "ValanarVTT — official site preview"
+    }
+  ]
+}

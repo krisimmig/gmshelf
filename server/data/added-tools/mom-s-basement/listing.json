@@ -1,0 +1,40 @@
+{
+  "name": "Mom’s Basement",
+  "tagline": "An AI game master runs a D&D 5e campaign for one to eight players.",
+  "description": "Mom’s Basement is an app where an AI game master creates the world and runs a D&D 5e campaign for up to eight players. Players can roll up a character and make visual rolls during sessions. It is a free beta with no ads, and players can submit bugs or rules issues from inside the app.",
+  "description_source": "directory",
+  "url": "https://play.findyourmonkey.com/",
+  "pricing_model": "Free",
+  "price_note": "Free beta, no ads",
+  "platforms": [
+    "Web",
+    "iOS",
+    "Android"
+  ],
+  "systems": [
+    "D&D 5e"
+  ],
+  "categories": [
+    "vtt",
+    "dice",
+    "character-sheets"
+  ],
+  "features": [
+    "AI game master creates the world and runs the session",
+    "Supports up to eight players per campaign",
+    "Runs on D&D 5e rules",
+    "Visual dice rolls",
+    "In-app character creation",
+    "In-app bug and rules issue reporting"
+  ],
+  "maker_type": "Indie",
+  "project_stage": "early",
+  "ai_used": "",
+  "open_source": false,
+  "screenshots": [
+    {
+      "file": "1.jpg",
+      "caption": "Mom’s Basement — official site preview"
+    }
+  ]
+}

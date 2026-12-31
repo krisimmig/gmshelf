@@ -1,0 +1,30 @@
+{
+  "name": "dScryb",
+  "tagline": "Library of read-aloud scene, monster, and spell descriptions with sound effects and music.",
+  "description": "dScryb is a searchable library of boxed text for GMs to read aloud, covering places, monsters, spells, and other fantasy scenes. Paid plans add the full text library, sound effects, music, and maps, and an official module brings the content into Foundry VTT.",
+  "description_source": "directory",
+  "url": "https://dscryb.com",
+  "pricing_model": "Freemium",
+  "price_note": "Over 900 free descriptions and 70 free sound effects; subscriptions unlock the full library",
+  "platforms": [
+    "Web"
+  ],
+  "systems": [
+    "System-Agnostic"
+  ],
+  "categories": [
+    "audio-ambience",
+    "generators"
+  ],
+  "features": [
+    "Over 15,500 pieces of boxed text on the Hero plan",
+    "Sound effects that players can trigger during the game",
+    "Music and ambience tracks from Michael Ghelfi Studios on the Composer plan",
+    "Official Foundry VTT module, including maps with pins, sounds, and walls"
+  ],
+  "maker_type": "Studio",
+  "project_stage": "established",
+  "ai_used": "",
+  "open_source": false,
+  "screenshots": []
+}

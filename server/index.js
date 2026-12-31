@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { getDb } from './db.js';
 import { seedDatabase, applyCatalogStages, migrateOpenSourcePricing, syncCategories } from './data/seed.js';
+import { importAddedTools } from './added-tools.js';
 import { attachUser } from './auth.js';
 import authRoutes from './routes/auth.js';
 import categoryRoutes from './routes/categories.js';
@@ -46,6 +47,7 @@ if (categoryMove) {
     console.log(`Not in the catalog, so check their categories by hand: ${categoryMove.submitted.join(', ')}`);
   }
 }
+importAddedTools(db);
 
 app.use(express.json({ limit: '2mb' }));
 app.use(cookieParser());

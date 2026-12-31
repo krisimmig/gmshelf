@@ -86,6 +86,15 @@ It skips posts it has handled before and links that are already listed or were r
 
 The export needs a `posts` list with `reddit_id`, `title`, `description`, `reddit_url`, `subreddit`, and `tool_urls` for each post.
 
+### Deploying newly added tools
+
+`server/data/catalog.js` only fills an empty database. Tools added later reach other instances through `server/data/added-tools/`, which has one folder per tool (`listing.json` and its images):
+
+1. On the instance where the tools were approved, run `npm run export-listings` and commit the result.
+2. Deploy as usual. On startup the server adds each tool it hasn't handled yet and logs what it added.
+
+Existing listings are never changed. A tool is skipped if its link is already listed or was rejected, and goes to the Queue if another listing has the same name. Each database remembers which tools it handled, so tools that are edited or deleted later stay that way and the folder never needs clearing.
+
 ## License
 
 MIT

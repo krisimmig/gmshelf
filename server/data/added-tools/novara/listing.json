@@ -1,0 +1,38 @@
+{
+  "name": "Novara",
+  "tagline": "A free desktop app for writing books, with characters, places, maps and notes beside the page.",
+  "description": "Novara is a desktop writing app that keeps characters, places, maps and notes beside the page. It includes a map maker, plotting canvases, and export to PDF, Word, EPUB, Markdown and other formats. It works offline and saves each book as a plain folder on the computer.",
+  "description_source": "directory",
+  "url": "https://grodondo.github.io/Novara/",
+  "pricing_model": "Free",
+  "price_note": "Free and open source under the Apache-2.0 license.",
+  "platforms": [
+    "Desktop",
+    "macOS"
+  ],
+  "systems": [
+    "System-Agnostic"
+  ],
+  "categories": [
+    "worldbuilding",
+    "world-maps"
+  ],
+  "features": [
+    "Built-in map maker for painting coastlines, raising mountains and placing towns",
+    "Character names light up in the text and open their own cards",
+    "Endless canvas for plotting with cards, characters and pictures connected by arrows",
+    "Exports to PDF, Word, EPUB, HTML, Markdown and plain text",
+    "Works offline and saves each book as a folder of plain files",
+    "Available in eight languages, with spell check for six"
+  ],
+  "maker_type": "Indie",
+  "project_stage": "early",
+  "ai_used": "yes",
+  "open_source": true,
+  "screenshots": [
+    {
+      "file": "1.png",
+      "caption": "Novara — official site preview"
+    }
+  ]
+}

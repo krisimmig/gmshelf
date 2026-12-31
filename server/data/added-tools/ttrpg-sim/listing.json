@@ -1,0 +1,39 @@
+{
+  "name": "TTRPG Sim",
+  "tagline": "A free browser-based virtual tabletop for running tabletop RPG sessions with friends.",
+  "description": "TTRPG Sim is a free browser-based virtual tabletop for playing tabletop RPGs with friends. Players bring maps and character sheets, set up walls, lighting and fog, and roll dice together. It supports D&D character options and Pathfinder 2e, and is in public beta.",
+  "description_source": "directory",
+  "url": "https://www.spawn.co/@zenithgamestudios/ttrpg-sim",
+  "pricing_model": "Free",
+  "price_note": "Free, with optional tips that give no gameplay perks.",
+  "platforms": [
+    "Web"
+  ],
+  "systems": [
+    "D&D 5e",
+    "D&D 2024",
+    "Pathfinder 2e"
+  ],
+  "categories": [
+    "vtt",
+    "character-sheets"
+  ],
+  "features": [
+    "Shared maps with walls, lighting, fog, and dice rolling",
+    "Editable character sheets with character backup import and export",
+    "Pathfinder 2e Remaster support with three-action turn tracking",
+    "Homebrew subclasses for 2014 and 2024 characters with custom spell lists",
+    "Runs in the browser with no download",
+    "Free, with optional tips that give no gameplay perks"
+  ],
+  "maker_type": "Indie",
+  "project_stage": "early",
+  "ai_used": "",
+  "open_source": false,
+  "screenshots": [
+    {
+      "file": "1.jpg",
+      "caption": "TTRPG Sim — official site preview"
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "name": "CueSpell",
+  "tagline": "CueSpell is a desktop music and ambience console for game masters who own their music.",
+  "description": "CueSpell is a desktop music and ambience console for game masters who own their music. It plays music files from folders, Plex, Jellyfin or Emby, and one button steps the music through boss walk-in, fight, epic, victory or defeat cues. It includes layered ambience with 200+ sound effects, works offline and runs alongside any VTT.",
+  "description_source": "directory",
+  "url": "https://cuespell.com/beta",
+  "pricing_model": "One-Time Purchase",
+  "price_note": "Paid app from 26 January 2027; beta testers get a full licence.",
+  "platforms": [
+    "Desktop",
+    "macOS"
+  ],
+  "systems": [
+    "System-Agnostic"
+  ],
+  "categories": [
+    "audio-ambience"
+  ],
+  "features": [
+    "Plays music files from local folders, Plex, Jellyfin or Emby",
+    "One-button stepping through boss walk-in, fight, epic, victory and defeat cues",
+    "Cue countdowns show when a track's big moment is coming",
+    "Layered ambience with 200+ sound effects",
+    "Works offline alongside any VTT",
+    "Runs on Windows 10/11 or Apple Silicon Mac"
+  ],
+  "maker_type": "Indie",
+  "project_stage": "early",
+  "ai_used": "yes",
+  "open_source": false,
+  "screenshots": [
+    {
+      "file": "1.jpg",
+      "caption": "CueSpell — official site preview"
+    }
+  ]
+}

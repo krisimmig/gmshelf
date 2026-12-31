@@ -1,0 +1,32 @@
+{
+  "name": "PDF Forge",
+  "tagline": "PDF Forge is an offline desktop PDF workbench for reading and organizing TTRPG rulebooks with 29 local tools.",
+  "description": "PDF Forge is an offline desktop PDF workbench for TTRPG players and Game Masters on Windows, macOS, and Linux. It includes 29 local tools, a tabbed reader, and a GM portal for pinned pages and persistent session notes. Files are processed on-device with no uploads, accounts, or telemetry, and every operation writes a new file.",
+  "description_source": "directory",
+  "url": "https://github.com/burakygzgll/pdf-forge",
+  "pricing_model": "Free",
+  "price_note": "Free download; no account required.",
+  "platforms": [
+    "Desktop",
+    "macOS"
+  ],
+  "systems": [
+    "System-Agnostic"
+  ],
+  "categories": [
+    "rules-references"
+  ],
+  "features": [
+    "29 local PDF tools for organizing, converting, and optimizing files",
+    "Tabbed reader with 1- or 2-page spread view and Normal, Dark, and Sepia modes",
+    "GM portal for pinning pages and attaching persistent session notes",
+    "TOC tools for generating, importing, and embedding tables of contents",
+    "TTRPG Toolkit for rulebook optimization, chapter splitting, ink-saving, and VTT assets",
+    "Runs offline with no uploads, accounts, or telemetry"
+  ],
+  "maker_type": "Indie",
+  "project_stage": "new",
+  "ai_used": "yes",
+  "open_source": false,
+  "screenshots": []
+}

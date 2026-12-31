@@ -1,0 +1,33 @@
+{
+  "name": "Arcane Grimoire",
+  "tagline": "A Windows desktop workspace for Dungeon Masters to build worlds and manage campaigns.",
+  "description": "Arcane Grimoire is a Windows desktop workspace for Dungeon Masters that combines worldbuilding, map creation, campaign management, NPC tracking, and encounter tools. It runs locally from a portable ZIP and includes encrypted offline exports for player-safe journals and handouts. Live player synchronization is not included in the current beta.",
+  "description_source": "directory",
+  "url": "https://northlinecreativelabs.com/arcane-grimoire",
+  "pricing_model": "Free",
+  "price_note": "Free during beta; beta testers get access free when it releases.",
+  "platforms": [
+    "Desktop"
+  ],
+  "systems": [
+    "System-Agnostic"
+  ],
+  "categories": [
+    "combat-trackers",
+    "campaign-managers",
+    "worldbuilding"
+  ],
+  "features": [
+    "World and map studio for generating worlds with cities, terrain, roads, and rivers",
+    "NPC, quest, location, note, and relationship tracking",
+    "Encounter tools with initiative, HP, conditions, and concentration tracking",
+    "Draggable relationship web connecting characters, cities, and factions",
+    "Offline encrypted exports for player journals, lore, and handouts",
+    "Portable Windows 64-bit build that runs locally"
+  ],
+  "maker_type": "Indie",
+  "project_stage": "early",
+  "ai_used": "",
+  "open_source": false,
+  "screenshots": []
+}

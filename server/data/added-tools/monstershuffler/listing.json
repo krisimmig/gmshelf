@@ -1,0 +1,36 @@
+{
+  "name": "Monstershuffler",
+  "tagline": "Web D&D 5e monster editor and NPC generator with statblocks that scale across challenge ratings.",
+  "description": "Create and customize D&D 5e monsters, generate NPCs, and browse community creations. Build editable stat blocks that scale to your adventure.",
+  "description_source": "website",
+  "url": "https://monstershuffler.com",
+  "pricing_model": "Free",
+  "price_note": "Free; optional Patreon support",
+  "platforms": [
+    "Web"
+  ],
+  "systems": [
+    "D&D 5e",
+    "D&D 2024"
+  ],
+  "categories": [
+    "homebrew-statblocks",
+    "generators"
+  ],
+  "features": [
+    "Scales a monster's stats to a wide range of challenge ratings",
+    "Adds classes and templates to a base statblock and recalculates every stat",
+    "Generates NPCs with statblocks, backstory hooks, and roleplay details",
+    "Includes 2024 SRD monsters and a library of community creations"
+  ],
+  "maker_type": "Indie",
+  "project_stage": "established",
+  "ai_used": "",
+  "open_source": false,
+  "screenshots": [
+    {
+      "file": "1.webp",
+      "caption": "Monstershuffler — official site preview"
+    }
+  ]
+}

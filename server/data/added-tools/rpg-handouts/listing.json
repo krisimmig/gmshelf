@@ -1,0 +1,36 @@
+{
+  "name": "RPG Handouts",
+  "tagline": "Turns Markdown notes into printable, themed PDF handouts for tabletop RPG players.",
+  "description": "A free web tool from md2pdf.me that turns Markdown notes into printable one-page PDF handouts for tabletop games. GMs pick one of eleven themed styles — such as a devil's contract, a letter found on a body, a royal decree, a ship's log or a job file — edit the names and secrets, and download the PDF. Nothing is uploaded, and the developer says more styles and features like accounts and customizations are planned if there is interest.",
+  "description_source": "directory",
+  "url": "https://md2pdf.me/rpg-handouts/",
+  "pricing_model": "Free",
+  "price_note": "Free, and nothing is uploaded.",
+  "platforms": [
+    "Web"
+  ],
+  "systems": [
+    "System-Agnostic"
+  ],
+  "categories": [
+    "homebrew-statblocks"
+  ],
+  "features": [
+    "Eleven themed one-page handout styles, including contracts, letters, wanted posters, case files and newspapers",
+    "Opens each style's handout in the converter, ready to edit names, places and secrets",
+    "Downloads the finished handout as a PDF",
+    "Renders Markdown input such as headings, lists, tables and footnotes",
+    "Nothing is uploaded; the site describes it as free and private",
+    "Some styles use their own paper colour in Chrome, Edge or Firefox on a computer, with a white paper option for printing"
+  ],
+  "maker_type": "Indie",
+  "project_stage": "early",
+  "ai_used": "",
+  "open_source": false,
+  "screenshots": [
+    {
+      "file": "1.png",
+      "caption": "RPG Handouts — official site preview"
+    }
+  ]
+}

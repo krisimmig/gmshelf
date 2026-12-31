@@ -1,0 +1,31 @@
+{
+  "name": "Loot Generator",
+  "tagline": "Generates D&D 5e items with strange magical effects for on-the-spot loot.",
+  "description": "A free web app that generates D&D 5e items, each with one strange magical effect, made for tables that care more about fun than balance. Items have no stats, and the DM decides how they work. Users roll eight items at a time, save favorites into folders, add their own items, and look up regular 5e equipment. An account is required to save items.",
+  "description_source": "directory",
+  "url": "https://loot-generator-app-750ed32a4613.herokuapp.com/",
+  "pricing_model": "Free",
+  "price_note": "Free, with no ads.",
+  "platforms": [
+    "Web"
+  ],
+  "systems": [
+    "D&D 5e"
+  ],
+  "categories": [
+    "rules-references",
+    "generators"
+  ],
+  "features": [
+    "Rolls eight items at a time",
+    "Saves liked items into folders",
+    "Lets users add their own items",
+    "Includes a lookup for regular 5e equipment",
+    "Picks effects from a prewritten list rather than generating them with AI when rolling"
+  ],
+  "maker_type": "Indie",
+  "project_stage": "early",
+  "ai_used": "yes",
+  "open_source": false,
+  "screenshots": []
+}

@@ -1,0 +1,34 @@
+{
+  "name": "DNDNames",
+  "tagline": "D&D name generators plus random lair actions, traps, NPCs, magic items, and side quests.",
+  "description": "Generate unique, professionally written Dungeons & Dragons names instantly. Free tools and generators for every race, class, and campaign need.",
+  "description_source": "website",
+  "url": "https://www.dndnames.com",
+  "pricing_model": "Free",
+  "price_note": "Free; supported by affiliate links",
+  "platforms": [
+    "Web"
+  ],
+  "systems": [
+    "D&D 5e"
+  ],
+  "categories": [
+    "generators"
+  ],
+  "features": [
+    "Name generators for D&D species, monsters, places, shops, and factions",
+    "Lair action and legendary action generators for boss monsters",
+    "Generators for traps, NPCs, side quests, hoards, magic items, and weather",
+    "Extra table tools including an initiative tracker, dice roller, and loot splitter"
+  ],
+  "maker_type": "Indie",
+  "project_stage": "established",
+  "ai_used": "",
+  "open_source": false,
+  "screenshots": [
+    {
+      "file": "1.png",
+      "caption": "DNDNames — official site preview"
+    }
+  ]
+}

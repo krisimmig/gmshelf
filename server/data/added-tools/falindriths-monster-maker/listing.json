@@ -1,0 +1,35 @@
+{
+  "name": "Falindrith's Monster Maker",
+  "tagline": "Open-source D&D 5e statblock builder with automatic CR estimates and Homebrewery, LaTeX, and PNG export.",
+  "description": "A monster builder and generator for 5th Edition Dungeons and Dragons. Effortlessly create a monster with tools for automatically computing CR, formatting a statblock, and managing your monster actions and traits.",
+  "description_source": "website",
+  "url": "https://ebshimizu.github.io/5emm/",
+  "pricing_model": "Free",
+  "price_note": "Free and open source (MIT)",
+  "platforms": [
+    "Web"
+  ],
+  "systems": [
+    "D&D 5e"
+  ],
+  "categories": [
+    "homebrew-statblocks"
+  ],
+  "features": [
+    "Estimates CR as you edit and explains each part of the calculation",
+    "Imports SRD and other OGL monsters from Open5e for editing",
+    "Reusable templates for attacks, traits, and actions, plus custom spells",
+    "Exports to JSON, Markdown (Homebrewery/GM Binder), LaTeX, PNG, and Tarrasque.io",
+    "Shares monsters by link; work is saved in the browser"
+  ],
+  "maker_type": "Community",
+  "project_stage": "established",
+  "ai_used": "",
+  "open_source": true,
+  "screenshots": [
+    {
+      "file": "1.jpg",
+      "caption": "Falindrith's Monster Maker — statblock editor with CR estimate breakdown"
+    }
+  ]
+}

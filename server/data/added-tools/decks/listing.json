@@ -1,0 +1,31 @@
+{
+  "name": "Decks",
+  "tagline": "A browser card table for importing your own image decks, shuffling, and drawing cards.",
+  "description": "Decks is a browser-based card table for drawing from card decks made of image files. Users import folders of card images, shuffle, draw, undo draws, and view cards drawn since the last shuffle. The app includes no cards, stores imported images locally in the browser, and works offline when installed.",
+  "description_source": "directory",
+  "url": "https://pdw68.github.io/decks/",
+  "pricing_model": "Free",
+  "price_note": "Free and open source under the MIT license.",
+  "platforms": [
+    "Web"
+  ],
+  "systems": [
+    "System-Agnostic"
+  ],
+  "categories": [
+    "generators"
+  ],
+  "features": [
+    "Imports folders of card images (PNG, JPEG, WebP, or GIF) as named decks.",
+    "Stores imported card images in browser storage on the user's device.",
+    "Draws random cards using the browser's cryptographic random number generator and an unbiased Fisher–Yates shuffle.",
+    "Supports shuffle, undo draw, and a Drawn cards view labelled by deck.",
+    "Works offline after installation and includes keyboard shortcuts.",
+    "Uses an image named back or cardback as the deck's card back."
+  ],
+  "maker_type": "Indie",
+  "project_stage": "new",
+  "ai_used": "yes",
+  "open_source": true,
+  "screenshots": []
+}
