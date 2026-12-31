@@ -70,6 +70,7 @@ export const api = {
 
   // Moderation (Admin)
   getModeration: () => request('/api/moderation'),
+  getStats: () => request('/api/moderation/stats'),
   approveSubmission: (id) => request(`/api/moderation/submissions/${id}/approve`, { method: 'POST' }),
   rejectSubmission: (id, reason) =>
     request(`/api/moderation/submissions/${id}/reject`, { method: 'POST', body: { reason } }),

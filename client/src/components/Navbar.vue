@@ -28,6 +28,9 @@
           >
             Queue<span v-if="pendingModCount > 0"> ({{ pendingModCount }})</span>
           </button>
+          <a v-if="user.role === 'admin'" href="/admin/stats" class="btn btn-sm" @click="onStatsClick">
+            Statistics
+          </a>
 
           <button class="btn btn-ghost btn-sm" @click="$emit('logout')">
             Sign out
@@ -52,12 +55,21 @@ const props = defineProps({
   user: { type: Object, default: null },
 });
 
-const emit = defineEmits(['open-submit', 'open-auth', 'open-moderation', 'logout', 'reset-home']);
+const emit = defineEmits(['open-submit', 'open-auth', 'open-moderation', 'open-stats', 'logout', 'reset-home']);
 
-function onBrandClick(e) {
+// Lets modified clicks open the link in a new tab as usual.
+function handleLinkClick(e, event) {
   if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
   e.preventDefault();
-  emit('reset-home');
+  emit(event);
+}
+
+function onBrandClick(e) {
+  handleLinkClick(e, 'reset-home');
+}
+
+function onStatsClick(e) {
+  handleLinkClick(e, 'open-stats');
 }
 
 const pendingModCount = computed(() => {

@@ -220,6 +220,7 @@ code {
   color: var(--ink-primary);
   font-size: 0.86rem;
   font-weight: 500;
+  line-height: normal;
   white-space: nowrap;
 }
 

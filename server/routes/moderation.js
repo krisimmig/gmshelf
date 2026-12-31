@@ -23,6 +23,7 @@ router.get('/', (_req, res) => {
     SELECT
       a.id, a.slug, a.name, a.tagline, a.description, a.url, a.created_at, a.updated_at,
       u.username, u.email,
+      (SELECT ip.source_url FROM ingested_posts ip WHERE ip.app_id = a.id LIMIT 1) AS source_url,
       (SELECT GROUP_CONCAT(c.name, ', ')
          FROM app_categories ac JOIN categories c ON c.id = ac.category_id
         WHERE ac.app_id = a.id) AS category_names
@@ -65,6 +66,82 @@ router.get('/', (_req, res) => {
   `).all();
 
   res.json({ submissions, claims, suggestions });
+});
+
+// GET /api/moderation/stats — totals for the admin statistics page
+router.get('/stats', (_req, res) => {
+  const db = getDb();
+
+  const tools = db.prepare(`
+    SELECT
+      COUNT(*) AS published,
+      COUNT(*) FILTER (WHERE claim_status = 'verified') AS verified,
+      COUNT(*) FILTER (WHERE open_source = 1) AS open_source,
+      COUNT(*) FILTER (WHERE created_at >= datetime('now', '-30 days')) AS added_30d,
+      COUNT(*) FILTER (WHERE id NOT IN (SELECT app_id FROM app_screenshots)) AS without_screenshot
+    FROM apps
+    WHERE review_status = 'published'
+  `).get();
+
+  const community = db.prepare(`
+    SELECT
+      (SELECT COUNT(*) FROM upvotes) AS upvotes,
+      (SELECT COUNT(*) FROM upvotes WHERE created_at >= datetime('now', '-30 days')) AS upvotes_30d,
+      (SELECT COUNT(*) FROM comments) AS comments,
+      (SELECT COUNT(*) FROM comments WHERE created_at >= datetime('now', '-30 days')) AS comments_30d,
+      (SELECT COUNT(*) FROM users) AS users,
+      (SELECT COUNT(*) FROM users WHERE created_at >= datetime('now', '-30 days')) AS users_30d
+  `).get();
+
+  // Admins' own submissions and the seeded catalog never go through the queue, so they
+  // don't count as accepted. Waiting time runs from the last (re)submission.
+  const submissions = db.prepare(`
+    SELECT
+      COUNT(*) FILTER (WHERE a.review_status = 'pending') AS waiting,
+      MIN(CASE WHEN a.review_status = 'pending' THEN a.updated_at END) AS oldest,
+      COUNT(*) FILTER (WHERE a.review_status = 'published' AND u.role != 'admin') AS accepted,
+      COUNT(*) FILTER (WHERE a.review_status = 'rejected') AS rejected
+    FROM apps a
+    LEFT JOIN users u ON u.id = a.submitted_by
+  `).get();
+
+  const claims = db.prepare(`
+    SELECT
+      COUNT(*) FILTER (WHERE status = 'pending') AS waiting,
+      MIN(CASE WHEN status = 'pending' THEN created_at END) AS oldest,
+      COUNT(*) FILTER (WHERE status = 'approved') AS accepted,
+      COUNT(*) FILTER (WHERE status = 'rejected') AS rejected
+    FROM claim_requests
+  `).get();
+
+  const suggestions = db.prepare(`
+    SELECT
+      COUNT(*) FILTER (WHERE status = 'open') AS waiting,
+      MIN(CASE WHEN status = 'open' THEN created_at END) AS oldest,
+      COUNT(*) FILTER (WHERE status = 'resolved') AS accepted
+    FROM edit_suggestions
+  `).get();
+
+  const topTools = db.prepare(`
+    SELECT a.slug, a.name, COUNT(*) AS upvotes
+    FROM upvotes v
+    JOIN apps a ON a.id = v.app_id
+    WHERE a.review_status = 'published'
+    GROUP BY a.id
+    ORDER BY upvotes DESC, a.name COLLATE NOCASE ASC
+    LIMIT 10
+  `).all();
+
+  const categories = db.prepare(`
+    SELECT c.slug, c.name, COUNT(a.id) AS tools
+    FROM categories c
+    LEFT JOIN app_categories ac ON ac.category_id = c.id
+    LEFT JOIN apps a ON a.id = ac.app_id AND a.review_status = 'published'
+    GROUP BY c.id
+    ORDER BY tools DESC, c.sort_order ASC
+  `).all();
+
+  res.json({ tools, community, queue: { submissions, claims, suggestions }, top_tools: topTools, categories });
 });
 
 // POST /api/moderation/submissions/:id/approve — publish a submitted listing

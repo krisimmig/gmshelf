@@ -5,6 +5,7 @@
       @open-submit="openCreateModal"
       @open-auth="openAuth"
       @open-moderation="moderationModalOpen = true"
+      @open-stats="navigateToStats"
       @logout="handleLogout"
       @reset-home="handleResetHome"
     />
@@ -22,6 +23,16 @@
         @edit-app="openEditModal"
         @open-auth="openAuth"
         @toast="showToast"
+      />
+
+      <StatsPage
+        v-else-if="statsOpen"
+        :user="authState.user"
+        :auth-loaded="authState.loaded"
+        :reload-key="detailReloadKey"
+        @open-auth="openAuth"
+        @open-queue="moderationModalOpen = true"
+        @open-app="navigateToTool"
       />
 
       <template v-else>
@@ -165,12 +176,19 @@ import Navbar from './components/Navbar.vue';
 import FilterBar from './components/FilterBar.vue';
 import AppCard from './components/AppCard.vue';
 import ToolDetailPage from './components/ToolDetailPage.vue';
+import StatsPage from './components/StatsPage.vue';
 import SubmitAppModal from './components/SubmitAppModal.vue';
 import AuthModal from './components/AuthModal.vue';
 import ModerationModal from './components/ModerationModal.vue';
 import ClaimInviteModal from './components/ClaimInviteModal.vue';
 
 const DEFAULT_TITLE = 'GMShelf — Digital TTRPG resources';
+const STATS_TITLE = 'Statistics — GMShelf';
+const STATS_PATH = '/admin/stats';
+
+function isStatsLocation() {
+  return window.location.pathname.replace(/\/+$/, '') === STATS_PATH;
+}
 
 function parseToolSlugFromLocation() {
   const url = new URL(window.location.href);
@@ -199,6 +217,9 @@ const appsLoaded = ref(false);
 const loading = ref(true);
 
 const selectedSlug = ref(parseToolSlugFromLocation());
+const statsOpen = ref(isStatsLocation());
+// The directory list is showing (not a tool page or the statistics page).
+const onList = computed(() => !selectedSlug.value && !statsOpen.value);
 const detailReloadKey = ref(0);
 const submitModalOpen = ref(false);
 const editingApp = ref(null);
@@ -216,7 +237,7 @@ let fetchSeq = 0;
 let immediateSearchNext = false;
 
 const filters = reactive(
-  selectedSlug.value ? defaultFilters() : parseFiltersFromSearch(window.location.search)
+  onList.value ? parseFiltersFromSearch(window.location.search) : defaultFilters()
 );
 
 const filterSearchQuery = computed(() => buildFilterSearch(filters));
@@ -261,7 +282,7 @@ function applyFilters(next) {
 }
 
 function syncUrlWithFilters() {
-  if (selectedSlug.value) return;
+  if (!onList.value) return;
   const nextSearch = buildFilterSearch(filters, window.location.search);
   const nextUrl = `/${nextSearch}${window.location.hash}`;
   const currentUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
@@ -332,15 +353,29 @@ async function fetchApps() {
   }
 }
 
-function navigateToTool(slug, { replace = false } = {}) {
-  if (!selectedSlug.value) {
-    if (searchTimer) {
-      clearTimeout(searchTimer);
-      searchTimer = null;
-      syncUrlWithFilters();
-    }
-    savedListScrollY = window.scrollY;
+// Before opening another page: puts pending search text in the URL and remembers the scroll position.
+function leaveList() {
+  if (!onList.value) return;
+  if (searchTimer) {
+    clearTimeout(searchTimer);
+    searchTimer = null;
+    syncUrlWithFilters();
   }
+  savedListScrollY = window.scrollY;
+}
+
+function navigateToStats() {
+  leaveList();
+  selectedSlug.value = null;
+  statsOpen.value = true;
+  document.title = STATS_TITLE;
+  if (!isStatsLocation()) window.history.pushState({}, '', STATS_PATH);
+  window.scrollTo(0, 0);
+}
+
+function navigateToTool(slug, { replace = false } = {}) {
+  leaveList();
+  statsOpen.value = false;
   selectedSlug.value = slug;
   const targetPath = `/tool/${encodeURIComponent(slug)}`;
   if (window.location.pathname !== targetPath) {
@@ -351,8 +386,9 @@ function navigateToTool(slug, { replace = false } = {}) {
 }
 
 async function navigateHome({ reset = false, replace = false } = {}) {
-  const wasOnTool = Boolean(selectedSlug.value);
+  const wasOnList = onList.value;
   selectedSlug.value = null;
+  statsOpen.value = false;
   document.title = DEFAULT_TITLE;
 
   if (reset) {
@@ -371,7 +407,7 @@ async function navigateHome({ reset = false, replace = false } = {}) {
     await fetchApps();
   }
 
-  if (wasOnTool) {
+  if (!wasOnList) {
     await nextTick();
     window.scrollTo(0, reset ? 0 : savedListScrollY);
   }
@@ -380,7 +416,10 @@ async function navigateHome({ reset = false, replace = false } = {}) {
 function handlePopState() {
   const slug = parseToolSlugFromLocation();
   selectedSlug.value = slug;
-  if (!slug) {
+  statsOpen.value = isStatsLocation();
+  if (statsOpen.value) {
+    document.title = STATS_TITLE;
+  } else if (!slug) {
     document.title = DEFAULT_TITLE;
     if (searchTimer) {
       clearTimeout(searchTimer);
@@ -419,7 +458,7 @@ function openAuth(mode = 'login') {
 }
 
 async function handleAuthenticated() {
-  if (appsLoaded.value || !selectedSlug.value) await fetchApps();
+  if (appsLoaded.value || onList.value) await fetchApps();
   openRequestedQueue();
 }
 
@@ -432,7 +471,7 @@ function openRequestedQueue() {
 async function handleLogout() {
   await logoutUser();
   showToast('Signed out.');
-  if (appsLoaded.value || !selectedSlug.value) await fetchApps();
+  if (appsLoaded.value || onList.value) await fetchApps();
 }
 
 function openAppDetail(app) {
@@ -532,7 +571,7 @@ watch(
       clearTimeout(searchTimer);
       searchTimer = null;
     }
-    if (selectedSlug.value && !appsLoaded.value) return;
+    if (!onList.value && !appsLoaded.value) return;
 
     const onlySearchChanged =
       nextVal[0] !== prevVal[0] &&
@@ -555,10 +594,11 @@ watch(
 
 onMounted(async () => {
   window.addEventListener('popstate', handlePopState);
+  if (statsOpen.value) document.title = STATS_TITLE;
 
   await refreshAuth();
   const tasks = [fetchCategories()];
-  if (!selectedSlug.value) tasks.push(fetchApps());
+  if (onList.value) tasks.push(fetchApps());
   await Promise.all(tasks);
 
   const url = new URL(window.location.href);
