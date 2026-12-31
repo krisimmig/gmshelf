@@ -8,10 +8,10 @@ const USER_AGENT =
 const HTML_TIMEOUT_MS = 4500;
 const ICON_TIMEOUT_MS = 4500;
 const MAX_HTML_BYTES = 160 * 1024;
-const MAX_ICON_BYTES = 512 * 1024;
+const MAX_ICON_BYTES = 2 * 1024 * 1024;
 const MIN_ICON_BYTES = 32;
 const MAX_REDIRECTS = 5;
-const MAX_CANDIDATES_TO_TRY = 5;
+const MAX_CANDIDATES_TO_TRY = 6;
 const MAX_CONCURRENT_FETCHES = 6;
 
 const HIT_TTL_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
@@ -22,13 +22,13 @@ function isPrivateIpv4(ip) {
   if (parts.length !== 4 || parts.some((n) => !Number.isInteger(n) || n < 0 || n > 255)) {
     return true;
   }
-  const [a, b] = parts;
+  const [a, b, c] = parts;
   if (a === 0 || a === 10 || a === 127) return true;
   if (a === 100 && b >= 64 && b <= 127) return true; // CGNAT 100.64.0.0/10
   if (a === 169 && b === 254) return true; // Link-local
   if (a === 172 && b >= 16 && b <= 31) return true;
   if (a === 192 && b === 168) return true;
-  if (a === 192 && b === 0) return true;
+  if (a === 192 && b === 0 && (c === 0 || c === 2)) return true; // 192.0.0.0/24 & TEST-NET-1
   if (a === 198 && (b === 18 || b === 19)) return true; // Benchmarking
   if (a >= 224) return true; // Multicast & reserved
   return false;
@@ -374,7 +374,9 @@ export function extractFaviconCandidates(html, baseUrl) {
   // Add standard root fallbacks after declared <link> icons
   try {
     const origin = new URL(baseUrl).origin;
+    pushCandidate(`${origin}/favicon.svg`, 45);
     pushCandidate(`${origin}/apple-touch-icon.png`, 40);
+    pushCandidate(`${origin}/favicon.png`, 30);
     pushCandidate(`${origin}/favicon.ico`, 20);
   } catch {
     // ignore invalid baseUrl

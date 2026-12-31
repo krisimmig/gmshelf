@@ -293,4 +293,12 @@ export function initSchema(db) {
       WHERE LENGTH(TRIM(COALESCE(review, ''))) > 0;
     `);
   }
+
+  // Clear cached favicon misses once after improving fetcher rules (WordPress CDN IPs, larger icons, /favicon.svg)
+  if (!db.prepare(`SELECT 1 FROM app_meta WHERE key = 'favicons_retry_misses_v2'`).get()) {
+    db.transaction(() => {
+      db.prepare(`DELETE FROM app_favicons WHERE status = 'miss'`).run();
+      db.prepare(`INSERT INTO app_meta (key, value) VALUES ('favicons_retry_misses_v2', datetime('now'))`).run();
+    })();
+  }
 }
