@@ -15,6 +15,7 @@
         :slug="selectedSlug"
         :user="authState.user"
         :reload-key="detailReloadKey"
+        :back-href="listHref"
         @back="navigateHome()"
         @updated="handleAppScoreUpdated"
         @deleted="handleAppDeleted"
@@ -52,6 +53,9 @@
           <div class="results-meta">
             <div class="results-meta-left">
               <span>{{ apps.length }} {{ apps.length === 1 ? 'tool' : 'tools' }}</span>
+              <button v-if="filterSearchQuery" type="button" class="text-link" @click="copyFilterLink">
+                Copy link
+              </button>
               <button v-if="hasActiveFilters" type="button" class="text-link" @click="resetFilters">
                 Clear filters
               </button>
@@ -151,6 +155,12 @@
 import { ref, reactive, computed, watch, nextTick, onMounted, onUnmounted } from 'vue';
 import { api } from './api.js';
 import { authState, refreshAuth, logoutUser } from './stores/auth.js';
+import {
+  defaultFilters,
+  parseFiltersFromSearch,
+  buildFilterSearch,
+  reconcileSystemNames,
+} from './filterQuery.js';
 import Navbar from './components/Navbar.vue';
 import FilterBar from './components/FilterBar.vue';
 import AppCard from './components/AppCard.vue';
@@ -202,20 +212,15 @@ const toastMessage = ref('');
 let toastTimer = null;
 let searchTimer = null;
 let savedListScrollY = 0;
+let fetchSeq = 0;
+let immediateSearchNext = false;
 
-const filters = reactive({
-  search: '',
-  categories: [],
-  systems: [],
-  platforms: [],
-  pricing: [],
-  stages: [],
-  verifiedOnly: false,
-  openSourceOnly: false,
-  hideAi: false,
-  includeAgnostic: true,
-  sort: 'most_upvoted',
-});
+const filters = reactive(
+  selectedSlug.value ? defaultFilters() : parseFiltersFromSearch(window.location.search)
+);
+
+const filterSearchQuery = computed(() => buildFilterSearch(filters));
+const listHref = computed(() => `/${filterSearchQuery.value}`);
 
 const hasActiveFilters = computed(
   () =>
@@ -230,6 +235,57 @@ const hasActiveFilters = computed(
     filters.hideAi
 );
 
+function listsEqual(a, b) {
+  return a.length === b.length && a.every((v, i) => v === b[i]);
+}
+
+function applyFilters(next) {
+  let changed = false;
+  if (filters.search !== next.search) {
+    filters.search = next.search;
+    changed = true;
+  }
+  for (const key of ['categories', 'systems', 'platforms', 'pricing', 'stages']) {
+    if (!listsEqual(filters[key], next[key])) {
+      filters[key] = [...next[key]];
+      changed = true;
+    }
+  }
+  for (const key of ['verifiedOnly', 'openSourceOnly', 'hideAi', 'includeAgnostic', 'sort']) {
+    if (filters[key] !== next[key]) {
+      filters[key] = next[key];
+      changed = true;
+    }
+  }
+  return changed;
+}
+
+function syncUrlWithFilters() {
+  if (selectedSlug.value) return;
+  const nextSearch = buildFilterSearch(filters, window.location.search);
+  const nextUrl = `/${nextSearch}${window.location.hash}`;
+  const currentUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+  if (nextUrl !== currentUrl) {
+    window.history.replaceState({}, '', nextUrl);
+  }
+}
+
+async function copyFilterLink() {
+  if (searchTimer) {
+    clearTimeout(searchTimer);
+    searchTimer = null;
+    syncUrlWithFilters();
+    fetchApps();
+  }
+  const shareUrl = `${window.location.origin}${listHref.value}`;
+  try {
+    await navigator.clipboard.writeText(shareUrl);
+    showToast('Filter link copied.');
+  } catch {
+    showToast('Copy the URL from the address bar.');
+  }
+}
+
 function showToast(msg) {
   toastMessage.value = msg;
   if (toastTimer) clearTimeout(toastTimer);
@@ -242,9 +298,14 @@ async function fetchCategories() {
   const data = await api.getCategories();
   categories.value = data.categories;
   systems.value = data.systems || [];
+  const normalizedSystems = reconcileSystemNames(filters.systems, systems.value);
+  if (!listsEqual(filters.systems, normalizedSystems)) {
+    filters.systems = normalizedSystems;
+  }
 }
 
 async function fetchApps() {
+  const seq = ++fetchSeq;
   loading.value = !appsLoaded.value;
   try {
     const data = await api.getApps({
@@ -260,17 +321,24 @@ async function fetchApps() {
       includeAgnostic: filters.includeAgnostic ? 'true' : 'false',
       sort: filters.sort,
     });
+    if (seq !== fetchSeq) return;
     apps.value = data.apps;
     appsLoaded.value = true;
   } catch (err) {
+    if (seq !== fetchSeq) return;
     showToast(err.message || 'Failed to load tools');
   } finally {
-    loading.value = false;
+    if (seq === fetchSeq) loading.value = false;
   }
 }
 
 function navigateToTool(slug, { replace = false } = {}) {
   if (!selectedSlug.value) {
+    if (searchTimer) {
+      clearTimeout(searchTimer);
+      searchTimer = null;
+      syncUrlWithFilters();
+    }
     savedListScrollY = window.scrollY;
   }
   selectedSlug.value = slug;
@@ -287,14 +355,16 @@ async function navigateHome({ reset = false, replace = false } = {}) {
   selectedSlug.value = null;
   document.title = DEFAULT_TITLE;
 
-  if (window.location.pathname !== '/' || window.location.search) {
-    if (replace) window.history.replaceState({}, '', '/');
-    else window.history.pushState({}, '', '/');
-  }
-
   if (reset) {
     resetFilters();
     savedListScrollY = 0;
+  }
+
+  const targetUrl = `/${buildFilterSearch(filters)}`;
+  const currentUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+  if (currentUrl !== targetUrl) {
+    if (replace) window.history.replaceState({}, '', targetUrl);
+    else window.history.pushState({}, '', targetUrl);
   }
 
   if (!appsLoaded.value) {
@@ -312,7 +382,16 @@ function handlePopState() {
   selectedSlug.value = slug;
   if (!slug) {
     document.title = DEFAULT_TITLE;
-    if (!appsLoaded.value) fetchApps();
+    if (searchTimer) {
+      clearTimeout(searchTimer);
+      searchTimer = null;
+    }
+    immediateSearchNext = true;
+    const changed = applyFilters(parseFiltersFromSearch(window.location.search));
+    if (!changed) {
+      immediateSearchNext = false;
+      if (!appsLoaded.value) fetchApps();
+    }
   }
 }
 
@@ -323,17 +402,11 @@ function toggleCategory(slug) {
 }
 
 function resetFilters() {
-  filters.search = '';
-  filters.categories = [];
-  filters.systems = [];
-  filters.platforms = [];
-  filters.pricing = [];
-  filters.stages = [];
-  filters.verifiedOnly = false;
-  filters.openSourceOnly = false;
-  filters.hideAi = false;
-  filters.includeAgnostic = true;
-  filters.sort = 'most_upvoted';
+  if (searchTimer) {
+    clearTimeout(searchTimer);
+    searchTimer = null;
+  }
+  applyFilters(defaultFilters());
 }
 
 function handleResetHome() {
@@ -442,6 +515,7 @@ async function handleAppDeleted() {
 
 watch(
   () => [
+    filters.search.trim(),
     filters.categories.join(','),
     filters.systems.join(','),
     filters.platforms.join(','),
@@ -453,17 +527,29 @@ watch(
     filters.includeAgnostic,
     filters.sort,
   ],
-  () => {
-    if (appsLoaded.value || !selectedSlug.value) fetchApps();
-  }
-);
+  (nextVal, prevVal) => {
+    if (searchTimer) {
+      clearTimeout(searchTimer);
+      searchTimer = null;
+    }
+    if (selectedSlug.value && !appsLoaded.value) return;
 
-watch(
-  () => filters.search,
-  () => {
-    if (!appsLoaded.value && selectedSlug.value) return;
-    if (searchTimer) clearTimeout(searchTimer);
-    searchTimer = setTimeout(fetchApps, 180);
+    const onlySearchChanged =
+      nextVal[0] !== prevVal[0] &&
+      nextVal.slice(1).every((v, idx) => v === prevVal[idx + 1]);
+
+    if (onlySearchChanged && nextVal[0] !== '' && !immediateSearchNext) {
+      searchTimer = setTimeout(() => {
+        searchTimer = null;
+        syncUrlWithFilters();
+        fetchApps();
+      }, 180);
+      return;
+    }
+
+    immediateSearchNext = false;
+    syncUrlWithFilters();
+    fetchApps();
   }
 );
 

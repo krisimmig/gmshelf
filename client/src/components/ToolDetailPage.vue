@@ -1,7 +1,7 @@
 <template>
   <main class="container tool-page">
     <div class="tool-page-nav">
-      <a href="/" class="text-link" @click="handleBack">← All tools</a>
+      <a :href="backHref" class="text-link" @click="handleBack">← All tools</a>
     </div>
 
     <div v-if="loading" class="empty-state">
@@ -13,7 +13,7 @@
       <p style="margin: 0 0 14px; color: var(--ink-secondary)">
         This listing doesn't exist or may have been removed.
       </p>
-      <a href="/" class="btn" @click="handleBack">← Back to all tools</a>
+      <a :href="backHref" class="btn" @click="handleBack">← Back to all tools</a>
     </div>
 
     <article v-else-if="detail?.app" class="tool-page-article">
@@ -377,6 +377,7 @@ const props = defineProps({
   slug: { type: String, required: true },
   user: { type: Object, default: null },
   reloadKey: { type: Number, default: 0 },
+  backHref: { type: String, default: '/' },
 });
 
 const emit = defineEmits(['back', 'updated', 'deleted', 'edit-app', 'open-auth', 'toast']);
