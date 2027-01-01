@@ -11,6 +11,7 @@ import { blockedToolMessage } from '../blocked-tools.js';
 import { findListingWithUrl, duplicateUrlMessage } from '../duplicates.js';
 import { getAppFavicon } from '../favicons.js';
 import { validateAndDiffProposedChanges } from '../suggestions.js';
+import { getReviewInfo } from '../review-info.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const uploadDir = path.join(__dirname, '..', 'public', 'uploads');
@@ -590,7 +591,9 @@ router.get('/:slug', (req, res) => {
       ).get(app.id, req.user.id) || null;
   }
 
-  res.json({ app, comments, pending_claim });
+  const review = req.user?.role === 'admin' ? getReviewInfo(db, row) : null;
+
+  res.json({ app, comments, pending_claim, review });
 });
 
 // POST /api/apps/upload — upload screenshot image for standardized submission

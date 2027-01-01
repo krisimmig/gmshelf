@@ -112,7 +112,6 @@ import { api } from '../api.js';
 const props = defineProps({
   user: { type: Object, default: null },
   authLoaded: { type: Boolean, default: false },
-  reloadKey: { type: Number, default: 0 },
 });
 const emit = defineEmits(['open-auth', 'open-queue', 'open-votes', 'open-app']);
 
@@ -183,7 +182,7 @@ async function load() {
 }
 
 watch(
-  [isAdmin, () => props.reloadKey],
+  isAdmin,
   () => {
     if (isAdmin.value) load();
     else stats.value = null;

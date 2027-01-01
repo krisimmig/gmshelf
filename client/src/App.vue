@@ -20,7 +20,8 @@
         :back-href="listHref"
         @back="navigateHome()"
         @updated="handleAppScoreUpdated"
-        @deleted="handleAppDeleted"
+        @deleted="refreshListings"
+        @reviewed="refreshListings"
         @edit-app="openEditModal"
         @open-auth="openAuth"
         @suggestion-submitted="handleSuggestionSubmitted"
@@ -31,7 +32,6 @@
         v-else-if="openPage === STATS_PATH"
         :user="authState.user"
         :auth-loaded="authState.loaded"
-        :reload-key="detailReloadKey"
         @open-auth="openAuth"
         @open-queue="moderationModalOpen = true"
         @open-votes="navigateToPage(VOTES_PATH)"
@@ -162,7 +162,6 @@
     <ModerationModal
       v-if="moderationModalOpen"
       @close="moderationModalOpen = false"
-      @changed="handleModerationChanged"
       @open-app="openAppFromModeration"
       @toast="showToast"
     />
@@ -569,13 +568,9 @@ async function handleAppSaved(app) {
   navigateToTool(app.slug, { replace: true });
 }
 
-async function handleModerationChanged() {
-  await Promise.all([
-    fetchCategories(),
-    appsLoaded.value ? fetchApps() : Promise.resolve(),
-    refreshAuth(),
-  ]);
-  detailReloadKey.value++;
+// After a tool was reviewed or deleted. refreshAuth updates the Queue count.
+async function refreshListings() {
+  await Promise.all([fetchCategories(), appsLoaded.value ? fetchApps() : Promise.resolve(), refreshAuth()]);
 }
 
 async function handleSuggestionSubmitted() {
@@ -586,6 +581,8 @@ async function handleSuggestionSubmitted() {
 
 function openAppFromModeration(slug) {
   moderationModalOpen.value = false;
+  // Already on this tool: load it again, since the request may have come in after it was opened.
+  if (slug === selectedSlug.value) detailReloadKey.value++;
   navigateToTool(slug);
 }
 
@@ -604,10 +601,6 @@ async function handleInviteClaimed(app) {
   navigateToTool(app.slug, { replace: true });
   editingApp.value = app;
   submitModalOpen.value = true;
-}
-
-async function handleAppDeleted() {
-  await Promise.all([fetchCategories(), appsLoaded.value ? fetchApps() : Promise.resolve(), refreshAuth()]);
 }
 
 watch(

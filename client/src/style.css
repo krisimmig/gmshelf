@@ -1557,7 +1557,14 @@ code {
   white-space: nowrap;
 }
 
-/* Suggested edit diffs in the moderation queue */
+/* Claims and suggested edits in the review panel on the details page */
+.review-line {
+  margin-top: 3px;
+  font-size: 0.84rem;
+  color: var(--ink-secondary);
+  overflow-wrap: anywhere;
+}
+
 .diff-list {
   display: flex;
   flex-direction: column;
@@ -1581,6 +1588,11 @@ code {
   border-bottom: 1px solid var(--border);
 }
 
+.diff-sides {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
 .diff-row {
   display: grid;
   grid-template-columns: 52px 1fr;
@@ -1590,8 +1602,13 @@ code {
   align-items: baseline;
 }
 
-.diff-row + .diff-row {
-  border-top: 1px solid var(--border);
+@media (max-width: 860px) {
+  .diff-sides {
+    grid-template-columns: 1fr;
+  }
+  .diff-row + .diff-row {
+    border-top: 1px solid var(--border);
+  }
 }
 
 .diff-before {

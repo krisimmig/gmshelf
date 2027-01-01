@@ -27,11 +27,19 @@
         <p class="tool-page-tagline">{{ detail.app.tagline }}</p>
       </header>
 
-      <div v-if="detail.app.review_status === 'pending'" class="alert-info" style="margin-bottom: 14px">
+      <ReviewPanel
+        v-if="detail.review"
+        :app="detail.app"
+        :review="detail.review"
+        :refresh="refreshAfterReview"
+        @toast="$emit('toast', $event)"
+      />
+
+      <div v-if="detail.app.review_status === 'pending' && !detail.review" class="alert-info" style="margin-bottom: 14px">
         Waiting for review. Until a moderator publishes it, only the submitter and moderators can see this page.
       </div>
       <div v-else-if="detail.app.review_status === 'rejected'" class="alert-error" style="margin-bottom: 14px">
-        <div>Not published: a moderator rejected this listing.</div>
+        <div>Not published: a moderator declined this listing.</div>
         <div v-if="detail.app.review_note">Reason: {{ detail.app.review_note }}</div>
         <div v-if="canEdit && user?.role !== 'admin'">Edit it to resubmit, or delete it.</div>
       </div>
@@ -348,6 +356,7 @@ import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
 import { api } from '../api.js';
 import OwnerBadge from './OwnerBadge.vue';
 import SuggestEditModal from './SuggestEditModal.vue';
+import ReviewPanel from './ReviewPanel.vue';
 import { stageInfo, UNDETERMINED_LABEL } from '../projectStages.js';
 import { aiUsageInfo } from '../toolOptions.js';
 
@@ -359,7 +368,16 @@ const props = defineProps({
   backHref: { type: String, default: '/' },
 });
 
-const emit = defineEmits(['back', 'updated', 'deleted', 'edit-app', 'open-auth', 'toast', 'suggestion-submitted']);
+const emit = defineEmits([
+  'back',
+  'updated',
+  'deleted',
+  'reviewed',
+  'edit-app',
+  'open-auth',
+  'toast',
+  'suggestion-submitted',
+]);
 
 const detail = ref(null);
 const loading = ref(true);
@@ -417,7 +435,23 @@ async function loadDetail() {
   }
 }
 
-watch(() => [props.slug, props.user?.id, props.reloadKey], loadDetail, { immediate: true });
+// Updates the page in place, without the loading state, so it keeps its scroll position and
+// anything typed on it.
+async function refreshDetail() {
+  try {
+    detail.value = await api.getAppDetail(props.slug);
+  } catch (err) {
+    emit('toast', err.message);
+  }
+}
+
+async function refreshAfterReview() {
+  emit('reviewed');
+  await refreshDetail();
+}
+
+// Separate sources, so a refreshed user object with the same id doesn't reload the page.
+watch([() => props.slug, () => props.user?.id, () => props.reloadKey], () => loadDetail(), { immediate: true });
 
 // Cover image always comes first; the rest keep their upload order.
 const galleryShots = computed(() => {
@@ -514,6 +548,7 @@ function openSuggestModal() {
 
 function handleSuggestionSubmitted() {
   emit('suggestion-submitted');
+  if (props.user?.role === 'admin') refreshDetail();
 }
 
 async function copyText(str) {

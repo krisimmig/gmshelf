@@ -3,13 +3,12 @@ import crypto from 'node:crypto';
 import { getDb } from '../db.js';
 import { requireAuth } from '../auth.js';
 import { blockedToolMessage } from '../blocked-tools.js';
-import { findListingsWithName } from '../duplicates.js';
 import { getClientIp, isSharedAddress } from '../client-ip.js';
 import { findUnusualVoting, latestVotes, removeVotes, restoreVotes } from '../vote-checks.js';
 import {
+  EDITABLE_FIELDS,
   extractAppEditableState,
   safeParseObject,
-  buildDiffEntries,
   pickPreviousValues,
   applySuggestionChanges,
 } from '../suggestions.js';
@@ -25,37 +24,23 @@ function requireAdmin(req, res, next) {
 
 router.use(requireAuth, requireAdmin);
 
-// GET /api/moderation — list submissions waiting for review, claims, and edit/removal suggestions
+// GET /api/moderation — summaries of submissions waiting for review, claims, and edit/removal
+// suggestions. Admins decide on the tool's details page, which loads the rest (see review-info.js).
 router.get('/', (_req, res) => {
   const db = getDb();
 
   const submissions = db.prepare(`
     SELECT
-      a.id, a.slug, a.name, a.tagline, a.description, a.url, a.created_at, a.updated_at,
-      u.username, u.email,
-      (SELECT ip.source_url FROM ingested_posts ip WHERE ip.app_id = a.id LIMIT 1) AS source_url,
-      (SELECT GROUP_CONCAT(c.name, ', ')
-         FROM app_categories ac JOIN categories c ON c.id = ac.category_id
-        WHERE ac.app_id = a.id) AS category_names
+      a.id, a.slug, a.name, a.tagline, u.username,
+      EXISTS (SELECT 1 FROM ingested_posts ip WHERE ip.app_id = a.id) AS imported
     FROM apps a
     LEFT JOIN users u ON u.id = a.submitted_by
     WHERE a.review_status = 'pending'
     ORDER BY a.updated_at ASC
-  `).all().map((row) => ({
-    ...row,
-    same_name: findListingsWithName(db, row.name, row.id).map((r) => ({
-      slug: r.slug,
-      name: r.name,
-      url: r.url,
-      review_status: r.review_status,
-    })),
-  }));
+  `).all();
 
   const claims = db.prepare(`
-    SELECT
-      cr.id, cr.app_id, cr.user_id, cr.method, cr.proof_url, cr.note, cr.status, cr.created_at,
-      a.name AS app_name, a.slug AS app_slug, a.url AS app_url,
-      u.username, u.email
+    SELECT cr.id, cr.status, a.name AS app_name, a.slug AS app_slug, u.username
     FROM claim_requests cr
     JOIN apps a ON a.id = cr.app_id
     JOIN users u ON u.id = cr.user_id
@@ -63,65 +48,19 @@ router.get('/', (_req, res) => {
     LIMIT 50
   `).all();
 
-  const rawSuggestions = db.prepare(`
+  const suggestions = db.prepare(`
     SELECT
-      es.id, es.app_id, es.kind, es.contact_email, es.message,
-      es.proposed_changes, es.previous_values, es.status, es.created_at,
-      a.name AS app_name, a.slug AS app_slug, a.url AS app_url,
+      es.id, es.kind, es.status, es.proposed_changes,
+      a.name AS app_name, a.slug AS app_slug,
       u.username AS submitter_name
     FROM edit_suggestions es
     JOIN apps a ON a.id = es.app_id
     LEFT JOIN users u ON u.id = es.user_id
     ORDER BY CASE WHEN es.status = 'open' THEN 0 ELSE 1 END, es.created_at DESC
     LIMIT 50
-  `).all();
-
-  const categoryNameBySlug = new Map(
-    db.prepare('SELECT slug, name FROM categories').all().map((c) => [c.slug, c.name])
-  );
-
-  // Load live app states for open suggestions with structured changes so "Before" always reflects current data.
-  const openAppIds = [
-    ...new Set(
-      rawSuggestions
-        .filter((s) => s.status === 'open' && s.proposed_changes)
-        .map((s) => s.app_id)
-    ),
-  ];
-  const liveStateByAppId = new Map();
-  if (openAppIds.length) {
-    const placeholders = openAppIds.map(() => '?').join(',');
-    const appRows = db.prepare(`SELECT * FROM apps WHERE id IN (${placeholders})`).all(...openAppIds);
-    for (const row of appRows) {
-      liveStateByAppId.set(row.id, extractAppEditableState(db, row));
-    }
-  }
-
-  const suggestions = rawSuggestions.map((s) => {
-    const proposed = safeParseObject(s.proposed_changes);
-    let changes = [];
-    if (proposed && Object.keys(proposed).length > 0) {
-      const beforeState =
-        s.status === 'open'
-          ? liveStateByAppId.get(s.app_id)
-          : safeParseObject(s.previous_values);
-      changes = buildDiffEntries(beforeState, proposed, categoryNameBySlug);
-    }
-    return {
-      id: s.id,
-      app_id: s.app_id,
-      kind: s.kind,
-      contact_email: s.contact_email,
-      message: s.message,
-      status: s.status,
-      created_at: s.created_at,
-      app_name: s.app_name,
-      app_slug: s.app_slug,
-      app_url: s.app_url,
-      submitter_name: s.submitter_name,
-      changes,
-      has_pending_changes: s.status === 'open' && changes.some((c) => c.changed),
-    };
+  `).all().map(({ proposed_changes, ...s }) => {
+    const proposed = safeParseObject(proposed_changes) || {};
+    return { ...s, changed_fields: EDITABLE_FIELDS.filter((f) => f.key in proposed).map((f) => f.label) };
   });
 
   res.json({ submissions, claims, suggestions });
