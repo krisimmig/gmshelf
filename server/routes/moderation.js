@@ -6,6 +6,13 @@ import { blockedToolMessage } from '../blocked-tools.js';
 import { findListingsWithName } from '../duplicates.js';
 import { getClientIp, isSharedAddress } from '../client-ip.js';
 import { findUnusualVoting, latestVotes, removeVotes, restoreVotes } from '../vote-checks.js';
+import {
+  extractAppEditableState,
+  safeParseObject,
+  buildDiffEntries,
+  pickPreviousValues,
+  applySuggestionChanges,
+} from '../suggestions.js';
 
 const router = Router();
 
@@ -56,9 +63,10 @@ router.get('/', (_req, res) => {
     LIMIT 50
   `).all();
 
-  const suggestions = db.prepare(`
+  const rawSuggestions = db.prepare(`
     SELECT
-      es.id, es.app_id, es.kind, es.contact_email, es.message, es.status, es.created_at,
+      es.id, es.app_id, es.kind, es.contact_email, es.message,
+      es.proposed_changes, es.previous_values, es.status, es.created_at,
       a.name AS app_name, a.slug AS app_slug, a.url AS app_url,
       u.username AS submitter_name
     FROM edit_suggestions es
@@ -67,6 +75,54 @@ router.get('/', (_req, res) => {
     ORDER BY CASE WHEN es.status = 'open' THEN 0 ELSE 1 END, es.created_at DESC
     LIMIT 50
   `).all();
+
+  const categoryNameBySlug = new Map(
+    db.prepare('SELECT slug, name FROM categories').all().map((c) => [c.slug, c.name])
+  );
+
+  // Load live app states for open suggestions with structured changes so "Before" always reflects current data.
+  const openAppIds = [
+    ...new Set(
+      rawSuggestions
+        .filter((s) => s.status === 'open' && s.proposed_changes)
+        .map((s) => s.app_id)
+    ),
+  ];
+  const liveStateByAppId = new Map();
+  if (openAppIds.length) {
+    const placeholders = openAppIds.map(() => '?').join(',');
+    const appRows = db.prepare(`SELECT * FROM apps WHERE id IN (${placeholders})`).all(...openAppIds);
+    for (const row of appRows) {
+      liveStateByAppId.set(row.id, extractAppEditableState(db, row));
+    }
+  }
+
+  const suggestions = rawSuggestions.map((s) => {
+    const proposed = safeParseObject(s.proposed_changes);
+    let changes = [];
+    if (proposed && Object.keys(proposed).length > 0) {
+      const beforeState =
+        s.status === 'open'
+          ? liveStateByAppId.get(s.app_id)
+          : safeParseObject(s.previous_values);
+      changes = buildDiffEntries(beforeState, proposed, categoryNameBySlug);
+    }
+    return {
+      id: s.id,
+      app_id: s.app_id,
+      kind: s.kind,
+      contact_email: s.contact_email,
+      message: s.message,
+      status: s.status,
+      created_at: s.created_at,
+      app_name: s.app_name,
+      app_slug: s.app_slug,
+      app_url: s.app_url,
+      submitter_name: s.submitter_name,
+      changes,
+      has_pending_changes: s.status === 'open' && changes.some((c) => c.changed),
+    };
+  });
 
   res.json({ submissions, claims, suggestions });
 });
@@ -121,7 +177,8 @@ router.get('/stats', (_req, res) => {
     SELECT
       COUNT(*) FILTER (WHERE status = 'open') AS waiting,
       MIN(CASE WHEN status = 'open' THEN created_at END) AS oldest,
-      COUNT(*) FILTER (WHERE status = 'resolved') AS accepted
+      COUNT(*) FILTER (WHERE status IN ('accepted', 'resolved')) AS accepted,
+      COUNT(*) FILTER (WHERE status = 'rejected') AS rejected
     FROM edit_suggestions
   `).get();
 
@@ -259,13 +316,77 @@ router.post('/apps/:appId/invite', (req, res) => {
   });
 });
 
+// POST /api/moderation/suggestions/:id/accept — apply proposed changes to the listing and mark accepted
+router.post('/suggestions/:id/accept', (req, res) => {
+  const db = getDb();
+  const suggestion = db
+    .prepare(`SELECT * FROM edit_suggestions WHERE id = ? AND status = 'open'`)
+    .get(req.params.id);
+  if (!suggestion) {
+    return res.status(404).json({ error: 'No open suggestion found with this id.' });
+  }
+
+  const appRow = db.prepare('SELECT * FROM apps WHERE id = ?').get(suggestion.app_id);
+  if (!appRow) {
+    return res.status(404).json({ error: 'Application not found.' });
+  }
+
+  const result = applySuggestionChanges(db, suggestion, appRow);
+  if (result.error) {
+    return res.status(result.status || 400).json({ error: result.error });
+  }
+
+  res.json(result);
+});
+
+// POST /api/moderation/suggestions/:id/reject — dismiss a suggestion without applying changes
+router.post('/suggestions/:id/reject', (req, res) => {
+  const db = getDb();
+  const suggestion = db
+    .prepare(`SELECT * FROM edit_suggestions WHERE id = ? AND status = 'open'`)
+    .get(req.params.id);
+  if (!suggestion) {
+    return res.status(404).json({ error: 'No open suggestion found with this id.' });
+  }
+
+  let previousJson = suggestion.previous_values || '';
+  const proposed = safeParseObject(suggestion.proposed_changes);
+  if (proposed && Object.keys(proposed).length > 0 && !previousJson) {
+    const appRow = db.prepare('SELECT * FROM apps WHERE id = ?').get(suggestion.app_id);
+    if (appRow) {
+      previousJson = JSON.stringify(pickPreviousValues(extractAppEditableState(db, appRow), proposed));
+    }
+  }
+
+  db.prepare(`
+    UPDATE edit_suggestions
+    SET status = 'rejected', previous_values = ?, reviewed_at = datetime('now')
+    WHERE id = ? AND status = 'open'
+  `).run(previousJson, suggestion.id);
+
+  res.json({ ok: true });
+});
+
 // POST /api/moderation/suggestions/:id/resolve
 router.post('/suggestions/:id/resolve', (req, res) => {
   const db = getDb();
-  const info = db
-    .prepare(`UPDATE edit_suggestions SET status = 'resolved', reviewed_at = datetime('now') WHERE id = ?`)
-    .run(req.params.id);
-  if (info.changes === 0) return res.status(404).json({ error: 'Suggestion not found.' });
+  const suggestion = db
+    .prepare(`SELECT * FROM edit_suggestions WHERE id = ?`)
+    .get(req.params.id);
+  if (!suggestion) return res.status(404).json({ error: 'Suggestion not found.' });
+
+  let previousJson = suggestion.previous_values || '';
+  const proposed = safeParseObject(suggestion.proposed_changes);
+  if (proposed && Object.keys(proposed).length > 0 && !previousJson) {
+    const appRow = db.prepare('SELECT * FROM apps WHERE id = ?').get(suggestion.app_id);
+    if (appRow) {
+      previousJson = JSON.stringify(pickPreviousValues(extractAppEditableState(db, appRow), proposed));
+    }
+  }
+
+  db.prepare(
+    `UPDATE edit_suggestions SET status = 'resolved', previous_values = ?, reviewed_at = datetime('now') WHERE id = ?`
+  ).run(previousJson, suggestion.id);
   res.json({ ok: true });
 });
 

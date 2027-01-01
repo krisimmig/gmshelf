@@ -128,17 +128,100 @@
               <div>
                 <strong>{{ s.app_name }}</strong>
                 <span style="margin-left: 6px; font-size: 0.78rem; color: var(--ink-muted)">
-                  [{{ s.kind }} · {{ s.status }}]
+                  [{{ kindLabel(s.kind) }} · {{ s.status }}]
                 </span>
               </div>
-              <button type="button" class="text-link" @click="$emit('open-app', s.app_slug)">Open listing</button>
+              <a
+                :href="`/tool/${encodeURIComponent(s.app_slug)}`"
+                class="text-link"
+                @click="onOpenListing($event, s.app_slug)"
+              >
+                Open listing
+              </a>
             </div>
             <div v-if="s.submitter_name || s.contact_email" class="mod-line">
               From: {{ s.submitter_name || 'Visitor' }} <span v-if="s.contact_email">({{ s.contact_email }})</span>
             </div>
-            <p style="margin: 6px 0 0; font-size: 0.85rem">{{ s.message }}</p>
-            <div v-if="s.status === 'open'" style="margin-top: 8px">
-              <button type="button" class="btn btn-sm" @click="resolve(s)">Mark resolved</button>
+
+            <div v-if="s.changes?.length" class="diff-list">
+              <div v-for="c in s.changes" :key="c.field" class="diff-item">
+                <div class="diff-field">
+                  <span>{{ c.label }}</span>
+                  <span v-if="s.status === 'open' && !c.changed" class="muted">
+                    (already matches current listing)
+                  </span>
+                </div>
+                <div class="diff-row diff-before">
+                  <span class="diff-tag">Before</span>
+                  <div class="diff-val">
+                    <ul v-if="c.kind === 'features' && c.before.length" class="diff-features">
+                      <li v-for="(item, idx) in c.before" :key="idx">{{ item }}</li>
+                    </ul>
+                    <a
+                      v-else-if="c.kind === 'url' && c.before"
+                      :href="c.before"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {{ c.before }}
+                    </a>
+                    <span v-else-if="isEmptyValue(c.before)" class="muted">(none)</span>
+                    <span v-else :class="{ 'diff-pre': c.kind === 'longtext' }">{{ formatDiffValue(c.before) }}</span>
+                  </div>
+                </div>
+                <div class="diff-row diff-after">
+                  <span class="diff-tag">After</span>
+                  <div class="diff-val">
+                    <ul v-if="c.kind === 'features' && c.after.length" class="diff-features">
+                      <li v-for="(item, idx) in c.after" :key="idx">{{ item }}</li>
+                    </ul>
+                    <a
+                      v-else-if="c.kind === 'url' && c.after"
+                      :href="c.after"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {{ c.after }}
+                    </a>
+                    <span v-else-if="isEmptyValue(c.after)" class="muted">(none)</span>
+                    <span v-else :class="{ 'diff-pre': c.kind === 'longtext' }">{{ formatDiffValue(c.after) }}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div v-if="s.message && s.changes?.length" class="mod-line" style="margin-top: 8px">
+              <strong>Note:</strong> {{ s.message }}
+            </div>
+            <p v-else-if="s.message" style="margin: 6px 0 0; font-size: 0.85rem">{{ s.message }}</p>
+
+            <div v-if="s.status === 'open'" style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 10px">
+              <button
+                v-if="s.has_pending_changes"
+                type="button"
+                class="btn btn-primary btn-sm"
+                :disabled="busy"
+                @click="acceptSuggestion(s)"
+              >
+                Accept
+              </button>
+              <button
+                v-else
+                type="button"
+                class="btn btn-sm"
+                :disabled="busy"
+                @click="resolve(s)"
+              >
+                Mark resolved
+              </button>
+              <button
+                type="button"
+                class="btn btn-danger btn-sm"
+                :disabled="busy"
+                @click="rejectSuggestion(s)"
+              >
+                Reject
+              </button>
             </div>
           </div>
         </div>
@@ -225,24 +308,95 @@ async function rejectSubmission(a) {
 }
 
 async function approve(c) {
-  await api.approveClaim(c.id);
-  emit('toast', `Approved ${c.username} for ${c.app_name}.`);
-  await load();
-  emit('changed');
+  busy.value = true;
+  try {
+    await api.approveClaim(c.id);
+    emit('toast', `Approved ${c.username} for ${c.app_name}.`);
+    await load();
+    emit('changed');
+  } catch (err) {
+    emit('toast', err.message);
+  } finally {
+    busy.value = false;
+  }
 }
 
 async function reject(c) {
-  await api.rejectClaim(c.id);
-  emit('toast', `Rejected claim.`);
-  await load();
-  emit('changed');
+  busy.value = true;
+  try {
+    await api.rejectClaim(c.id);
+    emit('toast', 'Rejected claim.');
+    await load();
+    emit('changed');
+  } catch (err) {
+    emit('toast', err.message);
+  } finally {
+    busy.value = false;
+  }
+}
+
+function kindLabel(kind) {
+  if (kind === 'update') return 'edit';
+  if (kind === 'broken_link') return 'broken link';
+  return kind;
+}
+
+function isEmptyValue(val) {
+  if (Array.isArray(val)) return val.length === 0;
+  return val === undefined || val === null || String(val).trim() === '';
+}
+
+function formatDiffValue(val) {
+  if (Array.isArray(val)) return val.join(', ');
+  return String(val ?? '');
+}
+
+function onOpenListing(e, slug) {
+  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+  e.preventDefault();
+  emit('open-app', slug);
+}
+
+async function acceptSuggestion(s) {
+  busy.value = true;
+  try {
+    await api.acceptSuggestion(s.id);
+    emit('toast', `Updated ${s.app_name}.`);
+    await load();
+    emit('changed');
+  } catch (err) {
+    emit('toast', err.message);
+  } finally {
+    busy.value = false;
+  }
+}
+
+async function rejectSuggestion(s) {
+  busy.value = true;
+  try {
+    await api.rejectSuggestion(s.id);
+    emit('toast', 'Rejected suggestion.');
+    await load();
+    emit('changed');
+  } catch (err) {
+    emit('toast', err.message);
+  } finally {
+    busy.value = false;
+  }
 }
 
 async function resolve(s) {
-  await api.resolveSuggestion(s.id);
-  emit('toast', 'Marked resolved.');
-  await load();
-  emit('changed');
+  busy.value = true;
+  try {
+    await api.resolveSuggestion(s.id);
+    emit('toast', 'Marked resolved.');
+    await load();
+    emit('changed');
+  } catch (err) {
+    emit('toast', err.message);
+  } finally {
+    busy.value = false;
+  }
 }
 
 onMounted(load);

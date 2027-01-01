@@ -84,5 +84,7 @@ export const api = {
   createClaimInvite: (appId) => request(`/api/moderation/apps/${appId}/invite`, { method: 'POST' }),
   approveClaim: (id) => request(`/api/moderation/claims/${id}/approve`, { method: 'POST' }),
   rejectClaim: (id) => request(`/api/moderation/claims/${id}/reject`, { method: 'POST' }),
+  acceptSuggestion: (id) => request(`/api/moderation/suggestions/${id}/accept`, { method: 'POST' }),
+  rejectSuggestion: (id) => request(`/api/moderation/suggestions/${id}/reject`, { method: 'POST' }),
   resolveSuggestion: (id) => request(`/api/moderation/suggestions/${id}/resolve`, { method: 'POST' }),
 };

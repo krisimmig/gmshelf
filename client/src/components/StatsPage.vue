@@ -54,7 +54,7 @@
             </tbody>
           </table>
         </div>
-        <p class="stats-hint">Edits and removals can only be marked resolved, which counts as accepted here.</p>
+        <p class="stats-hint">Accepted includes both applied edits and requests marked resolved.</p>
       </section>
 
       <div class="stats-columns">
@@ -140,7 +140,7 @@ const queueRows = computed(() => {
   return [
     { label: 'New tools', ...submissions },
     { label: 'Creator claims', ...claims },
-    { label: 'Edits & removals', ...suggestions, rejected: null },
+    { label: 'Edits & removals', ...suggestions },
   ];
 });
 

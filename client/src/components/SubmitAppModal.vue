@@ -86,10 +86,7 @@
             <div class="field">
               <label for="app-maker">Maker *</label>
               <select id="app-maker" v-model="form.maker_type" class="select">
-                <option value="Indie">Solo Indie</option>
-                <option value="Small Team">Small Team</option>
-                <option value="Community">Community</option>
-                <option value="Studio">Studio</option>
+                <option v-for="m in MAKER_TYPES" :key="m.value" :value="m.value">{{ m.label }}</option>
               </select>
             </div>
           </div>
@@ -242,7 +239,7 @@ import { reactive, ref, computed } from 'vue';
 import { api } from '../api.js';
 import OwnerBadge from './OwnerBadge.vue';
 import { PROJECT_STAGES, UNDETERMINED_LABEL } from '../projectStages.js';
-import { PRICING_MODELS, PLATFORMS, AI_USAGE_OPTIONS } from '../toolOptions.js';
+import { PRICING_MODELS, PLATFORMS, ALL_SYSTEMS, MAKER_TYPES, AI_USAGE_OPTIONS } from '../toolOptions.js';
 
 const props = defineProps({
   categories: { type: Array, default: () => [] },
@@ -272,22 +269,6 @@ const submitLabel = computed(() => {
 });
 const MAX_SHOTS = 4;
 const MAX_CATEGORIES = 3;
-const ALL_SYSTEMS = [
-  'System-Agnostic',
-  'Multi-System',
-  'D&D 5e',
-  'D&D 2024',
-  'Pathfinder 2e',
-  'Pathfinder 1e',
-  'Call of Cthulhu',
-  'Daggerheart',
-  'Shadowdark / OSR',
-  'OSRIC (AD&D)',
-  'Lancer',
-  'Starfinder',
-  'Traveller',
-  'Twilight: 2000',
-];
 
 const form = reactive({
   name: props.editApp?.name || '',

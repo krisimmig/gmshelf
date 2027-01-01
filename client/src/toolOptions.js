@@ -1,5 +1,5 @@
-// Shared option lists for pricing models and AI usage.
-// Keep in sync with validPricing and VALID_AI_USED in server/routes/apps.js.
+// Shared option lists for pricing models, platforms, systems, maker types, and AI usage.
+// Keep in sync with server/routes/apps.js, server/routes/categories.js, and server/suggestions.js.
 export const PRICING_MODELS = [
   'Free',
   'Freemium',
@@ -15,6 +15,30 @@ export const PLATFORMS = [
   'macOS',
   'Browser Extension',
   'Discord',
+];
+
+export const ALL_SYSTEMS = [
+  'System-Agnostic',
+  'Multi-System',
+  'D&D 5e',
+  'D&D 2024',
+  'Pathfinder 2e',
+  'Pathfinder 1e',
+  'Call of Cthulhu',
+  'Daggerheart',
+  'Shadowdark / OSR',
+  'OSRIC (AD&D)',
+  'Lancer',
+  'Starfinder',
+  'Traveller',
+  'Twilight: 2000',
+];
+
+export const MAKER_TYPES = [
+  { value: 'Indie', label: 'Solo Indie' },
+  { value: 'Small Team', label: 'Small Team' },
+  { value: 'Community', label: 'Community' },
+  { value: 'Studio', label: 'Studio' },
 ];
 
 export const AI_USAGE_OPTIONS = [

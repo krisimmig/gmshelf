@@ -1556,3 +1556,84 @@ code {
 .votes-table td {
   white-space: nowrap;
 }
+
+/* Suggested edit diffs in the moderation queue */
+.diff-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.diff-item {
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  background: var(--bg-surface);
+  overflow: hidden;
+}
+
+.diff-field {
+  padding: 4px 8px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ink-secondary);
+  background: var(--bg-subtle);
+  border-bottom: 1px solid var(--border);
+}
+
+.diff-row {
+  display: grid;
+  grid-template-columns: 52px 1fr;
+  gap: 8px;
+  padding: 5px 8px;
+  font-size: 0.83rem;
+  align-items: baseline;
+}
+
+.diff-row + .diff-row {
+  border-top: 1px solid var(--border);
+}
+
+.diff-before {
+  background: var(--danger-bg);
+  border-left: 2px solid var(--danger);
+}
+
+.diff-after {
+  background: var(--positive-bg);
+  border-left: 2px solid var(--positive);
+}
+
+.diff-tag {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.74rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.diff-before .diff-tag {
+  color: var(--danger);
+}
+
+.diff-after .diff-tag {
+  color: var(--positive);
+}
+
+.diff-val {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--ink-primary);
+}
+
+.diff-pre {
+  white-space: pre-wrap;
+}
+
+.diff-features {
+  margin: 0;
+  padding-left: 16px;
+}
+
+.diff-features li {
+  margin-bottom: 2px;
+}

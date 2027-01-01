@@ -10,6 +10,7 @@ import { notifyQueue } from '../notify.js';
 import { blockedToolMessage } from '../blocked-tools.js';
 import { findListingWithUrl, duplicateUrlMessage } from '../duplicates.js';
 import { getAppFavicon } from '../favicons.js';
+import { validateAndDiffProposedChanges } from '../suggestions.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const uploadDir = path.join(__dirname, '..', 'public', 'uploads');
@@ -1057,25 +1058,59 @@ router.post('/:id/claim', requireAuth, (req, res) => {
 // POST /api/apps/:id/suggestions — Suggest an edit or request creator removal
 router.post('/:id/suggestions', (req, res) => {
   const db = getDb();
-  const app = db.prepare(`SELECT id, name FROM apps WHERE id = ? AND review_status = 'published'`).get(req.params.id);
+  const app = db.prepare(`SELECT * FROM apps WHERE id = ? AND review_status = 'published'`).get(req.params.id);
   if (!app) {
     return res.status(404).json({ error: 'Application not found.' });
   }
 
-  const { kind = 'update', contact_email = '', message = '' } = req.body || {};
+  const { kind = 'update', contact_email = '', message = '', proposed_changes = null } = req.body || {};
   const validKinds = ['update', 'broken_link', 'removal'];
   const finalKind = validKinds.includes(kind) ? kind : 'update';
   const cleanMessage = String(message || '').trim().slice(0, 800);
   const cleanEmail = String(contact_email || req.user?.email || '').trim().slice(0, 120);
 
-  if (cleanMessage.length < 8) {
-    return res.status(400).json({ error: 'Please include a short description (at least 8 characters).' });
+  let changes = {};
+  if (finalKind === 'update' && proposed_changes && typeof proposed_changes === 'object') {
+    const result = validateAndDiffProposedChanges(db, app, proposed_changes);
+    if (result.error) {
+      return res.status(result.status || 400).json({ error: result.error });
+    }
+    changes = result.changes;
+  } else if (
+    finalKind === 'broken_link' &&
+    proposed_changes &&
+    typeof proposed_changes === 'object' &&
+    Object.prototype.hasOwnProperty.call(proposed_changes, 'url') &&
+    String(proposed_changes.url || '').trim()
+  ) {
+    const result = validateAndDiffProposedChanges(db, app, { url: proposed_changes.url });
+    if (result.error) {
+      return res.status(result.status || 400).json({ error: result.error });
+    }
+    changes = result.changes;
+  }
+
+  const hasChanges = Object.keys(changes).length > 0;
+  if (!hasChanges && cleanMessage.length < 8) {
+    return res.status(400).json({
+      error:
+        finalKind === 'update'
+          ? 'Change at least one field or include a short description (at least 8 characters).'
+          : 'Please include a short description (at least 8 characters).',
+    });
   }
 
   db.prepare(
-    `INSERT INTO edit_suggestions (app_id, user_id, kind, contact_email, message, status)
-     VALUES (?, ?, ?, ?, ?, 'open')`
-  ).run(app.id, req.user?.id || null, finalKind, cleanEmail, cleanMessage);
+    `INSERT INTO edit_suggestions (app_id, user_id, kind, contact_email, message, proposed_changes, status)
+     VALUES (?, ?, ?, ?, ?, ?, 'open')`
+  ).run(
+    app.id,
+    req.user?.id || null,
+    finalKind,
+    cleanEmail,
+    cleanMessage,
+    hasChanges ? JSON.stringify(changes) : ''
+  );
 
   notifyQueue(finalKind);
 

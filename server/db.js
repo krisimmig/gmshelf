@@ -194,6 +194,8 @@ export function initSchema(db) {
       kind TEXT NOT NULL DEFAULT 'update',
       contact_email TEXT NOT NULL DEFAULT '',
       message TEXT NOT NULL,
+      proposed_changes TEXT NOT NULL DEFAULT '',
+      previous_values TEXT NOT NULL DEFAULT '',
       status TEXT NOT NULL DEFAULT 'open',
       created_at TEXT NOT NULL DEFAULT (datetime('now')),
       reviewed_at TEXT DEFAULT NULL
@@ -282,6 +284,14 @@ export function initSchema(db) {
   const shotCols = db.prepare('PRAGMA table_info(app_screenshots)').all().map((c) => c.name);
   if (!shotCols.includes('is_cover')) {
     db.exec(`ALTER TABLE app_screenshots ADD COLUMN is_cover INTEGER NOT NULL DEFAULT 0`);
+  }
+
+  const suggestionCols = db.prepare('PRAGMA table_info(edit_suggestions)').all().map((c) => c.name);
+  if (!suggestionCols.includes('proposed_changes')) {
+    db.exec(`ALTER TABLE edit_suggestions ADD COLUMN proposed_changes TEXT NOT NULL DEFAULT ''`);
+  }
+  if (!suggestionCols.includes('previous_values')) {
+    db.exec(`ALTER TABLE edit_suggestions ADD COLUMN previous_values TEXT NOT NULL DEFAULT ''`);
   }
 
   // Migrate legacy upvotes table (where user_id was NOT NULL / composite PK) to support anonymous upvotes

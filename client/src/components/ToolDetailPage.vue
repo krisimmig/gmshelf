@@ -264,7 +264,7 @@
           </button>
           <span v-else class="muted">Claim requested</span>
         </template>
-        <button v-if="isPublished" type="button" class="text-link" @click="toggleSuggestPanel">
+        <button v-if="isPublished" type="button" class="text-link" @click="openSuggestModal">
           Suggest edit / removal
         </button>
       </div>
@@ -315,45 +315,22 @@
         </form>
       </div>
 
-      <!-- Suggest edit / removal panel -->
-      <div v-if="suggestPanelOpen" class="box" style="margin-top: 12px">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px">
-          <strong>Suggest edit or request removal</strong>
-          <button type="button" class="btn btn-ghost btn-sm" @click="suggestPanelOpen = false">×</button>
-        </div>
-        <form class="form-stack" @submit.prevent="sendSuggestion">
-          <div v-if="suggestError" class="alert-error">{{ suggestError }}</div>
-          <div class="form-grid-2">
-            <div class="field">
-              <label>Type</label>
-              <select v-model="suggestKind" class="select">
-                <option value="update">Update info</option>
-                <option value="broken_link">Broken link</option>
-                <option value="removal">Request removal</option>
-              </select>
-            </div>
-            <div class="field">
-              <label>Email (optional)</label>
-              <input v-model="suggestEmail" type="email" class="input" />
-            </div>
-          </div>
-          <div class="field">
-            <label>Details *</label>
-            <textarea v-model="suggestMessage" class="textarea" style="min-height: 56px" required></textarea>
-          </div>
-          <div style="display: flex; justify-content: flex-end; gap: 8px">
-            <button type="button" class="btn btn-sm" @click="suggestPanelOpen = false">Cancel</button>
-            <button type="submit" class="btn btn-primary btn-sm" :disabled="suggestBusy">Send</button>
-          </div>
-        </form>
-      </div>
-
       <!-- Owner-only "Listed on GMShelf" badge snippet, always shown to the verified owner -->
       <div v-if="isVerifiedOwner" class="box" style="margin-top: 12px">
         <strong style="display: block; margin-bottom: 8px">Badge for your site</strong>
         <OwnerBadge :app="detail.app" @toast="$emit('toast', $event)" />
       </div>
     </article>
+
+    <SuggestEditModal
+      v-if="suggestModalOpen && detail?.app"
+      :app="detail.app"
+      :categories="categories"
+      :user="user"
+      @close="suggestModalOpen = false"
+      @submitted="handleSuggestionSubmitted"
+      @toast="$emit('toast', $event)"
+    />
 
     <div v-if="lightboxOpen && activeShot" class="lightbox" @click="lightboxOpen = false">
       <img :src="activeShot.url" :alt="activeShot.caption || detail?.app?.name" @click.stop />
@@ -370,17 +347,19 @@
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
 import { api } from '../api.js';
 import OwnerBadge from './OwnerBadge.vue';
+import SuggestEditModal from './SuggestEditModal.vue';
 import { stageInfo, UNDETERMINED_LABEL } from '../projectStages.js';
 import { aiUsageInfo } from '../toolOptions.js';
 
 const props = defineProps({
   slug: { type: String, required: true },
+  categories: { type: Array, default: () => [] },
   user: { type: Object, default: null },
   reloadKey: { type: Number, default: 0 },
   backHref: { type: String, default: '/' },
 });
 
-const emit = defineEmits(['back', 'updated', 'deleted', 'edit-app', 'open-auth', 'toast']);
+const emit = defineEmits(['back', 'updated', 'deleted', 'edit-app', 'open-auth', 'toast', 'suggestion-submitted']);
 
 const detail = ref(null);
 const loading = ref(true);
@@ -400,12 +379,7 @@ const claimError = ref('');
 const inviteBusy = ref(false);
 const generatedInviteUrl = ref('');
 
-const suggestPanelOpen = ref(false);
-const suggestKind = ref('update');
-const suggestEmail = ref('');
-const suggestMessage = ref('');
-const suggestBusy = ref(false);
-const suggestError = ref('');
+const suggestModalOpen = ref(false);
 
 const replyingId = ref(null);
 const replyDraft = ref('');
@@ -421,14 +395,13 @@ async function loadDetail() {
   loading.value = true;
   notFound.value = false;
   claimPanelOpen.value = false;
-  suggestPanelOpen.value = false;
+  suggestModalOpen.value = false;
   generatedInviteUrl.value = '';
   try {
     const data = await api.getAppDetail(props.slug);
     detail.value = data;
     activeShotIdx.value = 0;
     myComment.value = data.app.user_comment?.body || '';
-    if (props.user?.email && !suggestEmail.value) suggestEmail.value = props.user.email;
     document.title = `${data.app.name} — GMShelf`;
   } catch (err) {
     detail.value = null;
@@ -526,7 +499,7 @@ const canReplyToComments = computed(() => {
 });
 
 function openClaimPanel() {
-  suggestPanelOpen.value = false;
+  suggestModalOpen.value = false;
   claimPanelOpen.value = !claimPanelOpen.value;
   claimError.value = '';
   if (claimPanelOpen.value && props.user?.email && !claimContact.value) {
@@ -534,10 +507,13 @@ function openClaimPanel() {
   }
 }
 
-function toggleSuggestPanel() {
+function openSuggestModal() {
   claimPanelOpen.value = false;
-  suggestPanelOpen.value = !suggestPanelOpen.value;
-  suggestError.value = '';
+  suggestModalOpen.value = true;
+}
+
+function handleSuggestionSubmitted() {
+  emit('suggestion-submitted');
 }
 
 async function copyText(str) {
@@ -581,25 +557,6 @@ async function submitClaim() {
     claimError.value = err.message;
   } finally {
     claimBusy.value = false;
-  }
-}
-
-async function sendSuggestion() {
-  suggestBusy.value = true;
-  suggestError.value = '';
-  try {
-    const res = await api.submitSuggestion(detail.value.app.id, {
-      kind: suggestKind.value,
-      contact_email: suggestEmail.value,
-      message: suggestMessage.value,
-    });
-    emit('toast', res.message);
-    suggestPanelOpen.value = false;
-    suggestMessage.value = '';
-  } catch (err) {
-    suggestError.value = err.message;
-  } finally {
-    suggestBusy.value = false;
   }
 }
 

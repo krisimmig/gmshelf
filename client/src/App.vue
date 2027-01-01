@@ -14,6 +14,7 @@
       <ToolDetailPage
         v-if="selectedSlug"
         :slug="selectedSlug"
+        :categories="categories"
         :user="authState.user"
         :reload-key="detailReloadKey"
         :back-href="listHref"
@@ -22,6 +23,7 @@
         @deleted="handleAppDeleted"
         @edit-app="openEditModal"
         @open-auth="openAuth"
+        @suggestion-submitted="handleSuggestionSubmitted"
         @toast="showToast"
       />
 
@@ -568,8 +570,18 @@ async function handleAppSaved(app) {
 }
 
 async function handleModerationChanged() {
-  await Promise.all([appsLoaded.value ? fetchApps() : Promise.resolve(), refreshAuth()]);
+  await Promise.all([
+    fetchCategories(),
+    appsLoaded.value ? fetchApps() : Promise.resolve(),
+    refreshAuth(),
+  ]);
   detailReloadKey.value++;
+}
+
+async function handleSuggestionSubmitted() {
+  if (authState.user?.role === 'admin') {
+    await refreshAuth();
+  }
 }
 
 function openAppFromModeration(slug) {
