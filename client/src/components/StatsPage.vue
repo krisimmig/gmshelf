@@ -59,7 +59,10 @@
 
       <div class="stats-columns">
         <section class="stats-section">
-          <h2>Most upvoted tools</h2>
+          <div class="stats-head">
+            <h2>Most upvoted tools</h2>
+            <a href="/admin/votes" class="btn btn-sm" @click="onVotesClick">Check votes</a>
+          </div>
           <p v-if="stats.top_tools.length === 0" class="muted">No upvotes yet.</p>
           <table v-else class="stats-table">
             <thead>
@@ -111,7 +114,7 @@ const props = defineProps({
   authLoaded: { type: Boolean, default: false },
   reloadKey: { type: Number, default: 0 },
 });
-const emit = defineEmits(['open-auth', 'open-queue', 'open-app']);
+const emit = defineEmits(['open-auth', 'open-queue', 'open-votes', 'open-app']);
 
 const stats = ref(null);
 const loading = ref(false);
@@ -161,6 +164,12 @@ function onToolClick(e, slug) {
   emit('open-app', slug);
 }
 
+function onVotesClick(e) {
+  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+  e.preventDefault();
+  emit('open-votes');
+}
+
 async function load() {
   loading.value = true;
   error.value = '';
@@ -182,141 +191,3 @@ watch(
   { immediate: true }
 );
 </script>
-
-<style scoped>
-.stats-page {
-  padding-top: 20px;
-  padding-bottom: 40px;
-}
-
-.stats-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 12px;
-}
-
-.stats-head h1,
-.stats-head h2 {
-  margin: 0;
-}
-
-h1 {
-  font-size: 1.5rem;
-  font-weight: 700;
-}
-
-h2 {
-  margin: 0 0 12px;
-  font-size: 1.05rem;
-  font-weight: 700;
-}
-
-.stats-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  gap: 10px;
-  margin: 0 0 14px;
-}
-
-.stats-tile,
-.stats-section {
-  background: var(--bg-surface);
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  padding: 12px 14px;
-}
-
-.stats-tile dt {
-  font-size: 0.82rem;
-  color: var(--ink-secondary);
-}
-
-.stats-tile dd {
-  margin: 0;
-  font-size: 1.6rem;
-  font-weight: 700;
-  line-height: 1.3;
-}
-
-.stats-tile .stats-note {
-  font-size: 0.78rem;
-  font-weight: 400;
-  color: var(--ink-muted);
-}
-
-.stats-columns {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 14px;
-  align-items: start;
-  margin-top: 14px;
-}
-
-.stats-table-wrap {
-  overflow-x: auto;
-}
-
-.stats-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.86rem;
-}
-
-.stats-table th,
-.stats-table td {
-  padding: 6px 24px 6px 0;
-  text-align: left;
-  font-weight: 400;
-  border-bottom: 1px solid var(--border);
-}
-
-.stats-table thead th {
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: var(--ink-muted);
-  white-space: nowrap;
-}
-
-.stats-table tbody tr:last-child > * {
-  border-bottom: none;
-}
-
-.stats-table .num {
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-}
-
-.stats-table th:last-child,
-.stats-table td:last-child {
-  padding-right: 0;
-}
-
-.stats-table .stats-waiting {
-  font-weight: 700;
-}
-
-.stats-hint {
-  margin: 8px 0 0;
-  font-size: 0.78rem;
-  color: var(--ink-muted);
-}
-
-@media (max-width: 700px) {
-  .stats-columns {
-    grid-template-columns: 1fr;
-  }
-  .stats-grid {
-    grid-template-columns: 1fr 1fr;
-  }
-  .stats-table th,
-  .stats-table td {
-    padding-right: 7px;
-    font-size: 0.8rem;
-  }
-  .stats-table thead th {
-    font-size: 0.72rem;
-  }
-}
-</style>

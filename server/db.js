@@ -146,6 +146,19 @@ export function initSchema(db) {
       created_at TEXT NOT NULL DEFAULT (datetime('now'))
     );
 
+    -- Upvotes an admin removed on /admin/votes, with their original id (see vote-checks.js).
+    CREATE TABLE IF NOT EXISTS removed_upvotes (
+      id INTEGER PRIMARY KEY,
+      app_id INTEGER NOT NULL REFERENCES apps(id) ON DELETE CASCADE,
+      user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
+      voter_hash TEXT DEFAULT NULL,
+      ip_hash TEXT DEFAULT NULL,
+      created_at TEXT NOT NULL,
+      removed_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_removed_upvotes_app ON removed_upvotes(app_id);
+
     CREATE TABLE IF NOT EXISTS comments (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,

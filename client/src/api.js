@@ -75,6 +75,9 @@ export const api = {
   // Moderation (Admin)
   getModeration: () => request('/api/moderation'),
   getStats: () => request('/api/moderation/stats'),
+  getVotes: () => request('/api/moderation/votes'),
+  removeVotes: (ids) => request('/api/moderation/votes/remove', { method: 'POST', body: { ids } }),
+  restoreVotes: (ids) => request('/api/moderation/votes/restore', { method: 'POST', body: { ids } }),
   approveSubmission: (id) => request(`/api/moderation/submissions/${id}/approve`, { method: 'POST' }),
   rejectSubmission: (id, reason) =>
     request(`/api/moderation/submissions/${id}/reject`, { method: 'POST', body: { reason } }),

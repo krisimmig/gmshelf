@@ -28,7 +28,8 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
 const PORT = Number(process.env.PORT || 3001);
 
-// Trust single reverse proxy hop (Traefik) so req.ip reflects the real client IP
+// Trust the reverse proxy (Traefik) for req.protocol and req.hostname. For the visitor's IP
+// address use getClientIp() from client-ip.js, req.ip is wrong behind Cloudflare.
 app.set('trust proxy', 1);
 
 // Ensure DB initializes cleanly and seeds once on first boot if empty

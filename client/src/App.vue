@@ -32,7 +32,18 @@
         :reload-key="detailReloadKey"
         @open-auth="openAuth"
         @open-queue="moderationModalOpen = true"
+        @open-votes="navigateToPage(VOTES_PATH)"
         @open-app="navigateToTool"
+      />
+
+      <VotesPage
+        v-else-if="openPage === VOTES_PATH"
+        :user="authState.user"
+        :auth-loaded="authState.loaded"
+        @open-auth="openAuth"
+        @open-app="navigateToTool"
+        @changed="appsLoaded = false"
+        @toast="showToast"
       />
 
       <PrivacyPage v-else-if="openPage === PRIVACY_PATH" />
@@ -193,6 +204,7 @@ import FilterBar from './components/FilterBar.vue';
 import AppCard from './components/AppCard.vue';
 import ToolDetailPage from './components/ToolDetailPage.vue';
 import StatsPage from './components/StatsPage.vue';
+import VotesPage from './components/VotesPage.vue';
 import PrivacyPage from './components/PrivacyPage.vue';
 import ChangelogPage from './components/ChangelogPage.vue';
 import SubmitAppModal from './components/SubmitAppModal.vue';
@@ -202,15 +214,17 @@ import ClaimInviteModal from './components/ClaimInviteModal.vue';
 
 const DEFAULT_TITLE = 'GMShelf — Digital TTRPG resources';
 const STATS_PATH = '/admin/stats';
+const VOTES_PATH = '/admin/votes';
 const PRIVACY_PATH = '/privacy';
 const CHANGELOG_PATH = '/changelog';
 const PAGE_TITLES = {
   [STATS_PATH]: 'Statistics — GMShelf',
+  [VOTES_PATH]: 'Votes — GMShelf',
   [PRIVACY_PATH]: 'Impressum & Privacy — GMShelf',
   [CHANGELOG_PATH]: 'Changelog — GMShelf',
 };
 
-// Path of the statistics, privacy or changelog page if the URL points to one, else ''.
+// Path of the page in PAGE_TITLES the URL points to, else ''.
 function pageFromLocation() {
   const path = window.location.pathname.replace(/\/+$/, '');
   return PAGE_TITLES[path] ? path : '';

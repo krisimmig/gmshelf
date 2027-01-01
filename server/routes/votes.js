@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { getDb } from '../db.js';
 import { requireAuth, getIpHash, getVoterHash, ensureVoterCookie } from '../auth.js';
+import { MAX_VOTES_PER_CONNECTION } from '../vote-checks.js';
 
 const router = Router();
 
@@ -44,7 +45,36 @@ function getAppVoteSummary(db, appId, userId, voterHash) {
   };
 }
 
-// POST /api/votes/:appId/upvote — toggle upvote for logged-in user OR anonymous visitor (cookie + IP hash)
+// Browsers say which site a request comes from. Without this check, any other website could
+// make its visitors upvote a tool without them noticing.
+function isFromOtherSite(req) {
+  const site = req.get('sec-fetch-site');
+  if (site) return site !== 'same-origin' && site !== 'none';
+  const origin = req.get('origin');
+  if (!origin) return false; // not a browser, or a very old one
+  let host = '';
+  try {
+    host = new URL(origin).host;
+  } catch {
+    return true; // "null": the sender hides where it comes from
+  }
+  const own = [req.get('host'), req.get('x-forwarded-host')];
+  try {
+    own.push(new URL(process.env.GMSHELF_PUBLIC_URL).host);
+  } catch {
+    // not set
+  }
+  return !own.includes(host);
+}
+
+router.use((req, res, next) => {
+  if (isFromOtherSite(req)) {
+    return res.status(403).json({ error: 'Please vote and comment on GMShelf itself.' });
+  }
+  next();
+});
+
+// POST /api/votes/:appId/upvote — toggle the upvote of a logged-in user or anonymous visitor
 router.post('/:appId/upvote', (req, res) => {
   const db = getDb();
   const appId = Number(req.params.appId);
@@ -53,78 +83,55 @@ router.post('/:appId/upvote', (req, res) => {
     return res.status(404).json({ error: 'Application not found.' });
   }
 
+  const userId = req.user?.id || null;
+  const voterHash = userId ? getVoterHash(req) : ensureVoterCookie(req, res);
   const ipHash = getIpHash(req);
 
-  if (req.user) {
-    const voterHash = getVoterHash(req);
-    const existing = voterHash
-      ? db
-          .prepare(
-            `SELECT id FROM upvotes WHERE app_id = ? AND (user_id = ? OR (user_id IS NULL AND voter_hash = ?)) LIMIT 1`
-          )
-          .get(appId, req.user.id, voterHash)
-      : db.prepare(`SELECT id FROM upvotes WHERE app_id = ? AND user_id = ? LIMIT 1`).get(appId, req.user.id);
-
-    if (existing) {
-      db.prepare('DELETE FROM upvotes WHERE id = ?').run(existing.id);
-    } else {
-      const recent = db
-        .prepare(
-          `SELECT COUNT(*) AS count FROM upvotes WHERE user_id = ? AND created_at >= datetime('now', '-1 hour')`
-        )
-        .get(req.user.id);
-      if (recent.count >= USER_UPVOTES_PER_HOUR_LIMIT) {
-        return res.status(429).json({ error: 'Too many upvotes in the last hour. Please wait a bit.' });
-      }
-      db.prepare(
-        'INSERT INTO upvotes (app_id, user_id, voter_hash, ip_hash) VALUES (?, ?, ?, ?)'
-      ).run(appId, req.user.id, voterHash, ipHash);
-    }
-
-    return res.json(getAppVoteSummary(db, appId, req.user.id, voterHash));
+  // This person's own vote: from their account, or from this browser without an account.
+  // (Comparing with NULL never matches, so a missing account or cookie is fine.)
+  const own = 'app_id = ? AND (user_id = ? OR (user_id IS NULL AND voter_hash = ?))';
+  if (db.prepare(`DELETE FROM upvotes WHERE ${own}`).run(appId, userId, voterHash).changes) {
+    return res.json(getAppVoteSummary(db, appId, userId, voterHash));
   }
 
-  // Anonymous visitor path: deduplicate by httpOnly cookie AND salted IP hash
-  const voterHash = ensureVoterCookie(req, res);
-
-  const ownAnonVote = db
-    .prepare(`SELECT id FROM upvotes WHERE app_id = ? AND user_id IS NULL AND voter_hash = ? LIMIT 1`)
-    .get(appId, voterHash);
-
-  if (ownAnonVote) {
-    db.prepare('DELETE FROM upvotes WHERE id = ?').run(ownAnonVote.id);
-    return res.json(getAppVoteSummary(db, appId, null, voterHash));
+  if (db.prepare(`SELECT 1 FROM removed_upvotes WHERE ${own} LIMIT 1`).get(appId, userId, voterHash)) {
+    return res.status(403).json({ error: 'A moderator removed your upvote for this tool.' });
   }
 
-  const sameIpVote = db
-    .prepare(`SELECT 1 FROM upvotes WHERE app_id = ? AND ip_hash = ? LIMIT 1`)
-    .get(appId, ipHash);
-
-  if (sameIpVote) {
+  const { count: fromConnection } = db
+    .prepare(
+      `SELECT (SELECT COUNT(*) FROM upvotes WHERE app_id = ? AND ip_hash = ?)
+            + (SELECT COUNT(*) FROM removed_upvotes WHERE app_id = ? AND ip_hash = ?) AS count`
+    )
+    .get(appId, ipHash, appId, ipHash);
+  if (fromConnection >= MAX_VOTES_PER_CONNECTION) {
     return res.status(409).json({
-      error: 'This tool was already upvoted from your network. Sign in to cast a separate vote.',
+      error: `This tool already has ${MAX_VOTES_PER_CONNECTION} upvotes from your internet connection, which is the maximum.`,
     });
   }
 
-  const recentFromIp = db
+  const { count: lastHour } = db
     .prepare(
-      `SELECT COUNT(*) AS count FROM upvotes WHERE user_id IS NULL AND ip_hash = ? AND created_at >= datetime('now', '-1 hour')`
+      `SELECT COUNT(*) AS count FROM upvotes
+       WHERE ${userId ? 'user_id = ?' : 'user_id IS NULL AND ip_hash = ?'} AND created_at >= datetime('now', '-1 hour')`
     )
-    .get(ipHash);
-
-  if (recentFromIp.count >= ANON_UPVOTES_PER_HOUR_LIMIT) {
+    .get(userId || ipHash);
+  if (userId && lastHour >= USER_UPVOTES_PER_HOUR_LIMIT) {
+    return res.status(429).json({ error: 'Too many upvotes in the last hour. Please wait a bit.' });
+  }
+  if (!userId && lastHour >= ANON_UPVOTES_PER_HOUR_LIMIT) {
     return res.status(429).json({
       error: 'Too many anonymous upvotes from this network recently. Please try again later or sign in.',
     });
   }
 
-  db.prepare('INSERT INTO upvotes (app_id, user_id, voter_hash, ip_hash) VALUES (?, NULL, ?, ?)').run(
+  db.prepare('INSERT INTO upvotes (app_id, user_id, voter_hash, ip_hash) VALUES (?, ?, ?, ?)').run(
     appId,
+    userId,
     voterHash,
     ipHash
   );
-
-  return res.json(getAppVoteSummary(db, appId, null, voterHash));
+  return res.json(getAppVoteSummary(db, appId, userId, voterHash));
 });
 
 // POST /api/votes/:appId/comment — logged-in user posts or updates their comment

@@ -2,6 +2,11 @@
 // same version as package.json. Keep items to a few words that make sense to visitors.
 export const CHANGELOG = [
   {
+    version: '1.5.0',
+    date: '2027-01-01',
+    changes: ['Voting fixes', 'People who share an internet connection can each upvote'],
+  },
+  {
     version: '1.4.0',
     date: '2027-01-01',
     changes: ['Changelog page', 'Impressum & Privacy page'],

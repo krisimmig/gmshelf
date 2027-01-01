@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
 import { getDb, getVoterHashSecret } from './db.js';
+import { getClientIp, connectionOf } from './client-ip.js';
 
 export const SESSION_COOKIE = 'gmshelf_session';
 export const VOTER_COOKIE = 'gmshelf_voter';
@@ -30,13 +31,9 @@ function hmacTag(namespace, value) {
     .digest('hex');
 }
 
-export function getClientIp(req) {
-  const raw = String(req.ip || req.socket?.remoteAddress || 'unknown').trim();
-  return raw.replace(/^::ffff:/i, '');
-}
-
+// The same for everyone on one internet connection (see client-ip.js).
 export function getIpHash(req) {
-  return hmacTag('ip', getClientIp(req));
+  return hmacTag('ip', connectionOf(getClientIp(req)));
 }
 
 export function getVoterHash(req) {

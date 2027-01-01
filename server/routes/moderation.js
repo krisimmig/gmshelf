@@ -4,6 +4,8 @@ import { getDb } from '../db.js';
 import { requireAuth } from '../auth.js';
 import { blockedToolMessage } from '../blocked-tools.js';
 import { findListingsWithName } from '../duplicates.js';
+import { getClientIp, isSharedAddress } from '../client-ip.js';
+import { findUnusualVoting, latestVotes, removeVotes, restoreVotes } from '../vote-checks.js';
 
 const router = Router();
 
@@ -143,6 +145,32 @@ router.get('/stats', (_req, res) => {
   `).all();
 
   res.json({ tools, community, queue: { submissions, claims, suggestions }, top_tools: topTools, categories });
+});
+
+// GET /api/moderation/votes — unusual voting, latest and removed upvotes for /admin/votes.
+// your_address lets the admin check that the server sees visitors' real addresses.
+router.get('/votes', (req, res) => {
+  const db = getDb();
+  const ip = getClientIp(req);
+  res.json({
+    your_address: { ip, shared: isSharedAddress(ip) },
+    unusual: findUnusualVoting(db),
+    latest: latestVotes(db, 'upvotes', 50),
+    removed: latestVotes(db, 'removed_upvotes', 50),
+  });
+});
+
+function voteIds(req) {
+  const ids = Array.isArray(req.body?.ids) ? req.body.ids.slice(0, 200) : [];
+  return ids.filter((id) => Number.isInteger(id));
+}
+
+// POST /api/moderation/votes/remove and /votes/restore — body: { ids: [1, 2] }
+router.post('/votes/remove', (req, res) => {
+  res.json({ changed: removeVotes(getDb(), voteIds(req)) });
+});
+router.post('/votes/restore', (req, res) => {
+  res.json({ changed: restoreVotes(getDb(), voteIds(req)) });
 });
 
 // POST /api/moderation/submissions/:id/approve — publish a submitted listing
