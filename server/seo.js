@@ -210,18 +210,18 @@ export function renderNotFoundHtml(indexTemplate, origin) {
   return html;
 }
 
-export function renderPrivacyHtml(indexTemplate, origin, body) {
-  const title = 'Impressum & Privacy — GMShelf';
-  const description = 'Who runs GMShelf, what data it stores, and the terms of use.';
-  const url = `${origin}/privacy`;
-  return renderHomeHtml(indexTemplate, origin)
+// noscript: optional HTML (not escaped) for visitors and crawlers without JavaScript.
+export function renderPageHtml(indexTemplate, origin, { path, title, description, noscript = '' }) {
+  const url = `${origin}${path}`;
+  const html = renderHomeHtml(indexTemplate, origin)
     .replace(/<title>[\s\S]*?<\/title>/i, () => `<title>${escapeHtml(title)}</title>`)
-    .replace(/<meta\s+name="description"[\s\S]*?\/>/i, () => `<meta name="description" content="${description}" />`)
+    .replace(/<meta\s+name="description"[\s\S]*?\/>/i, () => `<meta name="description" content="${escapeHtml(description)}" />`)
     .replace(/<link\s+rel="canonical"[\s\S]*?\/>/i, () => `<link rel="canonical" href="${escapeHtml(url)}" />`)
     .replace(/<meta\s+property="og:title"[\s\S]*?\/>/i, () => `<meta property="og:title" content="${escapeHtml(title)}" />`)
-    .replace(/<meta\s+property="og:description"[\s\S]*?\/>/i, () => `<meta property="og:description" content="${description}" />`)
-    .replace(/<meta\s+property="og:url"[\s\S]*?\/>/i, () => `<meta property="og:url" content="${escapeHtml(url)}" />`)
-    .replace(/<noscript>[\s\S]*?<\/noscript>/i, () => `<noscript>\n${body}\n    </noscript>`);
+    .replace(/<meta\s+property="og:description"[\s\S]*?\/>/i, () => `<meta property="og:description" content="${escapeHtml(description)}" />`)
+    .replace(/<meta\s+property="og:url"[\s\S]*?\/>/i, () => `<meta property="og:url" content="${escapeHtml(url)}" />`);
+  if (!noscript) return html;
+  return html.replace(/<noscript>[\s\S]*?<\/noscript>/i, () => `<noscript>\n${noscript}\n    </noscript>`);
 }
 
 function formatLastmod(ts) {

@@ -603,6 +603,13 @@ code {
   font-size: 0.94rem;
 }
 
+.text-page-date {
+  margin-left: 6px;
+  color: var(--ink-muted);
+  font-size: 0.85rem;
+  font-weight: 400;
+}
+
 /* =========================================================
    DIRECTORY CARDS & LIST
    ========================================================= */

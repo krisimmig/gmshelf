@@ -18,7 +18,7 @@ import {
   renderHomeHtml,
   renderToolHtml,
   renderNotFoundHtml,
-  renderPrivacyHtml,
+  renderPageHtml,
   renderSitemapXml,
   renderRobotsTxt,
 } from './seo.js';
@@ -115,7 +115,24 @@ if (fs.existsSync(clientDist)) {
   });
 
   app.get('/privacy', (req, res) => {
-    res.type('html').send(renderPrivacyHtml(indexTemplate, publicOrigin(req), renderPrivacyBody()));
+    res.type('html').send(
+      renderPageHtml(indexTemplate, publicOrigin(req), {
+        path: '/privacy',
+        title: 'Impressum & Privacy — GMShelf',
+        description: 'Who runs GMShelf, what data it stores, and the terms of use.',
+        noscript: renderPrivacyBody(),
+      })
+    );
+  });
+
+  app.get('/changelog', (req, res) => {
+    res.type('html').send(
+      renderPageHtml(indexTemplate, publicOrigin(req), {
+        path: '/changelog',
+        title: 'Changelog — GMShelf',
+        description: "What's new on GMShelf, by version.",
+      })
+    );
   });
 
   app.get('*', (req, res, next) => {

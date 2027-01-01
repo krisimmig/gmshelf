@@ -37,6 +37,8 @@
 
       <PrivacyPage v-else-if="openPage === PRIVACY_PATH" />
 
+      <ChangelogPage v-else-if="openPage === CHANGELOG_PATH" />
+
       <template v-else>
         <section class="container page-intro">
           <h1>Digital TTRPG resources</h1>
@@ -114,7 +116,9 @@
             ·
             <a href="mailto:kris@gmshelf.com">kris@gmshelf.com</a>
             ·
-            <a href="/privacy" @click="onPrivacyClick">Impressum &amp; Privacy</a>
+            <a :href="PRIVACY_PATH" @click="onPageLink($event, PRIVACY_PATH)">Impressum &amp; Privacy</a>
+            ·
+            <a :href="CHANGELOG_PATH" @click="onPageLink($event, CHANGELOG_PATH)">Changelog</a>
           </div>
           <div>
             Contributions welcome:
@@ -190,6 +194,7 @@ import AppCard from './components/AppCard.vue';
 import ToolDetailPage from './components/ToolDetailPage.vue';
 import StatsPage from './components/StatsPage.vue';
 import PrivacyPage from './components/PrivacyPage.vue';
+import ChangelogPage from './components/ChangelogPage.vue';
 import SubmitAppModal from './components/SubmitAppModal.vue';
 import AuthModal from './components/AuthModal.vue';
 import ModerationModal from './components/ModerationModal.vue';
@@ -198,12 +203,14 @@ import ClaimInviteModal from './components/ClaimInviteModal.vue';
 const DEFAULT_TITLE = 'GMShelf — Digital TTRPG resources';
 const STATS_PATH = '/admin/stats';
 const PRIVACY_PATH = '/privacy';
+const CHANGELOG_PATH = '/changelog';
 const PAGE_TITLES = {
   [STATS_PATH]: 'Statistics — GMShelf',
   [PRIVACY_PATH]: 'Impressum & Privacy — GMShelf',
+  [CHANGELOG_PATH]: 'Changelog — GMShelf',
 };
 
-// Path of the statistics or privacy page if the URL points to one, else ''.
+// Path of the statistics, privacy or changelog page if the URL points to one, else ''.
 function pageFromLocation() {
   const path = window.location.pathname.replace(/\/+$/, '');
   return PAGE_TITLES[path] ? path : '';
@@ -237,7 +244,7 @@ const loading = ref(true);
 
 const selectedSlug = ref(parseToolSlugFromLocation());
 const openPage = ref(pageFromLocation());
-// The directory list is showing (not a tool, statistics or privacy page).
+// The directory list is showing (not a tool page or one of PAGE_TITLES).
 const onList = computed(() => !selectedSlug.value && !openPage.value);
 const detailReloadKey = ref(0);
 const submitModalOpen = ref(false);
@@ -392,10 +399,10 @@ function navigateToPage(path) {
   window.scrollTo(0, 0);
 }
 
-function onPrivacyClick(e) {
+function onPageLink(e, path) {
   if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
   e.preventDefault();
-  navigateToPage(PRIVACY_PATH);
+  navigateToPage(path);
 }
 
 function navigateToTool(slug, { replace = false } = {}) {
