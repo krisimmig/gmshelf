@@ -1,0 +1,45 @@
+{
+  "name": "Minimal Roleplay",
+  "tagline": "Cross-platform virtual tabletop for live board play, play-by-post text roleplay, and solo adventures.",
+  "description": "Minimal Roleplay is a browser and mobile virtual tabletop supporting three play modes: classic map boards, asynchronous play-by-post text roleplay, and solo gamebook-style adventures. It includes a no-code character sheet builder for any system, a Notion-style campaign notepad with glossaries, built-in dice rolling, and shared community libraries across web, iOS, and Android.",
+  "description_source": "directory",
+  "url": "https://minimalroleplay.com/",
+  "pricing_model": "Freemium",
+  "price_note": "Free core tier with no ads; optional Premium subscription (€5.99/month or €59.99/year) adds advanced features and cosmetics.",
+  "platforms": [
+    "Web",
+    "iOS",
+    "Android"
+  ],
+  "systems": [
+    "System-Agnostic",
+    "Multi-System"
+  ],
+  "categories": [
+    "vtt",
+    "character-sheets",
+    "campaign-managers"
+  ],
+  "features": [
+    "Three play modes: classic drag-and-drop map board, play-by-post text chat, and solo adventures",
+    "No-code character sheet template editor usable with any tabletop RPG system",
+    "Notion-style campaign notepad for scenarios, lore glossaries, and NPC notes",
+    "Shared community library for reusing character sheets, NPCs, macros, and scenarios",
+    "Available across web browsers, iOS, and Android in multiple languages"
+  ],
+  "maker_type": "Small Team",
+  "project_stage": "established",
+  "ai_used": "",
+  "open_source": false,
+  "screenshots": [
+    {
+      "file": "1.webp",
+      "caption": "Minimal Roleplay tabletop interface across web and mobile",
+      "is_cover": true
+    },
+    {
+      "file": "2.webp",
+      "caption": "Classic board mode with maps and tokens in Minimal Roleplay"
+    }
+  ]
+}

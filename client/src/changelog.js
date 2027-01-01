@@ -2,6 +2,13 @@
 // same version as package.json. Keep items to a few words that make sense to visitors.
 export const CHANGELOG = [
   {
+    version: '1.5.1',
+    date: '2027-01-01',
+    changes: [
+      'Added tools: Battleline, Cartographer Tools, Digital TableTops VTT, Gamebox, Minimal Roleplay, Phroller, RPG Desk, RPG Map, Sojour, TableStage, Tarrasque.io, The RPG Engine',
+    ],
+  },
+  {
     version: '1.5.0',
     date: '2027-01-01',
     changes: ['Voting fixes', 'People who share an internet connection can each upvote'],

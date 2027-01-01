@@ -1,0 +1,37 @@
+{
+  "name": "RPG Map",
+  "tagline": "Free, no-registration browser map viewer with Fog of War, drag-and-drop tokens, and realtime sharing.",
+  "description": "RPG Map is a lightweight, zero-signup web viewer for displaying existing battlemaps with gradual Fog of War reveal. Users can drop in maps from any map maker, automatically detect and snap to grids, place tokens, and share the map in real time across desktops, tablets, and phones with no accounts or ads.",
+  "description_source": "directory",
+  "url": "https://rpgmap.app/",
+  "pricing_model": "Free",
+  "price_note": "Free with no registration or ads; optional Buy Me a Coffee support.",
+  "platforms": [
+    "Web"
+  ],
+  "systems": [
+    "System-Agnostic"
+  ],
+  "categories": [
+    "vtt",
+    "tv-map-displays"
+  ],
+  "features": [
+    "Opens maps immediately in the browser with no registration, fees, or ads",
+    "Fog-of-war brush and eraser tools for revealing rooms and corridors gradually",
+    "Realtime online map synchronization for sharing a live view with remote or table players",
+    "Automatic grid size detection with optional snap-to-grid and drag-and-drop tokens",
+    "Touch-friendly layout designed to work on phones, tablets, and desktop screens"
+  ],
+  "maker_type": "Indie",
+  "project_stage": "early",
+  "ai_used": "",
+  "open_source": false,
+  "screenshots": [
+    {
+      "file": "1.png",
+      "caption": "RPG Map fog-of-war reveal and tokens preview",
+      "is_cover": true
+    }
+  ]
+}

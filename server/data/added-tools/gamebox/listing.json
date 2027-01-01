@@ -1,0 +1,36 @@
+{
+  "name": "Gamebox",
+  "tagline": "Browser-based dual-screen digital tabletop app for running battlemaps, animated spells, and audio on an in-person TV.",
+  "description": "Gamebox (Gamebox.au) is a web application built specifically for in-person Digital TV Tabletop (DTT/TVTT) sessions. It separates a Game Master control dashboard from a clean player-facing map screen, letting GMs organize campaign map playlists, reveal fog of war, hide props and treasures, trigger animated spell effects, and play music and sound effects.",
+  "description_source": "directory",
+  "url": "https://www.gamebox.au/",
+  "pricing_model": "Freemium",
+  "price_note": "Free Storyteller tier (2 campaigns, 200 MB storage); Mythmaker plan starts at AU$5/month for 10 campaigns and 1 GB storage.",
+  "platforms": [
+    "Web"
+  ],
+  "systems": [
+    "System-Agnostic"
+  ],
+  "categories": [
+    "tv-map-displays"
+  ],
+  "features": [
+    "Dual-screen GM dashboard and clutter-free player TV/projector view in the browser",
+    "Campaign map lists for switching between encounters during in-person sessions",
+    "Fog of war and hidden props or treasure markers revealed on demand",
+    "Animated spell templates and visual effects layered over battlemaps",
+    "Built-in slots for campaign background music tracks and sound effects"
+  ],
+  "maker_type": "Indie",
+  "project_stage": "early",
+  "ai_used": "",
+  "open_source": false,
+  "screenshots": [
+    {
+      "file": "1.jpg",
+      "caption": "Gamebox — official site preview",
+      "is_cover": true
+    }
+  ]
+}

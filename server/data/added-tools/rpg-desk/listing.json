@@ -1,0 +1,38 @@
+{
+  "name": "RPG Desk",
+  "tagline": "Browser virtual tabletop with fog of war, 3D dice, custom HTML character sheets, and built-in voice and video.",
+  "description": "RPG Desk is a free-to-play browser virtual tabletop (available in Portuguese and English) that works across desktop and mobile without installation. Rooms combine battlemaps with fog, walls, and per-token vision, 3D physics dice, integrated voice and video chat, music and sound effects, macros, custom HTML/JS character sheets, and an open API for bots and stream overlays.",
+  "description_source": "directory",
+  "url": "https://rpgdesk.com/",
+  "pricing_model": "Freemium",
+  "price_note": "Free Pouch plan includes all VTT features with 250 MB storage; paid storage tiers expand space from 5 GB to 100 GB.",
+  "platforms": [
+    "Web"
+  ],
+  "systems": [
+    "System-Agnostic",
+    "Multi-System"
+  ],
+  "categories": [
+    "vtt",
+    "character-sheets"
+  ],
+  "features": [
+    "Browser-based tabletop with fog of war, vision-blocking walls, per-token lighting, and combat tracker",
+    "Built-in 3D dice roller, chat, voice and video rooms, and shared music and sound effects",
+    "Custom HTML and JavaScript character sheet live editor with reusable templates and macros",
+    "Azgaar map atlas integration, room plugins, and session clocks",
+    "Public API for connecting rooms to Discord bots, scripts, and streaming overlays"
+  ],
+  "maker_type": "Indie",
+  "project_stage": "early",
+  "ai_used": "",
+  "open_source": false,
+  "screenshots": [
+    {
+      "file": "1.jpg",
+      "caption": "RPG Desk interactive room preview with map, fog of war, voice tiles, and 3D dice",
+      "is_cover": true
+    }
+  ]
+}

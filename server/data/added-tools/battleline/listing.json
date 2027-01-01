@@ -1,0 +1,43 @@
+{
+  "name": "Battleline",
+  "tagline": "Native iOS and iPadOS virtual tabletop with external TV player display, initiative tracking, and line of sight.",
+  "description": "Battleline is a focused native virtual tabletop for iPhone and iPad designed for running in-person encounters. Game Masters manage maps, hidden tokens, hit points, armor class, initiative, and private map pins on their device while outputting a clean player-facing view with optional wall-based line of sight and turn order over HDMI or AirPlay.",
+  "description_source": "directory",
+  "url": "https://battlelineapp.com/",
+  "pricing_model": "Freemium",
+  "price_note": "Free download with 1 saved map; $9.99 one-time in-app purchase unlocks multiple maps, pins, conditions, and line of sight.",
+  "platforms": [
+    "iOS"
+  ],
+  "systems": [
+    "System-Agnostic",
+    "D&D 5e"
+  ],
+  "categories": [
+    "tv-map-displays",
+    "vtt",
+    "combat-trackers"
+  ],
+  "features": [
+    "Separate GM screen on iPad or iPhone and player display over HDMI or AirPlay",
+    "Supports both still artwork and looping MP4/MOV/M4V animated battlemaps",
+    "Built-in initiative bar, token HP/AC/speed tracking, and reusable token library",
+    "Area-of-effect templates and movement measurement tools with selective player visibility",
+    "Premium one-time unlock adds wall-based line of sight, timed condition rings, and private/shared map pins"
+  ],
+  "maker_type": "Indie",
+  "project_stage": "early",
+  "ai_used": "",
+  "open_source": false,
+  "screenshots": [
+    {
+      "file": "1.webp",
+      "caption": "Battleline GM view with tokens, walls, and controls on iPad",
+      "is_cover": true
+    },
+    {
+      "file": "2.webp",
+      "caption": "Initiative tracker and encounter map in Battleline"
+    }
+  ]
+}

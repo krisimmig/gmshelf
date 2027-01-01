@@ -18,5 +18,3 @@ server/public/screenshots/*
 # Local marketing/outreach material (not part of the app)
 outreach/
 server/scripts/find-contacts.js
-# Agent instructions describe the local setup; kept on this machine only
-AGENTS.md

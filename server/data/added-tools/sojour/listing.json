@@ -1,0 +1,37 @@
+{
+  "name": "Sojour",
+  "tagline": "Offline Windows virtual tabletop and GM assistant built specifically for solo tabletop roleplaying.",
+  "description": "Sojour is a standalone, DRM-free Windows virtual tabletop tailored for solo RPG players and GMs. It lets you import maps and circular tokens directly from scenario PDFs via a built-in screenshot capture tool, manage linked maps with fog of war and tilted 3D perspective, keep campaign journals, and roll on custom oracle and random tables completely offline.",
+  "description_source": "directory",
+  "url": "https://sojour.co.uk/",
+  "pricing_model": "One-Time Purchase",
+  "price_note": "$10 one-time DRM-free purchase on DriveThruRPG (planned $20 at v2.0; free upgrade for existing owners).",
+  "platforms": [
+    "Desktop"
+  ],
+  "systems": [
+    "System-Agnostic"
+  ],
+  "categories": [
+    "vtt",
+    "campaign-managers"
+  ],
+  "features": [
+    "Built-in screenshot capture tool to clip maps and auto-generate circular tokens directly from PDFs",
+    "Linked maps with fog of war, drawing annotations, and optional 3D map tilt",
+    "Imperial and metric map scaling with distance, circle, and cone measurement tools",
+    "Integrated campaign journaling, note-taking, and custom random/oracle tables for solo play",
+    "Runs completely offline as a DRM-free Windows desktop application"
+  ],
+  "maker_type": "Indie",
+  "project_stage": "established",
+  "ai_used": "",
+  "open_source": false,
+  "screenshots": [
+    {
+      "file": "1.png",
+      "caption": "Linked regional and encounter maps in Sojour",
+      "is_cover": true
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "name": "Phroller",
+  "tagline": "Mobile-native 3D virtual tabletop with physics dice, multi-level maps, and cross-platform play.",
+  "description": "Phroller is a native, battery-efficient 2.5D/3D virtual tabletop built touch-first for iOS, Android, Windows, and macOS. It supports multi-level battlemaps, physics-driven 3D dice, paper standees, custom .glb 3D models, PDF handouts, and quick room-code multiplayer without requiring accounts, while also working offline as a local tabletop companion.",
+  "description_source": "directory",
+  "url": "https://phroller.com/",
+  "pricing_model": "Freemium",
+  "price_note": "Free mobile apps on iOS and Android; paid desktop version available on Steam.",
+  "platforms": [
+    "iOS",
+    "Android",
+    "Desktop",
+    "macOS"
+  ],
+  "systems": [
+    "System-Agnostic"
+  ],
+  "categories": [
+    "vtt",
+    "dice"
+  ],
+  "features": [
+    "Native cross-platform 2.5D/3D VTT synced in real time across phones, tablets, and desktops",
+    "Physics-driven 3D dice rolling and interactive tabletop props",
+    "Supports image maps, multi-level scenes, paper minis, .glb 3D models, and PDF handouts",
+    "Touchscreen-first controls alongside mouse, keyboard, and gamepad support",
+    "Works offline for local prep or in-person play, with quick room-code hosting and no accounts"
+  ],
+  "maker_type": "Indie",
+  "project_stage": "early",
+  "ai_used": "",
+  "open_source": false,
+  "screenshots": [
+    {
+      "file": "1.webp",
+      "caption": "Multi-level 3D cave battlemap and minis in Phroller",
+      "is_cover": true
+    },
+    {
+      "file": "2.webp",
+      "caption": "3D tavern scene with props and tokens in Phroller"
+    }
+  ]
+}

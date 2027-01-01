@@ -1,0 +1,37 @@
+{
+  "name": "Tarrasque.io",
+  "tagline": "Touch-friendly browser virtual tabletop for D&D 5e with built-in combat tracking, stat blocks, and fog of war.",
+  "description": "Tarrasque.io is a browser-based virtual tabletop focused on running D&D 5e sessions quickly from a single screen across laptops, tablets, and phones. It aligns the grid to your uploaded map rather than requiring map resizing, and combines fog of war, editable homebrew-friendly stat blocks, condition markers, combat notes, and an integrated initiative tracker.",
+  "description_source": "directory",
+  "url": "https://tarrasque.io/",
+  "pricing_model": "Freemium",
+  "price_note": "Free tier includes 1 campaign, 15 battlemaps, 500 MB storage, and unlimited players; paid plans expand limits.",
+  "platforms": [
+    "Web"
+  ],
+  "systems": [
+    "D&D 5e"
+  ],
+  "categories": [
+    "vtt",
+    "combat-trackers"
+  ],
+  "features": [
+    "Touch-friendly browser interface built to run smoothly on tablets, phones, and desktops",
+    "Snap-to-grid tool that aligns the grid directly to any uploaded battlemap image",
+    "Integrated initiative and combat tracker with HP bars, HP math adjuster, and turn notes",
+    "Editable D&D 5e and homebrew monster stat blocks accessible directly during encounters",
+    "Fog-of-war hiding/revealing and custom status/condition markers on tokens"
+  ],
+  "maker_type": "Indie",
+  "project_stage": "established",
+  "ai_used": "",
+  "open_source": false,
+  "screenshots": [
+    {
+      "file": "1.png",
+      "caption": "Tarrasque.io battlemap with integrated combat tracker and token HP bars",
+      "is_cover": true
+    }
+  ]
+}

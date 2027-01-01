@@ -101,6 +101,10 @@ The export needs a `posts` list with `reddit_id`, `title`, `description`, `reddi
 
 Existing listings are never changed. A tool is skipped if its link is already listed or was rejected, and goes to the Queue if another listing has the same name. Each database remembers which tools it handled, so tools that are edited or deleted later stay that way and the folder never needs clearing.
 
+## Contributing & Agent Rules
+
+Project conventions for versioning, changelog updates, and adding tools in source code live in [`AGENTS.md`](AGENTS.md).
+
 ## License
 
 MIT

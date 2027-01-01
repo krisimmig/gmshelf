@@ -1,0 +1,42 @@
+{
+  "name": "The RPG Engine",
+  "tagline": "3D virtual tabletop and world-building sandbox for sculpting maps, posing characters, and running sessions on Steam.",
+  "description": "The RPG Engine is a 3D desktop virtual tabletop and map builder by PolyDemons. Game Masters can sculpt terrain including caves and overhangs, place interactive props and kitbashed gear, customize characters, and import 2D maps or standees. Players can join sessions using the free Steam client, while paid Builder and GameMaster DLCs unlock full world-building and hosting tools.",
+  "description_source": "directory",
+  "url": "https://www.polydemons.com/",
+  "pricing_model": "Freemium",
+  "price_note": "Free player client on Steam; paid Builder and GameMaster DLCs unlock world-building and hosting.",
+  "platforms": [
+    "Desktop",
+    "macOS"
+  ],
+  "systems": [
+    "System-Agnostic"
+  ],
+  "categories": [
+    "vtt",
+    "battlemaps"
+  ],
+  "features": [
+    "3D terrain sculpting and painting with support for caves, overhangs, and multi-level environments",
+    "Library of interactive props, modular architecture, and kitbashed weapons and gear",
+    "Built-in character customizer plus support for importing 2D maps, signs, and standee tokens",
+    "Custom server hosting so players on the free Steam client can join a GM's session",
+    "Steam Workshop sharing for community-created maps, prefabs, and campaigns"
+  ],
+  "maker_type": "Small Team",
+  "project_stage": "established",
+  "ai_used": "",
+  "open_source": false,
+  "screenshots": [
+    {
+      "file": "1.jpg",
+      "caption": "The RPG Engine 3D tabletop scene and terrain builder",
+      "is_cover": true
+    },
+    {
+      "file": "2.jpg",
+      "caption": "Custom 3D environment and character minis in The RPG Engine"
+    }
+  ]
+}

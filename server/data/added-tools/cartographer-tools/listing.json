@@ -1,0 +1,45 @@
+{
+  "name": "Cartographer Tools",
+  "tagline": "Browser virtual tabletop for D&D 5e with shared battlemaps, PDF character imports, and guided spell automation.",
+  "description": "Cartographer Tools is a web-based virtual tabletop tailored for D&D 5e groups looking for a low-friction online table. It combines shared maps, initiative and health tracking, character sheet PDF imports, homebrew class support, guided 2014 spell automation, and built-in YouTube ambience under a single per-campaign subscription that covers the whole party.",
+  "description_source": "directory",
+  "url": "https://cartographertools.com/",
+  "pricing_model": "Subscription",
+  "price_note": "£6.95/month per campaign (one subscription covers all players), with a 3-day free trial and a free resettable demo.",
+  "platforms": [
+    "Web"
+  ],
+  "systems": [
+    "D&D 5e"
+  ],
+  "categories": [
+    "vtt",
+    "character-sheets"
+  ],
+  "features": [
+    "Shared online battlemaps with custom map uploads, tokens, and encounter initiative tracking",
+    "Built-in D&D 5e character sheets with PDF import and homebrew class support",
+    "Guided automation for supported D&D 5e (2014) spells, actions, and health/condition tracking",
+    "Integrated YouTube ambience controls for session music and soundscapes",
+    "Single per-campaign subscription covers the GM and all players, with a free demo available"
+  ],
+  "maker_type": "Indie",
+  "project_stage": "early",
+  "ai_used": "",
+  "open_source": false,
+  "screenshots": [
+    {
+      "file": "1.webp",
+      "caption": "Cartographer Tools — official site preview",
+      "is_cover": true
+    },
+    {
+      "file": "2.png",
+      "caption": "Interactive D&D 5e character sheet in Cartographer Tools"
+    },
+    {
+      "file": "3.jpg",
+      "caption": "Character import panel in Cartographer Tools"
+    }
+  ]
+}

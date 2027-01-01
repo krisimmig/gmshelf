@@ -1,0 +1,43 @@
+{
+  "name": "Digital TableTops VTT",
+  "tagline": "Free touchscreen-ready TV map display and VTT on Steam designed for in-person play with physical miniatures.",
+  "description": "Digital TableTops VTT (formerly Digital TableTops Player) is a free Steam application built for running battlemaps on an in-person TV or touchscreen table. It focuses strictly on map display, fog of war, lighting, and mini tracking—leaving dice and character sheets at the physical table—while allowing remote players to join and move tokens in a browser using a 4-digit room code.",
+  "description_source": "directory",
+  "url": "https://store.steampowered.com/app/3073720/Digital_TableTops_Player/",
+  "pricing_model": "Free",
+  "price_note": "Free on Steam with no account or subscription required; funded by optional TV frame and touchscreen hardware sales.",
+  "platforms": [
+    "Desktop",
+    "macOS",
+    "Web"
+  ],
+  "systems": [
+    "System-Agnostic"
+  ],
+  "categories": [
+    "tv-map-displays",
+    "vtt"
+  ],
+  "features": [
+    "Built from the ground up for in-person TV tables and touchscreen frames with physical minis",
+    "Automatic digital token movement and lighting tracking under placed physical miniatures",
+    "Campaign map library for importing, formatting, and switching battlemaps quickly",
+    "Remote players can join from any web browser via a 4-digit code with no port forwarding",
+    "Completely free on Windows, macOS, and Linux with no account or sign-up required"
+  ],
+  "maker_type": "Indie",
+  "project_stage": "established",
+  "ai_used": "no",
+  "open_source": false,
+  "screenshots": [
+    {
+      "file": "1.jpg",
+      "caption": "Digital TableTops VTT battlemap view for in-person TV play",
+      "is_cover": true
+    },
+    {
+      "file": "2.jpg",
+      "caption": "Map library and lighting controls in Digital TableTops VTT"
+    }
+  ]
+}

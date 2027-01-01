@@ -1,0 +1,42 @@
+{
+  "name": "TableStage",
+  "tagline": "Raspberry Pi TV map display with 4K animated maps, fog of war, and audio controlled from your phone.",
+  "description": "TableStage is a dedicated software image for Raspberry Pi 4B built for showing static and animated battlemaps full screen on a tabletop TV over local Wi-Fi with no internet required. Game Masters control pan, zoom, persistent fog of war, atmospheric lighting effects, and per-map music and ambience straight from any phone or tablet browser.",
+  "description_source": "directory",
+  "url": "https://tablestage.com/",
+  "pricing_model": "One-Time Purchase",
+  "price_note": "€39 one-time lifetime license per Raspberry Pi; unlimited-time free trial supports up to 3 still maps and 1 animated map.",
+  "platforms": [
+    "Desktop",
+    "Web"
+  ],
+  "systems": [
+    "System-Agnostic"
+  ],
+  "categories": [
+    "tv-map-displays",
+    "audio-ambience"
+  ],
+  "features": [
+    "Dedicated Raspberry Pi 4B software image outputting full-screen maps over HDMI",
+    "Hardware-decoded static and animated MP4/MOV maps up to 4K 60 fps",
+    "Browser-based phone and tablet controller over local Wi-Fi with no app install or cloud account",
+    "Persistent fog of war drawn and erased live from a mobile device",
+    "Live lighting, cloud, mist, and bloom overlays plus per-map music and up to five ambience tracks"
+  ],
+  "maker_type": "Indie",
+  "project_stage": "established",
+  "ai_used": "",
+  "open_source": false,
+  "screenshots": [
+    {
+      "file": "1.jpg",
+      "caption": "TableStage TV battlemap display controlled from a phone",
+      "is_cover": true
+    },
+    {
+      "file": "2.webp",
+      "caption": "Tablet browser controller for maps, fog of war, and audio in TableStage"
+    }
+  ]
+}
