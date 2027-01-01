@@ -61,6 +61,9 @@ export const api = {
     return request('/api/apps/upload', { method: 'POST', body: form });
   },
 
+  // Impressum, privacy policy and terms
+  getPrivacy: () => request('/api/privacy'),
+
   // Upvotes & Comments
   toggleUpvote: (appId) => request(`/api/votes/${appId}/upvote`, { method: 'POST' }),
   saveComment: (appId, body) =>

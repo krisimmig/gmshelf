@@ -18,9 +18,11 @@ import {
   renderHomeHtml,
   renderToolHtml,
   renderNotFoundHtml,
+  renderPrivacyHtml,
   renderSitemapXml,
   renderRobotsTxt,
 } from './seo.js';
+import { renderPrivacyBody } from './privacy.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
@@ -68,6 +70,9 @@ app.use('/api/categories', categoryRoutes);
 app.use('/api/apps', appRoutes);
 app.use('/api/votes', voteRoutes);
 app.use('/api/moderation', moderationRoutes);
+app.get('/api/privacy', (_req, res) => {
+  res.json({ html: renderPrivacyBody() });
+});
 
 // Crawl & discovery endpoints
 app.get('/robots.txt', (req, res) => {
@@ -107,6 +112,10 @@ if (fs.existsSync(clientDist)) {
       return res.status(404).type('html').send(renderNotFoundHtml(indexTemplate, origin));
     }
     return res.type('html').send(renderToolHtml(indexTemplate, origin, tool));
+  });
+
+  app.get('/privacy', (req, res) => {
+    res.type('html').send(renderPrivacyHtml(indexTemplate, publicOrigin(req), renderPrivacyBody()));
   });
 
   app.get('*', (req, res, next) => {

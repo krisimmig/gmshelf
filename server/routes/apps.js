@@ -6,9 +6,9 @@ import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { getDb } from '../db.js';
 import { requireAuth, getVoterHash, getIpHash } from '../auth.js';
-import { notifyClaimRequest, notifySuggestion, notifySubmission } from '../notify.js';
+import { notifyQueue } from '../notify.js';
 import { blockedToolMessage } from '../blocked-tools.js';
-import { findListingWithUrl, findListingsWithName, duplicateUrlMessage } from '../duplicates.js';
+import { findListingWithUrl, duplicateUrlMessage } from '../duplicates.js';
 import { getAppFavicon } from '../favicons.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -714,7 +714,6 @@ router.post('/', requireAuth, (req, res) => {
   if (sameUrl) {
     return res.status(409).json({ error: duplicateUrlMessage(sameUrl) });
   }
-  const sameName = findListingsWithName(db, cleanName);
 
   let baseSlug = slugify(cleanName);
   let slug = baseSlug;
@@ -787,7 +786,7 @@ router.post('/', requireAuth, (req, res) => {
   `).get(appId);
 
   if (!isAdmin) {
-    notifySubmission({ app: createdRow, user: req.user, similar: sameName });
+    notifyQueue('submission');
   }
 
   const [hydrated] = hydrateApps(db, [createdRow], req.user.id, getVoterHash(req));
@@ -1004,12 +1003,7 @@ router.put('/:id', requireAuth, (req, res) => {
   `).get(existing.id);
 
   if (resubmitted) {
-    notifySubmission({
-      app: updatedRow,
-      user: req.user,
-      similar: findListingsWithName(db, cleanName, existing.id),
-      resubmitted: true,
-    });
+    notifyQueue('resubmission');
   }
 
   const [hydrated] = hydrateApps(db, [updatedRow], req.user.id, getVoterHash(req));
@@ -1051,7 +1045,7 @@ router.post('/:id/claim', requireAuth, (req, res) => {
      VALUES (?, ?, 'official_contact', ?, ?, 'pending')`
   ).run(app.id, req.user.id, cleanContact, cleanNote);
 
-  notifyClaimRequest({ app, user: req.user, contact: cleanContact, note: cleanNote });
+  notifyQueue('claim');
 
   res.status(201).json({
     verified: false,
@@ -1083,13 +1077,7 @@ router.post('/:id/suggestions', (req, res) => {
      VALUES (?, ?, ?, ?, ?, 'open')`
   ).run(app.id, req.user?.id || null, finalKind, cleanEmail, cleanMessage);
 
-  notifySuggestion({
-    app,
-    kind: finalKind,
-    user: req.user,
-    contactEmail: cleanEmail,
-    message: cleanMessage,
-  });
+  notifyQueue(finalKind);
 
   res.status(201).json({
     ok: true,

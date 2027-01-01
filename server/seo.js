@@ -210,6 +210,20 @@ export function renderNotFoundHtml(indexTemplate, origin) {
   return html;
 }
 
+export function renderPrivacyHtml(indexTemplate, origin, body) {
+  const title = 'Impressum & Privacy — GMShelf';
+  const description = 'Who runs GMShelf, what data it stores, and the terms of use.';
+  const url = `${origin}/privacy`;
+  return renderHomeHtml(indexTemplate, origin)
+    .replace(/<title>[\s\S]*?<\/title>/i, () => `<title>${escapeHtml(title)}</title>`)
+    .replace(/<meta\s+name="description"[\s\S]*?\/>/i, () => `<meta name="description" content="${description}" />`)
+    .replace(/<link\s+rel="canonical"[\s\S]*?\/>/i, () => `<link rel="canonical" href="${escapeHtml(url)}" />`)
+    .replace(/<meta\s+property="og:title"[\s\S]*?\/>/i, () => `<meta property="og:title" content="${escapeHtml(title)}" />`)
+    .replace(/<meta\s+property="og:description"[\s\S]*?\/>/i, () => `<meta property="og:description" content="${description}" />`)
+    .replace(/<meta\s+property="og:url"[\s\S]*?\/>/i, () => `<meta property="og:url" content="${escapeHtml(url)}" />`)
+    .replace(/<noscript>[\s\S]*?<\/noscript>/i, () => `<noscript>\n${body}\n    </noscript>`);
+}
+
 function formatLastmod(ts) {
   const match = String(ts || '').match(/^(\d{4}-\d{2}-\d{2})/);
   return match ? match[1] : '';

@@ -65,7 +65,7 @@ With Docker Compose, put these in a `.env` file next to `docker-compose.yml` (se
 
 ### Admin alerts (optional)
 
-GMShelf can send a Telegram message when a new **tool submission** (or resubmission), **claim request**, or **edit/removal suggestion** lands in the moderation queue. Alerts are one-way, contain a link to `/?queue=1` (opens the Queue after signing in as admin), and are capped at 20 per hour. A Telegram outage never affects the request itself.
+GMShelf can send a Telegram message when a new **tool submission** (or resubmission), **claim request**, or **edit/removal suggestion** lands in the moderation queue. Alerts are one-way, only say what kind of item arrived (no names, email addresses or messages), link to `/?queue=1` (opens the Queue after signing in as admin), and are capped at 20 per hour. A Telegram outage never affects the request itself.
 
 1. Message [@BotFather](https://t.me/BotFather) → `/newbot` and copy the token.
 2. Open the new bot and press **Start** (a bot can't message you before that).

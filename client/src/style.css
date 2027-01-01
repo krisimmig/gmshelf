@@ -553,6 +553,57 @@ code {
 }
 
 /* =========================================================
+   TEXT PAGES (IMPRESSUM & PRIVACY)
+   ========================================================= */
+
+.text-page {
+  padding-top: 20px;
+  padding-bottom: 40px;
+}
+
+.text-page > div {
+  max-width: 720px;
+}
+
+.text-page h1 {
+  margin: 0 0 4px;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.text-page h2 {
+  margin: 28px 0 8px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.text-page h3 {
+  margin: 18px 0 6px;
+  font-size: 0.98rem;
+  font-weight: 700;
+}
+
+.text-page p {
+  margin: 0 0 10px;
+}
+
+.text-page ul {
+  margin: 0 0 10px;
+  padding-left: 20px;
+}
+
+.text-page li {
+  margin-bottom: 6px;
+}
+
+.text-page .text-page-sub {
+  color: var(--ink-secondary);
+  font-size: 0.94rem;
+}
+
+/* =========================================================
    DIRECTORY CARDS & LIST
    ========================================================= */
 

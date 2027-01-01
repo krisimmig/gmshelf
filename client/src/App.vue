@@ -5,7 +5,7 @@
       @open-submit="openCreateModal"
       @open-auth="openAuth"
       @open-moderation="moderationModalOpen = true"
-      @open-stats="navigateToStats"
+      @open-stats="navigateToPage(STATS_PATH)"
       @logout="handleLogout"
       @reset-home="handleResetHome"
     />
@@ -26,7 +26,7 @@
       />
 
       <StatsPage
-        v-else-if="statsOpen"
+        v-else-if="openPage === STATS_PATH"
         :user="authState.user"
         :auth-loaded="authState.loaded"
         :reload-key="detailReloadKey"
@@ -34,6 +34,8 @@
         @open-queue="moderationModalOpen = true"
         @open-app="navigateToTool"
       />
+
+      <PrivacyPage v-else-if="openPage === PRIVACY_PATH" />
 
       <template v-else>
         <section class="container page-intro">
@@ -111,6 +113,8 @@
             <a href="https://github.com/krisimmig/gmshelf" target="_blank" rel="noopener">Open source on GitHub ↗</a>
             ·
             <a href="mailto:kris@gmshelf.com">kris@gmshelf.com</a>
+            ·
+            <a href="/privacy" @click="onPrivacyClick">Impressum &amp; Privacy</a>
           </div>
           <div>
             Contributions welcome:
@@ -185,17 +189,24 @@ import FilterBar from './components/FilterBar.vue';
 import AppCard from './components/AppCard.vue';
 import ToolDetailPage from './components/ToolDetailPage.vue';
 import StatsPage from './components/StatsPage.vue';
+import PrivacyPage from './components/PrivacyPage.vue';
 import SubmitAppModal from './components/SubmitAppModal.vue';
 import AuthModal from './components/AuthModal.vue';
 import ModerationModal from './components/ModerationModal.vue';
 import ClaimInviteModal from './components/ClaimInviteModal.vue';
 
 const DEFAULT_TITLE = 'GMShelf — Digital TTRPG resources';
-const STATS_TITLE = 'Statistics — GMShelf';
 const STATS_PATH = '/admin/stats';
+const PRIVACY_PATH = '/privacy';
+const PAGE_TITLES = {
+  [STATS_PATH]: 'Statistics — GMShelf',
+  [PRIVACY_PATH]: 'Impressum & Privacy — GMShelf',
+};
 
-function isStatsLocation() {
-  return window.location.pathname.replace(/\/+$/, '') === STATS_PATH;
+// Path of the statistics or privacy page if the URL points to one, else ''.
+function pageFromLocation() {
+  const path = window.location.pathname.replace(/\/+$/, '');
+  return PAGE_TITLES[path] ? path : '';
 }
 
 function parseToolSlugFromLocation() {
@@ -225,9 +236,9 @@ const appsLoaded = ref(false);
 const loading = ref(true);
 
 const selectedSlug = ref(parseToolSlugFromLocation());
-const statsOpen = ref(isStatsLocation());
-// The directory list is showing (not a tool page or the statistics page).
-const onList = computed(() => !selectedSlug.value && !statsOpen.value);
+const openPage = ref(pageFromLocation());
+// The directory list is showing (not a tool, statistics or privacy page).
+const onList = computed(() => !selectedSlug.value && !openPage.value);
 const detailReloadKey = ref(0);
 const submitModalOpen = ref(false);
 const editingApp = ref(null);
@@ -372,18 +383,24 @@ function leaveList() {
   savedListScrollY = window.scrollY;
 }
 
-function navigateToStats() {
+function navigateToPage(path) {
   leaveList();
   selectedSlug.value = null;
-  statsOpen.value = true;
-  document.title = STATS_TITLE;
-  if (!isStatsLocation()) window.history.pushState({}, '', STATS_PATH);
+  openPage.value = path;
+  document.title = PAGE_TITLES[path];
+  if (pageFromLocation() !== path) window.history.pushState({}, '', path);
   window.scrollTo(0, 0);
+}
+
+function onPrivacyClick(e) {
+  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+  e.preventDefault();
+  navigateToPage(PRIVACY_PATH);
 }
 
 function navigateToTool(slug, { replace = false } = {}) {
   leaveList();
-  statsOpen.value = false;
+  openPage.value = '';
   selectedSlug.value = slug;
   const targetPath = `/tool/${encodeURIComponent(slug)}`;
   if (window.location.pathname !== targetPath) {
@@ -396,7 +413,7 @@ function navigateToTool(slug, { replace = false } = {}) {
 async function navigateHome({ reset = false, replace = false } = {}) {
   const wasOnList = onList.value;
   selectedSlug.value = null;
-  statsOpen.value = false;
+  openPage.value = '';
   document.title = DEFAULT_TITLE;
 
   if (reset) {
@@ -424,9 +441,9 @@ async function navigateHome({ reset = false, replace = false } = {}) {
 function handlePopState() {
   const slug = parseToolSlugFromLocation();
   selectedSlug.value = slug;
-  statsOpen.value = isStatsLocation();
-  if (statsOpen.value) {
-    document.title = STATS_TITLE;
+  openPage.value = pageFromLocation();
+  if (openPage.value) {
+    document.title = PAGE_TITLES[openPage.value];
   } else if (!slug) {
     document.title = DEFAULT_TITLE;
     if (searchTimer) {
@@ -602,7 +619,7 @@ watch(
 
 onMounted(async () => {
   window.addEventListener('popstate', handlePopState);
-  if (statsOpen.value) document.title = STATS_TITLE;
+  if (openPage.value) document.title = PAGE_TITLES[openPage.value];
 
   await refreshAuth();
   const tasks = [fetchCategories()];

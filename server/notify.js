@@ -1,6 +1,10 @@
 // Optional admin alerts via a Telegram bot. Disabled unless both
 // TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID are set. Alerts are one-way and
 // fire-and-forget: a Telegram outage or bad token never breaks a request.
+//
+// Alerts only say what kind of item arrived and link to the Queue. Never add names,
+// email addresses or anything a visitor typed: /privacy lists every service that gets
+// visitor data, and Telegram isn't one of them (see server/privacy.js).
 
 const TELEGRAM_API = 'https://api.telegram.org';
 const SEND_TIMEOUT_MS = 8000;
@@ -20,18 +24,6 @@ function config() {
 
 export function telegramEnabled() {
   return config() !== null;
-}
-
-export function escapeHtml(value) {
-  return String(value ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;');
-}
-
-export function truncate(value, max) {
-  const text = String(value ?? '').trim();
-  return text.length > max ? `${text.slice(0, max - 1)}…` : text;
 }
 
 // Link to the moderation queue, only when a trusted public URL is configured
@@ -54,8 +46,7 @@ function takeSlot() {
   return { skipped };
 }
 
-// html: message body using Telegram's HTML subset; escape user input with escapeHtml().
-export function notifyAdmins(html) {
+function notifyAdmins(message) {
   const cfg = config();
   if (!cfg) return;
 
@@ -65,9 +56,9 @@ export function notifyAdmins(html) {
     return;
   }
 
-  let text = html;
+  let text = message;
   if (slot.skipped > 0) {
-    text += `\n\n<i>(${slot.skipped} earlier alert(s) skipped by the rate limit; check the queue.)</i>`;
+    text += `\n\n(${slot.skipped} earlier alert(s) skipped by the rate limit; check the queue.)`;
   }
 
   sendMessage(cfg, text).catch((err) => {
@@ -83,8 +74,7 @@ async function sendMessage({ token, chatId }, text) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       chat_id: chatId,
-      text: truncate(text, 4000),
-      parse_mode: 'HTML',
+      text,
       disable_web_page_preview: true,
     }),
     signal: AbortSignal.timeout(SEND_TIMEOUT_MS),
@@ -95,50 +85,16 @@ async function sendMessage({ token, chatId }, text) {
   }
 }
 
-const SUGGESTION_LABELS = {
-  update: 'Edit suggestion',
-  broken_link: 'Broken link report',
-  removal: 'Removal request',
+const QUEUE_LABELS = {
+  submission: 'new tool submitted',
+  resubmission: 'tool resubmitted for review',
+  claim: 'new claim request',
+  update: 'new edit suggestion',
+  broken_link: 'new broken link report',
+  removal: 'new removal request',
 };
 
-export function notifyClaimRequest({ app, user, contact, note }) {
-  const lines = [
-    '<b>GMShelf: new claim request</b>',
-    `<b>${escapeHtml(app.name)}</b> (${escapeHtml(app.url)})`,
-    `Account: ${escapeHtml(user.username)}`,
-    `Contact given: ${escapeHtml(truncate(contact, 240))}`,
-  ];
-  if (note) lines.push(`Note: ${escapeHtml(truncate(note, 300))}`);
-  lines.push('', 'Check the contact against the official one on the tool’s site before sending a claim link.');
+export function notifyQueue(kind) {
   const link = queueUrl();
-  if (link) lines.push(`Queue: ${escapeHtml(link)}`);
-  notifyAdmins(lines.join('\n'));
-}
-
-export function notifySuggestion({ app, kind, user, contactEmail, message }) {
-  const lines = [
-    `<b>GMShelf: ${escapeHtml(SUGGESTION_LABELS[kind] || 'Suggestion')}</b>`,
-    `<b>${escapeHtml(app.name)}</b>`,
-    `From: ${user ? escapeHtml(user.username) : 'anonymous visitor'}${contactEmail ? ` (${escapeHtml(contactEmail)})` : ''}`,
-    `Message: ${escapeHtml(truncate(message, 500))}`,
-  ];
-  const link = queueUrl();
-  if (link) lines.push('', `Queue: ${escapeHtml(link)}`);
-  notifyAdmins(lines.join('\n'));
-}
-
-// resubmitted: the submitter edited a rejected listing, which sends it back to the queue.
-export function notifySubmission({ app, user, similar = [], resubmitted = false }) {
-  const lines = [
-    `<b>GMShelf: ${resubmitted ? 'tool resubmitted for review' : 'new tool submitted'}</b>`,
-    `<b>${escapeHtml(app.name)}</b> (${escapeHtml(app.url)})`,
-    escapeHtml(truncate(app.tagline, 200)),
-    `Account: ${escapeHtml(user.username)}`,
-  ];
-  if (similar.length) {
-    lines.push(`Same name already listed: ${similar.map((s) => escapeHtml(s.name)).join(', ')}`);
-  }
-  const link = queueUrl();
-  if (link) lines.push('', `Queue: ${escapeHtml(link)}`);
-  notifyAdmins(lines.join('\n'));
+  notifyAdmins(`GMShelf: ${QUEUE_LABELS[kind] || 'new item in the Queue'}${link ? `\n${link}` : ''}`);
 }
