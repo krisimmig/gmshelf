@@ -7,6 +7,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { blockedToolMessage } from './blocked-tools.js';
 import { findAnyListingWithUrl, findListingsWithName } from './duplicates.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -32,6 +33,8 @@ function importTool(db, slug, dir, publicDir) {
   for (const key of ['name', 'tagline', 'description', 'url']) {
     if (!tool[key]) throw new Error(`"${key}" is missing`);
   }
+  const blocked = blockedToolMessage(tool.url);
+  if (blocked) throw new Error(blocked);
 
   // Rejected listings count too, so a tool that was turned down here doesn't come back.
   const taken = db.prepare('SELECT 1 FROM apps WHERE slug = ?').get(slug) || findAnyListingWithUrl(db, tool.url);

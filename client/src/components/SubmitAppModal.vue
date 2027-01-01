@@ -26,7 +26,8 @@
 
             <div class="field">
               <label for="app-url">Official URL *</label>
-              <input id="app-url" v-model="form.url" type="url" class="input" required placeholder="https://..." />
+              <input id="app-url" v-model="form.url" type="url" class="input" required placeholder="https://..." @input="urlBlocked = ''" @change="checkUrl" />
+              <div v-if="urlBlocked" class="alert-error" role="alert">{{ urlBlocked }}</div>
             </div>
           </div>
 
@@ -323,6 +324,14 @@ const screenshotUrlInput = ref('');
 const uploading = ref(false);
 const submitting = ref(false);
 const error = ref('');
+const urlBlocked = ref('');
+
+// Tells people right away that a tool can't be listed; the server checks again on submit.
+async function checkUrl() {
+  const url = form.url;
+  const { blocked } = await api.checkUrl(url).catch(() => ({}));
+  if (url === form.url) urlBlocked.value = blocked || '';
+}
 
 function toggleItem(arr, val) {
   const idx = arr.indexOf(val);
@@ -377,6 +386,10 @@ function addScreenshotUrl() {
 
 async function handleSubmit() {
   error.value = '';
+  if (urlBlocked.value) {
+    error.value = urlBlocked.value;
+    return;
+  }
   const cleanedFeatures = form.features.map((f) => f.trim()).filter(Boolean);
   if (form.category_slugs.length === 0) {
     error.value = 'Select at least one category.';

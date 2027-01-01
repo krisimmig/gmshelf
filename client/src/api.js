@@ -43,6 +43,7 @@ export const api = {
     return request(`/api/apps${query ? `?${query}` : ''}`);
   },
   getAppDetail: (slug) => request(`/api/apps/${encodeURIComponent(slug)}`),
+  checkUrl: (url) => request(`/api/apps/url-check?url=${encodeURIComponent(url)}`),
   submitApp: (payload) => request('/api/apps', { method: 'POST', body: payload }),
   updateApp: (id, payload) => request(`/api/apps/${id}`, { method: 'PUT', body: payload }),
   deleteApp: (id) => request(`/api/apps/${id}`, { method: 'DELETE' }),

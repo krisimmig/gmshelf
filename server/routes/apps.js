@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { getDb } from '../db.js';
 import { requireAuth, getVoterHash, getIpHash } from '../auth.js';
 import { notifyClaimRequest, notifySuggestion, notifySubmission } from '../notify.js';
+import { blockedToolMessage } from '../blocked-tools.js';
 import { findListingWithUrl, findListingsWithName, duplicateUrlMessage } from '../duplicates.js';
 import { getAppFavicon } from '../favicons.js';
 
@@ -392,6 +393,11 @@ router.get('/', (req, res) => {
   res.json({ apps, count: apps.length, totals });
 });
 
+// GET /api/apps/url-check?url= — lets the form say that a tool is blocked before it's filled in
+router.get('/url-check', (req, res) => {
+  res.json({ blocked: blockedToolMessage(req.query.url) });
+});
+
 // GET /api/apps/claim-invite/:token — inspect a single-use creator claim link
 router.get('/claim-invite/:token', (req, res) => {
   const db = getDb();
@@ -632,6 +638,10 @@ router.post('/', requireAuth, (req, res) => {
   if (!/^https?:\/\/.+/i.test(cleanUrl)) {
     return res.status(400).json({ error: 'Please provide a valid URL starting with http:// or https://.' });
   }
+  const blocked = blockedToolMessage(cleanUrl);
+  if (blocked) {
+    return res.status(422).json({ error: blocked });
+  }
 
   const cleanFeatures = (Array.isArray(features) ? features : [])
     .map((f) => String(f || '').trim())
@@ -852,6 +862,10 @@ router.put('/:id', requireAuth, (req, res) => {
   }
   if (!/^https?:\/\/.+/i.test(cleanUrl)) {
     return res.status(400).json({ error: 'Please provide a valid URL starting with http:// or https://.' });
+  }
+  const blocked = blockedToolMessage(cleanUrl);
+  if (blocked) {
+    return res.status(422).json({ error: blocked });
   }
 
   const cleanFeatures = (Array.isArray(features) ? features : [])

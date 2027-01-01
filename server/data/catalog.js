@@ -2106,35 +2106,6 @@ export const APPS = [
     "description_source": "website"
   },
   {
-    "slug": "5etools",
-    "name": "5e.tools",
-    "tagline": "Open-source web D&D 5e and 2024 reference with multi-filter tables, DM screen, and JSON homebrew loader.",
-    "description": "5e.tools is an open-source browser reference suite for D&D 5e and 2024 rules. It provides filterable tables for spells, feats, items, and monsters, a customizable multi-panel DM screen, an encounter calculator, an initiative tracker, and local JSON homebrew loading.",
-    "url": "https://5e.tools",
-    "pricing_model": "Free",
-    "open_source": true,
-    "price_note": "Free and open source",
-    "platforms": [
-      "Web"
-    ],
-    "categories": [
-      "rules-references"
-    ],
-    "maker_type": "Community",
-    "project_stage": "established",
-    "features": [
-      "Multi-facet filtering across spells, monsters, conditions, and items",
-      "Customizable multi-panel DM screen with an initiative tracker",
-      "Built-in CR calculator, loot tables, and encounter builder",
-      "Loads custom JSON homebrew files locally in the browser"
-    ],
-    "systems": [
-      "D&D 5e",
-      "D&D 2024"
-    ],
-    "description_source": "directory"
-  },
-  {
     "slug": "openfray",
     "name": "OpenFray",
     "tagline": "Open-source web combat tracker for 2014 and 2024 5e with bundled effects, group saves, and a player view.",

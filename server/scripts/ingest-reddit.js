@@ -14,6 +14,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { getDb } from '../db.js';
+import { blockedToolMessage } from '../blocked-tools.js';
 import { findAnyListingWithUrl, normalizeToolUrl } from '../duplicates.js';
 import { detectImageType, readBoundedBuffer, readBoundedPrefix, safeFetch } from '../favicons.js';
 import { PLATFORMS, PRICING_MODELS } from '../../client/src/toolOptions.js';
@@ -62,7 +63,7 @@ export function candidateUrls(post) {
   const out = [];
   for (const raw of post.tool_urls || []) {
     let url = cleanUrl(raw);
-    if (!url) continue;
+    if (!url || blockedToolMessage(url)) continue;
     const u = new URL(url);
     const [owner, repo] = u.pathname.split('/').filter(Boolean);
     if (u.hostname === 'github.com' && repo) url = `https://github.com/${owner}/${repo.replace(/\.git$/, '')}`;
@@ -432,6 +433,8 @@ async function main() {
       const down = pages.every((p) => p.error) && pages.find((p) => p.temporary);
       if (down) throw new Error(`Could not read ${down.url}: ${down.error}`);
       const urls = pages.map((p) => p.url);
+      const blocked = urls.map(blockedToolMessage).find(Boolean); // a link that redirects to a blocked site
+      if (blocked) return report('skipped', post, blocked);
       const listed = urls.map((u) => findAnyListingWithUrl(db, u)).find(Boolean);
       if (listed) return report('duplicate', post, `${listed.name} (${listed.review_status})`);
       const raw = await askDsh(buildPrompt(post, urls, pages, categories));

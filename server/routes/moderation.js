@@ -2,6 +2,7 @@ import { Router } from 'express';
 import crypto from 'node:crypto';
 import { getDb } from '../db.js';
 import { requireAuth } from '../auth.js';
+import { blockedToolMessage } from '../blocked-tools.js';
 import { findListingsWithName } from '../duplicates.js';
 
 const router = Router();
@@ -147,6 +148,8 @@ router.get('/stats', (_req, res) => {
 // POST /api/moderation/submissions/:id/approve — publish a submitted listing
 router.post('/submissions/:id/approve', (req, res) => {
   const db = getDb();
+  const blocked = blockedToolMessage(db.prepare('SELECT url FROM apps WHERE id = ?').get(req.params.id)?.url);
+  if (blocked) return res.status(422).json({ error: blocked });
   const info = db
     .prepare(
       `UPDATE apps SET review_status = 'published', review_note = '', updated_at = datetime('now')
