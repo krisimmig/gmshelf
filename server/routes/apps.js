@@ -57,6 +57,8 @@ function safeParseJson(str, fallback = []) {
   }
 }
 
+const SCREENSHOT_REQUIRED = 'Please add at least one screenshot.';
+
 // Normalizes submitted screenshots (max 4). At most one may be flagged as the cover;
 // if none is, the overview card falls back to the first screenshot.
 function cleanScreenshots(input) {
@@ -693,6 +695,11 @@ router.post('/', requireAuth, (req, res) => {
     return res.status(400).json({ error: 'Please indicate whether AI was used to create this tool.' });
   }
 
+  const validShots = cleanScreenshots(screenshots);
+  if (!validShots.length) {
+    return res.status(400).json({ error: SCREENSHOT_REQUIRED });
+  }
+
   const db = getDb();
   const isAdmin = req.user.role === 'admin';
 
@@ -764,8 +771,6 @@ router.post('/', requireAuth, (req, res) => {
     for (const c of catRows) {
       insertCat.run(appId, c.id);
     }
-
-    const validShots = cleanScreenshots(screenshots);
 
     const insertShot = db.prepare(
       'INSERT INTO app_screenshots (app_id, url, caption, sort_order, is_cover) VALUES (?, ?, ?, ?, ?)'
@@ -891,6 +896,17 @@ router.put('/:id', requireAuth, (req, res) => {
   }
   if (cleanCatSlugs.length > MAX_CATEGORIES) {
     return res.status(400).json({ error: `Please select at most ${MAX_CATEGORIES} categories.` });
+  }
+
+  // A submission that isn't published yet can't drop its last screenshot. Published listings
+  // and admins are exempt, because older and imported listings may not have one.
+  if (
+    existing.review_status !== 'published' &&
+    req.user.role !== 'admin' &&
+    Array.isArray(req.body?.screenshots) &&
+    !cleanScreenshots(screenshots).length
+  ) {
+    return res.status(400).json({ error: SCREENSHOT_REQUIRED });
   }
 
   const placeholders = cleanCatSlugs.map(() => '?').join(',');

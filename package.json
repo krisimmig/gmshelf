@@ -1,6 +1,6 @@
 {
   "name": "gmshelf",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "private": true,
   "description": "GMShelf — Community directory and rating hub for digital TTRPG tools",
   "type": "module",

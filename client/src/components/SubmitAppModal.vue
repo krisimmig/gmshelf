@@ -16,7 +16,7 @@
         </div>
 
         <form v-else class="form-stack" @submit.prevent="handleSubmit">
-          <div v-if="error" class="alert-error">{{ error }}</div>
+          <div v-if="error" ref="errorBox" class="alert-error" role="alert">{{ error }}</div>
 
           <div class="form-grid-2">
             <div class="field">
@@ -170,7 +170,7 @@
           </div>
 
           <div class="field">
-            <label>Screenshots (up to 4)</label>
+            <label>{{ needsScreenshot ? `Screenshots * (1 to ${MAX_SHOTS})` : `Screenshots (up to ${MAX_SHOTS})` }}</label>
             <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 8px">
               <label class="btn btn-sm" style="margin: 0; cursor: pointer">
                 <span>{{ uploading ? 'Uploading...' : 'Upload file(s)' }}</span>
@@ -224,7 +224,7 @@
               A moderator checks new tools before they appear in the directory.
             </span>
             <button type="button" class="btn" @click="$emit('close')">Cancel</button>
-            <button type="submit" class="btn btn-primary" :disabled="submitting">
+            <button type="submit" class="btn btn-primary" :disabled="submitting || uploading">
               {{ submitting ? 'Saving...' : submitLabel }}
             </button>
           </div>
@@ -235,7 +235,7 @@
 </template>
 
 <script setup>
-import { reactive, ref, computed } from 'vue';
+import { reactive, ref, computed, nextTick } from 'vue';
 import { api } from '../api.js';
 import OwnerBadge from './OwnerBadge.vue';
 import { PROJECT_STAGES, UNDETERMINED_LABEL } from '../projectStages.js';
@@ -262,6 +262,13 @@ const needsReview = computed(
   () =>
     props.user?.role !== 'admin' &&
     (!isEditing.value || props.editApp.review_status === 'rejected')
+);
+// Same rule as the server: required until a tool is published. Older and imported listings may
+// not have a screenshot, so they can still be edited without one.
+const needsScreenshot = computed(
+  () =>
+    !isEditing.value ||
+    (props.user?.role !== 'admin' && props.editApp.review_status !== 'published')
 );
 const submitLabel = computed(() => {
   if (needsReview.value) return isEditing.value ? 'Resubmit for review' : 'Submit for review';
@@ -305,6 +312,7 @@ const screenshotUrlInput = ref('');
 const uploading = ref(false);
 const submitting = ref(false);
 const error = ref('');
+const errorBox = ref(null);
 const urlBlocked = ref('');
 
 // Tells people right away that a tool can't be listed; the server checks again on submit.
@@ -366,6 +374,15 @@ function addScreenshotUrl() {
 }
 
 async function handleSubmit() {
+  await submitForm();
+  // The message is at the top of the form, out of sight from the submit button.
+  if (error.value) {
+    await nextTick();
+    errorBox.value?.scrollIntoView({ block: 'center' });
+  }
+}
+
+async function submitForm() {
   error.value = '';
   if (urlBlocked.value) {
     error.value = urlBlocked.value;
@@ -390,6 +407,13 @@ async function handleSubmit() {
   }
   if (!isEditing.value && !form.ai_used) {
     error.value = 'Indicate whether AI was used to create this tool.';
+    return;
+  }
+  // Includes a pasted image link that wasn't confirmed with "Add".
+  addScreenshotUrl();
+  if (error.value) return;
+  if (needsScreenshot.value && form.screenshots.length === 0) {
+    error.value = 'Add at least one screenshot.';
     return;
   }
 

@@ -274,7 +274,8 @@ function hasQuote(sourceText, quote) {
   return q.length >= 10 && plain(sourceText).includes(q);
 }
 
-// Applies the same limits as POST /api/apps. Throws if the draft can't be used.
+// Applies the same limits as POST /api/apps, except that a screenshot is optional (not every
+// website has a usable preview image). Throws if the draft can't be used.
 // `sourceText` is everything dsh was shown, used to check the quote behind the AI label.
 export function validateDraft(raw, urls, categorySlugs, sourceText = '') {
   const draft = {
