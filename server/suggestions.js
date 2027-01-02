@@ -125,7 +125,7 @@ export function valuesEqual(key, a, b) {
   return String(a ?? '').trim() === String(b ?? '').trim();
 }
 
-function normalizeAndValidateField(db, appId, key, rawVal) {
+export function normalizeAndValidateField(db, appId, key, rawVal) {
   switch (key) {
     case 'name': {
       const val = String(rawVal || '').trim();

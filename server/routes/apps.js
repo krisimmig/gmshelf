@@ -12,6 +12,7 @@ import { findListingWithUrl, duplicateUrlMessage } from '../duplicates.js';
 import { getAppFavicon } from '../favicons.js';
 import { validateAndDiffProposedChanges } from '../suggestions.js';
 import { getReviewInfo } from '../review-info.js';
+import { freeSlug, slugify } from '../slugs.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const uploadDir = path.join(__dirname, '..', 'public', 'uploads');
@@ -39,14 +40,6 @@ const upload = multer({
 });
 
 const router = Router();
-
-function slugify(input) {
-  return String(input || '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-    .slice(0, 60) || 'app';
-}
 
 function safeParseJson(str, fallback = []) {
   try {
@@ -726,12 +719,7 @@ router.post('/', requireAuth, (req, res) => {
     return res.status(409).json({ error: duplicateUrlMessage(sameUrl) });
   }
 
-  let baseSlug = slugify(cleanName);
-  let slug = baseSlug;
-  let counter = 2;
-  while (db.prepare('SELECT 1 FROM apps WHERE slug = ?').get(slug)) {
-    slug = `${baseSlug}-${counter++}`;
-  }
+  const slug = freeSlug(db, slugify(cleanName));
 
   const placeholders = cleanCatSlugs.map(() => '?').join(',');
   const catRows = db.prepare(`SELECT id FROM categories WHERE slug IN (${placeholders})`).all(...cleanCatSlugs);

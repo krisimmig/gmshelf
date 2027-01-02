@@ -12,6 +12,7 @@ import categoryRoutes from './routes/categories.js';
 import appRoutes from './routes/apps.js';
 import voteRoutes from './routes/votes.js';
 import moderationRoutes from './routes/moderation.js';
+import importToolsRoutes from './routes/import-tools.js';
 import {
   publicOrigin,
   loadToolForSeo,
@@ -51,6 +52,9 @@ if (categoryMove) {
   }
 }
 importAddedTools(db);
+
+// Before the general body limit, because it has its own.
+app.use('/api/import-tools', importToolsRoutes);
 
 app.use(express.json({ limit: '2mb' }));
 app.use(cookieParser());

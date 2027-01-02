@@ -228,7 +228,8 @@ export function initSchema(db) {
 
     CREATE INDEX IF NOT EXISTS idx_ingested_posts_app ON ingested_posts(app_id);
 
-    -- Tools from data/added-tools/ this database already handled (see added-tools.js).
+    -- Tools from data/added-tools/ or /api/import-tools this database already handled, so that
+    -- deleted ones don't come back (see added-tools.js and tool-import.js).
     CREATE TABLE IF NOT EXISTS imported_tools (
       slug TEXT PRIMARY KEY,
       outcome TEXT NOT NULL,

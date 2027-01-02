@@ -1,6 +1,6 @@
 {
   "name": "gmshelf",
-  "version": "1.8.0",
+  "version": "1.9.0",
   "private": true,
   "description": "GMShelf — Community directory and rating hub for digital TTRPG tools",
   "type": "module",
@@ -11,7 +11,8 @@
     "seed": "node server/data/seed.js",
     "fetch-screenshots": "node server/scripts/fetch-screenshots.js",
     "ingest-reddit": "node server/scripts/ingest-reddit.js",
-    "export-listings": "node server/scripts/export-listings.js"
+    "export-listings": "node server/scripts/export-listings.js",
+    "push-tools": "node --env-file-if-exists=.env server/scripts/push-tools.js"
   },
   "dependencies": {
     "better-sqlite3": "^11.7.0",

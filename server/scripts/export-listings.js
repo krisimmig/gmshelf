@@ -7,7 +7,7 @@
 // Accounts, upvotes, comments, and creator claims are not exported.
 import fs from 'node:fs';
 import path from 'node:path';
-import { ADDED_TOOLS_DIR, PUBLIC_DIR, markHandled, toolFolders } from '../added-tools.js';
+import { ADDED_TOOLS_DIR, PUBLIC_DIR, listingFields, markHandled, toolFolders } from '../added-tools.js';
 import { APPS } from '../data/catalog.js';
 import { getDb } from '../db.js';
 
@@ -43,27 +43,7 @@ for (const row of rows) {
     screenshots.push({ file, caption, ...cover });
   }
 
-  const listing = {
-    name: row.name,
-    tagline: row.tagline,
-    description: row.description,
-    description_source: row.description_source,
-    url: row.url,
-    pricing_model: row.pricing_model,
-    price_note: row.price_note,
-    platforms: JSON.parse(row.platforms),
-    systems: JSON.parse(row.systems),
-    categories: db.prepare(`
-      SELECT c.slug FROM app_categories ac JOIN categories c ON c.id = ac.category_id
-      WHERE ac.app_id = ? ORDER BY c.sort_order
-    `).all(row.id).map((c) => c.slug),
-    features: JSON.parse(row.features),
-    maker_type: row.maker_type,
-    project_stage: row.project_stage,
-    ai_used: row.ai_used,
-    open_source: Boolean(row.open_source),
-    screenshots,
-  };
+  const listing = { ...listingFields(db, row), screenshots };
   fs.writeFileSync(path.join(dir, 'listing.json'), `${JSON.stringify(listing, null, 2)}\n`);
   markHandled(db, row.slug, 'exported');
   if (!before.has(row.slug)) added.push(row.slug);

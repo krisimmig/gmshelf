@@ -20,6 +20,8 @@ services:
       GMSHELF_PUBLIC_URL: ${GMSHELF_PUBLIC_URL:-http://${GMSHELF_HOST:-gmshelf.apps.lan}}
       TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
       TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID:-}
+      # Optional password for POST /api/import-tools; the endpoint is off without it
+      GMSHELF_IMPORT_TOKEN: ${GMSHELF_IMPORT_TOKEN:-}
     volumes:
       - ./data:/app/data
       - ./server/public/uploads:/app/server/public/uploads

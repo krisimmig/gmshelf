@@ -62,6 +62,8 @@ GMSHELF_HOST=gmshelf.example.com docker compose up -d --build
 | `GMSHELF_PUBLIC_URL` | `http://$GMSHELF_HOST` (in Compose) | Public base URL, used for the share/SEO tags (`og:image`, canonical URL, JSON-LD) and links in admin alerts. If unset, share tags use the request's host and alerts get no link |
 | `TELEGRAM_BOT_TOKEN` | *(unset)* | Bot token for admin alerts (alerts are off unless this and `TELEGRAM_CHAT_ID` are set) |
 | `TELEGRAM_CHAT_ID` | *(unset)* | Telegram chat/user id that receives admin alerts |
+| `GMSHELF_IMPORT_TOKEN` | *(unset)* | Password for `POST /api/import-tools`, at least 32 characters (the endpoint is off without it) |
+| `GMSHELF_PUSH_URL` | *(unset)* | Site that `npm run push-tools` sends tools to |
 
 With Docker Compose, put these in a `.env` file next to `docker-compose.yml` (see [`.env.example`](.env.example)).
 
@@ -92,9 +94,36 @@ It skips posts it has handled before and links that are already listed or were r
 
 The export needs a `posts` list with `reddit_id`, `title`, `description`, `reddit_url`, `subreddit`, and `tool_urls` for each post.
 
-### Deploying newly added tools
+### Publishing approved tools on another site
 
-`server/data/catalog.js` only fills an empty database. Tools added later reach other instances through `server/data/added-tools/`, which has one folder per tool (`listing.json` and its images):
+Tools approved on one instance (development) can be sent straight to another (production), without a deployment:
+
+```bash
+npm run push-tools -- --dry-run   # only check
+npm run push-tools                # publish
+npm run push-tools -- some-slug   # only certain tools
+```
+
+It sends the tools the other site doesn't list yet, including their images. Set `GMSHELF_IMPORT_TOKEN` to the same value on both sides and `GMSHELF_PUSH_URL` on the sending side, for example in `.env`.
+
+The command uses `POST /api/import-tools`, which also works on its own:
+
+```bash
+curl https://gmshelf.example.com/api/import-tools \
+  -H "Authorization: Bearer $GMSHELF_IMPORT_TOKEN" -H "Content-Type: application/json" \
+  -d '{ "dry_run": true, "tools": [ ... ] }'
+```
+
+- The body is one tool, a list, or `{ "tools": [...], "dry_run": true }`, with at most 50 tools and 40 MB.
+- **Required:** `name`, `url`, `tagline`, `description`, `categories` (slugs), `systems`, `platforms`, `features`, `pricing_model`, `maker_type`, and `screenshots` (1 to 4, each with a `url` or the image as base64 in `data`, plus optional `caption` and `is_cover`).
+- **Optional:** `slug`, `price_note`, `project_stage`, `ai_used`, `open_source`, `description_source`.
+- Each tool is checked on its own. Valid ones are published right away, the others are refused.
+- A tool counts as a duplicate if its link or name is already listed or waiting, its link was declined, or it was added this way before and then deleted.
+- The answer lists `published` tools, and `refused` ones with a `reason` (`duplicate`, `invalid`, `blocked` or `failed`) and `errors`.
+
+### Adding tools through the repository
+
+`server/data/catalog.js` only fills an empty database. To ship tools with the code instead, use `server/data/added-tools/`, which has one folder per tool (`listing.json` and its images):
 
 1. On the instance where the tools were approved, run `npm run export-listings` and commit the result.
 2. Deploy as usual. On startup the server adds each tool it hasn't handled yet and logs what it added.
